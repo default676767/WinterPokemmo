@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter — Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="data.js"></script>
+  <style>
+    html, body {
+      overflow-y: auto;
+      height: auto;
+      min-height: 100vh;
+    }
+
+    .admin-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 88px 32px 96px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .glass-panel {
+      background: color-mix(in srgb, var(--surface) 42%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      border-radius: 6px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 22px;
+    }
+
+    .panel-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .member-list-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+    }
+
+    .member-list-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+    }
+
+    .member-list-item.active {
+      background: var(--surface);
+      border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+      color: var(--ink);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .winter-input, .winter-select {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+      border-radius: 4px;
+      padding: 8px 11px;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .winter-input:focus, .winter-select:focus {
+      border-color: color-mix(in srgb, var(--ink) 38%, transparent);
+      background: rgba(0, 0, 0, 0.38);
+    }
+
+    .cat-pill {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--surface-hi);
+      border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+      color: var(--ink);
+    }
+
+    .admin-shiny-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 12px;
+    }
+
+    .admin-shiny-card {
+      position: relative;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      border-radius: 5px;
+      padding: 12px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .admin-shiny-card:hover {
+      border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+      transform: translateY(-2px);
+    }
+
+    .admin-shiny-card.is-best {
+      border-color: rgba(255, 232, 120, 0.45);
+      background: rgba(255, 232, 120, 0.04);
+    }
+
+    .admin-shiny-card img {
+      height: 56px;
+      width: auto;
+      max-width: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .mini-action {
+      background: rgba(255, 255, 255, 0.06);
+      border: none;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .mini-action:hover { color: var(--ink); background: rgba(255, 255, 255, 0.14); }
+    .mini-action.star-on { color: #ffe878; }
+    .mini-action.del:hover { color: #ff6b6b; }
+
+    .toast {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--surface-hi);
+      border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 8px 18px;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: opacity 0.25s ease, transform 0.25s var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+        padding: 76px 18px 88px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="dark" class="antialiased selection:bg-white/10">
+
+  <div class="bg-layer on" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+
+  <div class="hud" style="pointer-events:none;">
+    <header class="top-bar">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">Winter</a>
+        <span class="font-mono text-[10px] uppercase tracking-[0.22em]" style="color:var(--muted)">/ Admin Console</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <a href="index.html" class="pill-btn font-sans font-medium no-underline">← Showcase</a>
+        <button type="button" class="pill-btn font-sans font-medium" id="btnForceSave" style="background:var(--surface-hi);">Save Now</button>
+      </div>
+    </header>
+
+    <footer class="bottom-bar">
+      <div id="syncStatus" class="font-mono text-[10px] tracking-[0.14em]" style="color:var(--muted)">
+        CONNECTING TO /API/DATA...
+      </div>
+      <div class="right-hud flex items-center gap-4">
+        <input type="password" id="adminKeyInput" class="winter-input font-mono text-[10.5px] py-1 px-2.5 w-32" placeholder="Admin Key (opt.)" />
+        <div class="theme-wrap" id="themeWrap">
+          <div class="theme-menu backdrop-blur-md" id="themeMenu" role="menu"></div>
+          <button type="button" class="theme-trigger" id="themeBtn" title="Left-click: cycle · Right-click: menu" style="opacity:0.75;">
+            <span class="theme-dot"></span>
+            <span id="themeName">Dark</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <main class="admin-shell">
+    <aside class="glass-panel flex flex-col gap-3">
+      <div class="panel-label">
+        <span>Members</span>
+        <span id="memberTotal">0</span>
+      </div>
+
+      <button type="button" id="btnNewMember" class="pill-btn w-full text-center font-mono text-[11px] tracking-[0.12em] uppercase py-2">
+        + New Member Entry
+      </button>
+
+      <div id="memberList" class="flex flex-col gap-1.5 mt-1"></div>
+    </aside>
+
+    <section class="flex flex-col gap-6" id="editorArea">
+      <div class="glass-panel">
+        <div class="panel-label">
+          <span id="editorTitle">Edit Member</span>
+          <button type="button" id="btnDeleteMember" class="mini-action del">Delete Member</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="field-group">
+            <label class="field-label">Member Name *</label>
+            <input type="text" id="fMember" class="winter-input" placeholder="e.g. Minish" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Index #</label>
+            <input type="text" id="fIdx" class="winter-input font-mono" placeholder="08" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Team Rank</label>
+            <select id="fRank" class="winter-select">
+              <option value="Executive">Executive</option>
+              <option value="Officer">Officer</option>
+              <option value="Hunter">Hunter</option>
+              <option value="Member" selected>Member</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Joining Date</label>
+            <input type="text" id="fJoined" class="winter-input" placeholder="e.g. Nov 2026" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Favorite Shiny</label>
+            <input type="text" id="fFavShiny" class="winter-input" placeholder="e.g. Bidoof" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Outfit / Region</label>
+            <input type="text" id="fOutfit" class="winter-input" placeholder="e.g. Sinnoh / Winter Coat" />
+          </div>
+
+          <div class="field-group sm:col-span-2">
+            <label class="field-label">Discord Link</label>
+            <input type="text" id="fDiscord" class="winter-input" placeholder="https://discord.gg/..." />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Discord Tag</label>
+            <input type="text" id="fDiscordLabel" class="winter-input" placeholder="@username" />
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <span class="field-label block mb-2">Radial Dial Categories</span>
+          <div id="catToggles" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="panel-label">
+          <span>Shiny Collection (<span id="shinyCount">0</span>)</span>
+          <span>★ = Best Shiny</span>
+        </div>
+
+        <form id="addShinyForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end mb-6 pb-5 border-b border-white/10">
+          <div class="field-group sm:col-span-5">
+            <label class="field-label">Pokémon Name</label>
+            <input type="text" id="sName" list="pokeDatalist" class="winter-input" placeholder="Start typing (e.g. Metagross)" autocomplete="off" required />
+            <datalist id="pokeDatalist"></datalist>
+          </div>
+          <div class="field-group sm:col-span-3">
+            <label class="field-label">Nat. Dex #</label>
+            <input type="number" id="sDex" class="winter-input font-mono" min="1" max="1025" placeholder="376" required />
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2 pb-2">
+            <input type="checkbox" id="sBest" class="accent-amber-300 w-3.5 h-3.5 cursor-pointer" />
+            <label for="sBest" class="field-label cursor-pointer" style="color:var(--ink);">Best ★</label>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="pill-btn w-full py-2 font-mono text-[11px] uppercase tracking-[0.1em]" style="background:var(--surface-hi);">
+              + Add
+            </button>
+          </div>
+        </form>
+
+        <div id="spritePreviewBar" class="hidden items-center gap-3 mb-4 px-3 py-2 rounded bg-black/25 border border-white/10">
+          <img id="previewImg" src="" alt="" class="h-10 w-10 object-contain" style="image-rendering:pixelated;" />
+          <span id="previewText" class="font-mono text-[11px]" style="color:var(--muted);"></span>
+        </div>
+
+        <div id="adminShinyGrid" class="admin-shiny-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+    const GEN5_ANIM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/';
+    const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
+    const KEY_STORAGE = 'WINTER_ADMIN_KEY';
+
+    let DATA = structuredClone(window.WINTER_DATA || { showcases: [], themes: [], categories: [] });
+    let selectedIdx = 0;
+
+    const adminKeyInput = document.getElementById('adminKeyInput');
+    adminKeyInput.value = sessionStorage.getItem(KEY_STORAGE) || '';
+    adminKeyInput.addEventListener('input', () => {
+      sessionStorage.setItem(KEY_STORAGE, adminKeyInput.value.trim());
+    });
+
+    const toastEl = document.getElementById('toast');
+    const syncStatusEl = document.getElementById('syncStatus');
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    async function loadFromApi() {
+      try {
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        if (res.ok) {
+          DATA = await res.json();
+          syncStatusEl.textContent = 'PERSISTENT KV STORE CONNECTED';
+          syncStatusEl.style.color = '#8be0ff';
+        } else {
+          syncStatusEl.textContent = 'FALLBACK MODE · RUN WRANGLER FOR KV SAVE';
+        }
+      } catch (_) {
+        syncStatusEl.textContent = 'FALLBACK MODE · RUN WRANGLER FOR KV SAVE';
+      }
+      renderMemberList();
+      renderEditor();
+    }
+
+    async function persist() {
+      try {
+        const key = adminKeyInput.value.trim();
+        const res = await fetch('/api/data', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(key ? { 'X-Admin-Key': key } : {})
+          },
+          body: JSON.stringify(DATA)
+        });
+        if (res.ok) {
+          syncStatusEl.textContent = 'SAVED TO KV STORE';
+          syncStatusEl.style.color = '#8be0ff';
+          showToast('Saved permanently');
+        } else {
+          showToast(res.status === 401 ? 'Invalid Admin Key' : 'Save failed');
+        }
+      } catch (_) {
+        showToast('Could not reach /api/data');
+      }
+    }
+
+    document.getElementById('btnForceSave').addEventListener('click', persist);
+
+    const DEX_MAP = new Map();
+    function rebuildDexMap() {
+      (DATA.showcases || []).forEach(s => (s.shinies || []).forEach(m => {
+        DEX_MAP.set(m.name.toLowerCase(), { name: m.name, dex: m.dex });
+      }));
+    }
+    rebuildDexMap();
+
+    const pokeDatalist = document.getElementById('pokeDatalist');
+    function refreshDatalist() {
+      pokeDatalist.innerHTML = Array.from(DEX_MAP.values())
+        .sort((a, b) => a.dex - b.dex)
+        .map(p => `<option value="${p.name}">#${p.dex}</option>`)
+        .join('');
+    }
+    refreshDatalist();
+
+    fetch('https://pokeapi.co/api/v2/pokemon-species?limit=649')
+      .then(r => r.json())
+      .then(res => {
+        res.results.forEach((item, i) => {
+          const formatted = item.name.charAt(0).toUpperCase() + item.name.slice(1);
+          if (!DEX_MAP.has(item.name)) {
+            DEX_MAP.set(item.name, { name: formatted, dex: i + 1 });
+          }
+        });
+        refreshDatalist();
+      })
+      .catch(() => {});
+
+    const THEMES = DATA.themes || [];
+    const bgA = document.getElementById('bgA');
+    const bgB = document.getElementById('bgB');
+    const themeWrap = document.getElementById('themeWrap');
+    const themeMenu = document.getElementById('themeMenu');
+    const themeBtn = document.getElementById('themeBtn');
+    const themeName = document.getElementById('themeName');
+    let themeIdx = 0;
+    let useA = true;
+
+    themeMenu.innerHTML = THEMES.map((t, i) => `
+      <button type="button" class="theme-opt${i === 0 ? ' active' : ''}" data-t="${t.id}">
+        <span class="opt-swatch" style="background:${t.swatch}"></span>${t.label}
+      </button>
+    `).join('');
+    const themeOpts = Array.from(document.querySelectorAll('.theme-opt'));
+    if (THEMES[0]) bgA.style.backgroundImage = THEMES[0].bg;
+
+    function setTheme(id) {
+      const idx = THEMES.findIndex(t => t.id === id);
+      if (idx < 0 || idx === themeIdx) return;
+      themeIdx = idx;
+      const t = THEMES[idx];
+      const nextLayer = useA ? bgB : bgA;
+      const prevLayer = useA ? bgA : bgB;
+      nextLayer.style.backgroundImage = t.bg;
+      nextLayer.classList.add('on');
+      prevLayer.classList.remove('on');
+      useA = !useA;
+      document.body.dataset.theme = id;
+      themeName.textContent = t.label;
+      themeOpts.forEach(o => o.classList.toggle('active', o.dataset.t === id));
+    }
+
+    themeBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      themeWrap.classList.remove('open');
+      setTheme(THEMES[(themeIdx + 1) % THEMES.length].id);
+    });
+    themeBtn.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      themeWrap.classList.toggle('open');
+    });
+    themeOpts.forEach(o => o.addEventListener('click', () => {
+      setTheme(o.dataset.t);
+      themeWrap.classList.remove('open');
+    }));
+    document.addEventListener('click', e => {
+      if (!themeWrap.contains(e.target)) themeWrap.classList.remove('open');
+    });
+
+    const memberListEl = document.getElementById('memberList');
+    const memberTotalEl = document.getElementById('memberTotal');
+    const editorTitleEl = document.getElementById('editorTitle');
+    const fMember = document.getElementById('fMember');
+    const fIdx = document.getElementById('fIdx');
+    const fRank = document.getElementById('fRank');
+    const fJoined = document.getElementById('fJoined');
+    const fFavShiny = document.getElementById('fFavShiny');
+    const fOutfit = document.getElementById('fOutfit');
+    const fDiscord = document.getElementById('fDiscord');
+    const fDiscordLabel = document.getElementById('fDiscordLabel');
+    const catTogglesEl = document.getElementById('catToggles');
+    const shinyCountEl = document.getElementById('shinyCount');
+    const adminShinyGrid = document.getElementById('adminShinyGrid');
+
+    function renderMemberList() {
+      memberTotalEl.textContent = DATA.showcases.length;
+      memberListEl.innerHTML = DATA.showcases.map((s, idx) => `
+        <button type="button" class="member-list-item ${idx === selectedIdx ? 'active' : ''}" data-index="${idx}">
+          <span><span class="font-mono text-[10px] opacity-50 mr-2">${s.idx || String(idx + 1).padStart(2, '0')}</span>${s.member}</span>
+          <span class="font-mono text-[10px] opacity-60">${(s.shinies || []).length}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderEditor() {
+      const s = DATA.showcases[selectedIdx];
+      if (!s) return;
+      const p = s.profile || (s.profile = {});
+
+      editorTitleEl.textContent = `Editing · ${s.member}`;
+      fMember.value = s.member || '';
+      fIdx.value = s.idx || '';
+      fRank.value = p.rank || 'Member';
+      fJoined.value = p.joined || '';
+      fFavShiny.value = p.favShiny || '';
+      fOutfit.value = p.outfit || p.region || '';
+      fDiscord.value = p.discord || '';
+      fDiscordLabel.value = p.discordLabel || '';
+
+      const assignableCats = (DATA.categories || []).filter(c => c.id !== 'all');
+      catTogglesEl.innerHTML = assignableCats.map(c => {
+        const active = (s.cats || []).includes(c.id);
+        return `<button type="button" class="cat-pill ${active ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`;
+      }).join('');
+
+      const shinies = s.shinies || [];
+      shinyCountEl.textContent = shinies.length;
+      adminShinyGrid.innerHTML = shinies.map((mon, mIdx) => `
+        <div class="admin-shiny-card ${mon.best ? 'is-best' : ''}">
+          <img src="${GEN5_ANIM}${mon.dex}.gif" onerror="this.src='${GEN5_STATIC}${mon.dex}.png'" alt="${mon.name}" />
+          <div class="text-center">
+            <div class="font-sans text-[11.5px] font-medium leading-tight">${mon.name}</div>
+            <div class="font-mono text-[9.5px] opacity-50">#${mon.dex}</div>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1">
+            <button type="button" class="mini-action ${mon.best ? 'star-on' : ''}" data-action="best" data-midx="${mIdx}" title="Toggle Best Shiny">★</button>
+            <button type="button" class="mini-action del" data-action="remove" data-midx="${mIdx}" title="Remove Shiny">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let typeSaveTimer;
+    [fMember, fIdx, fRank, fJoined, fFavShiny, fOutfit, fDiscord, fDiscordLabel].forEach(el => {
+      el.addEventListener('input', () => {
+        const s = DATA.showcases[selectedIdx];
+        if (!s) return;
+        s.member = fMember.value.trim() || 'Unnamed';
+        s.idx = fIdx.value.trim();
+        s.profile.rank = fRank.value;
+        s.profile.joined = fJoined.value.trim();
+        s.profile.favShiny = fFavShiny.value.trim();
+        s.profile.outfit = fOutfit.value.trim();
+        s.profile.discord = fDiscord.value.trim();
+        s.profile.discordLabel = fDiscordLabel.value.trim();
+        editorTitleEl.textContent = `Editing · ${s.member}`;
+        renderMemberList();
+
+        clearTimeout(typeSaveTimer);
+        typeSaveTimer = setTimeout(persist, 450);
+      });
+    });
+
+    catTogglesEl.addEventListener('click', e => {
+      const btn = e.target.closest('.cat-pill');
+      if (!btn) return;
+      const cat = btn.dataset.cat;
+      const s = DATA.showcases[selectedIdx];
+      if (!s.cats) s.cats = [];
+      if (s.cats.includes(cat)) {
+        s.cats = s.cats.filter(c => c !== cat);
+      } else {
+        s.cats.push(cat);
+      }
+      renderEditor();
+      persist();
+    });
+
+    memberListEl.addEventListener('click', e => {
+      const btn = e.target.closest('.member-list-item');
+      if (!btn) return;
+      selectedIdx = Number(btn.dataset.index);
+      renderMemberList();
+      renderEditor();
+    });
+
+    document.getElementById('btnNewMember').addEventListener('click', () => {
+      const nextNum = String(DATA.showcases.length + 1).padStart(2, '0');
+      DATA.showcases.push({
+        idx: nextNum,
+        member: 'New Member',
+        profile: {
+          joined: 'Nov 2026',
+          rank: 'Member',
+          favShiny: '',
+          outfit: '',
+          discord: '',
+          discordLabel: ''
+        },
+        cats: ['shiny-dex', 'team'],
+        shinies: []
+      });
+      selectedIdx = DATA.showcases.length - 1;
+      renderMemberList();
+      renderEditor();
+      persist();
+      fMember.focus();
+      fMember.select();
+    });
+
+    document.getElementById('btnDeleteMember').addEventListener('click', () => {
+      if (DATA.showcases.length <= 1) {
+        showToast('At least one member is required');
+        return;
+      }
+      DATA.showcases.splice(selectedIdx, 1);
+      selectedIdx = Math.max(0, selectedIdx - 1);
+      renderMemberList();
+      renderEditor();
+      persist();
+    });
+
+    const sNameInput = document.getElementById('sName');
+    const sDexInput = document.getElementById('sDex');
+    const sBestInput = document.getElementById('sBest');
+    const previewBar = document.getElementById('spritePreviewBar');
+    const previewImg = document.getElementById('previewImg');
+    const previewText = document.getElementById('previewText');
+
+    function updateSpritePreview() {
+      const dex = Number(sDexInput.value);
+      if (dex >= 1 && dex <= 1025) {
+        previewBar.classList.remove('hidden');
+        previewBar.classList.add('flex');
+        previewImg.src = `${GEN5_ANIM}${dex}.gif`;
+        previewImg.onerror = () => { previewImg.src = `${GEN5_STATIC}${dex}.png`; };
+        previewText.textContent = `Previewing Shiny #${dex} (${sNameInput.value || 'Unknown'})`;
+      } else {
+        previewBar.classList.add('hidden');
+        previewBar.classList.remove('flex');
+      }
+    }
+
+    sNameInput.addEventListener('input', () => {
+      const match = DEX_MAP.get(sNameInput.value.trim().toLowerCase());
+      if (match) {
+        sDexInput.value = match.dex;
+      }
+      updateSpritePreview();
+    });
+    sDexInput.addEventListener('input', updateSpritePreview);
+
+    document.getElementById('addShinyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const rawName = sNameInput.value.trim();
+      const dex = Number(sDexInput.value);
+      if (!rawName || !dex) return;
+
+      const formattedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      const entry = { name: formattedName, dex };
+      if (sBestInput.checked) entry.best = true;
+
+      if (!DATA.showcases[selectedIdx].shinies) DATA.showcases[selectedIdx].shinies = [];
+      DATA.showcases[selectedIdx].shinies.unshift(entry);
+      sNameInput.value = '';
+      sDexInput.value = '';
+      sBestInput.checked = false;
+      updateSpritePreview();
+
+      renderMemberList();
+      renderEditor();
+      persist();
+      sNameInput.focus();
+    });
+
+    adminShinyGrid.addEventListener('click', e => {
+      const btn = e.target.closest('.mini-action');
+      if (!btn) return;
+      const mIdx = Number(btn.dataset.midx);
+      const s = DATA.showcases[selectedIdx];
+      if (btn.dataset.action === 'best') {
+        s.shinies[mIdx].best = !s.shinies[mIdx].best;
+        if (!s.shinies[mIdx].best) delete s.shinies[mIdx].best;
+      } else if (btn.dataset.action === 'remove') {
+        s.shinies.splice(mIdx, 1);
+      }
+      renderMemberList();
+      renderEditor();
+      persist();
+    });
+
+    loadFromApi();
+  </script>
+</body>
+</html>

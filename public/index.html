@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="data.js"></script>
+</head>
+<body data-theme="dark" class="antialiased selection:bg-white/10">
+
+  <div class="bg-layer on" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <div id="gen5SparkleFx" aria-hidden="true"></div>
+
+  <div class="hud">
+    <header class="top-bar">
+      <a href="#" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">Winter</a>
+      <div class="view-switch flex items-center gap-3">
+        <button class="icon-btn active rounded" id="viewReel" title="Horizontal Reel" aria-label="Horizontal Reel">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="1" width="10" height="10" rx="1" /><line x1="14" y1="1" x2="14" y2="11" />
+          </svg>
+        </button>
+        <button class="icon-btn rounded" id="viewGrid" title="Vertical Stack View" aria-label="Vertical Stack View">
+          <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="1" width="12" height="6.5" rx="1" />
+            <line x1="1" y1="11" x2="13" y2="11" />
+          </svg>
+        </button>
+      </div>
+      <button class="pill-btn font-sans font-medium tracking-[0.02em]" id="openInfo">Info</button>
+    </header>
+
+    <footer class="bottom-bar">
+      <div class="lang-box select-none" id="langBox">
+        <button class="lang-btn" data-lang="kr">Kr</button>
+        <span class="lang-dot"></span>
+        <button class="lang-btn active" data-lang="en">En</button>
+      </div>
+
+      <div class="right-hud flex items-center gap-4">
+        <div class="theme-wrap" id="themeWrap">
+          <div class="theme-menu backdrop-blur-md" id="themeMenu" role="menu"></div>
+          <button class="theme-trigger" id="themeBtn" title="Left-click: cycle · Right-click: menu">
+            <span class="theme-dot"></span>
+            <span id="themeName">Dark</span>
+          </button>
+        </div>
+
+        <label class="search-box" id="searchBox" aria-label="Search">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="7" cy="7" r="5.2"></circle><line x1="11" y1="11" x2="14.5" y2="14.5"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <div class="clock tabular-nums">
+          <span id="auClock">AU 01:13:03 PM</span>
+          <span class="live-dot"></span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <nav class="radial-nav" id="radialNav" aria-label="Category Wheel">
+    <div class="im-mark font-display" id="imMark">I<span class="rot-m">M</span></div>
+    <div class="wheel" id="wheel"></div>
+  </nav>
+
+  <main class="stage">
+    <div class="track" id="track"></div>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <script>
+    (async function initWinterShowcase() {
+  const GEN5_ANIM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/';
+  const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
+  const FALLBACK_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/';
+
+  let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [] };
+  try {
+    const res = await fetch('/api/data', { cache: 'no-store' });
+    if (res.ok) {
+      DATA = await res.json();
+    }
+  } catch (_) {
+    // Fallback to window.WINTER_DATA
+  }
+
+  const SHOWCASES = DATA.showcases || [];
+  const THEMES = DATA.themes || [];
+  const CATEGORIES = DATA.categories || [];
+    const G5_PALETTE = [
+      { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.95)' },
+      { color: '#8be0ff', glow: 'rgba(110, 215, 255, 0.95)' },
+      { color: '#ffe875', glow: 'rgba(255, 224, 95, 0.95)' },
+      { color: '#b8f2ff', glow: 'rgba(155, 232, 255, 0.92)' }
+    ];
+
+    const AMBIENT_SPARKLE_COORDS = [
+      { x: -24, y: -22, sz: 12, del: 0.36, dur: 1.05 },
+      { x:  25, y: -20, sz: 10, del: 0.54, dur: 1.15 },
+      { x: -26, y:  18, sz: 10, del: 0.72, dur: 1.10 },
+      { x:  24, y:  20, sz: 12, del: 0.90, dur: 1.05 }
+    ];
+
+    const BEST_STAR_BADGE = `
+      <span class="best-star-badge" title="Best Shiny" aria-label="Best Shiny">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/>
+          <path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/>
+        </svg>
+      </span>
+    `;
+
+    const track = document.getElementById('track');
+    const modal = document.getElementById('modal');
+    const modalCard = document.getElementById('modalCard');
+    const sparkleFx = document.getElementById('gen5SparkleFx');
+    const wheelEl = document.getElementById('wheel');
+    const themeMenu = document.getElementById('themeMenu');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const escapeAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+    // Hydrate Theme Menu from data.js
+    themeMenu.innerHTML = THEMES.map((t, i) => `
+      <button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}">
+        <span class="opt-swatch" style="background:${escapeAttr(t.swatch)}"></span>${escapeAttr(t.label)}
+      </button>
+    `).join('');
+
+    // Hydrate Radial Dial Categories from data.js
+    wheelEl.innerHTML = CATEGORIES.map(cat => `
+      <button class="wheel-item${cat.default ? ' active' : ''}" data-cat="${escapeAttr(cat.id)}">
+        ${escapeAttr(cat.label)}
+      </button>
+    `).join('');
+
+    const renderSpriteImg = mon => `
+      ${mon.best ? BEST_STAR_BADGE : ''}
+      <img
+        src="${GEN5_ANIM}${mon.dex}.gif"
+        data-dex="${mon.dex}"
+        alt="Shiny ${escapeAttr(mon.name)}"
+        loading="lazy"
+        decoding="async"
+      />
+    `;
+
+    track.innerHTML =
+      SHOWCASES.map((s, idx) => `
+        <article class="card group" data-idx="${escapeAttr(s.idx || String(idx + 1).padStart(2, '0'))}">
+          <header class="showcase-head">
+            <h2 class="showcase-name font-display">${escapeAttr(s.member)}</h2>
+            <span class="showcase-count font-mono">${s.shinies.length} Shinies</span>
+          </header>
+          <div class="trophy-grid">
+            ${s.shinies.map(mon => `
+              <div class="trophy-cell" title="${escapeAttr(mon.name)}">
+                ${renderSpriteImg(mon)}
+                <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('') + '<p class="empty-msg font-sans tracking-[0.02em]" id="emptyMsg">No matching shiny showcases found.</p>';
+
+    document.addEventListener('error', e => {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || !img.dataset.dex) return;
+      const dex = img.dataset.dex;
+      const step = Number(img.dataset.fallback || 0);
+      if (step === 0) {
+        img.dataset.fallback = '1';
+        img.src = `${GEN5_STATIC}${dex}.png`;
+      } else if (step === 1) {
+        img.dataset.fallback = '2';
+        img.src = `${FALLBACK_SPRITE}${dex}.png`;
+      }
+    }, true);
+
+    let activeSparkleCell = null;
+
+    function clearGen5Sparkles() {
+      activeSparkleCell = null;
+      sparkleFx.replaceChildren();
+    }
+
+    function updateSparkleAnchor() {
+      if (!activeSparkleCell) return;
+      if (!activeSparkleCell.isConnected) {
+        clearGen5Sparkles();
+        return;
+      }
+      const target = activeSparkleCell.querySelector('img') || activeSparkleCell;
+      const r = target.getBoundingClientRect();
+      sparkleFx.style.transform = `translate3d(${(r.left + r.width * 0.5).toFixed(1)}px, ${(r.top + r.height * 0.5).toFixed(1)}px, 0)`;
+    }
+
+    function triggerGen5ShinySparkle(cell) {
+      activeSparkleCell = cell;
+      updateSparkleAnchor();
+
+      const frag = document.createDocumentFragment();
+      const ringCount = 10;
+
+      for (let i = 0; i < ringCount; i++) {
+        const star = document.createElement('span');
+        star.className = 'g5-star ring-burst';
+        const angle = (Math.PI * 2 * i) / ringCount - Math.PI / 2;
+        const midR = 24;
+        const peakR = 36 + (i % 2) * 5;
+        const endR = 42 + (i % 2) * 5;
+        const tint = G5_PALETTE[i % G5_PALETTE.length];
+        const size = i % 2 === 0 ? 15 : 11;
+
+        star.style.setProperty('--mx', `${(Math.cos(angle) * midR).toFixed(1)}px`);
+        star.style.setProperty('--my', `${(Math.sin(angle) * midR).toFixed(1)}px`);
+        star.style.setProperty('--tx', `${(Math.cos(angle) * peakR).toFixed(1)}px`);
+        star.style.setProperty('--ty', `${(Math.sin(angle) * peakR).toFixed(1)}px`);
+        star.style.setProperty('--ex', `${(Math.cos(angle) * endR).toFixed(1)}px`);
+        star.style.setProperty('--ey', `${(Math.sin(angle) * endR).toFixed(1)}px`);
+        star.style.setProperty('--sz', `${size}px`);
+        star.style.setProperty('--sc', tint.color);
+        star.style.setProperty('--glow', tint.glow);
+        star.style.setProperty('--del', `${(i * 0.016).toFixed(3)}s`);
+        star.style.setProperty('--dur', '0.64s');
+
+        star.addEventListener('animationend', () => star.remove(), { once: true });
+        frag.appendChild(star);
+      }
+
+      AMBIENT_SPARKLE_COORDS.forEach((pt, idx) => {
+        const orb = document.createElement('span');
+        const tint = G5_PALETTE[(idx + 1) % G5_PALETTE.length];
+        orb.className = 'g5-star orbit-loop';
+        orb.style.setProperty('--ox', `${pt.x}px`);
+        orb.style.setProperty('--oy', `${pt.y}px`);
+        orb.style.setProperty('--sz', `${pt.sz}px`);
+        orb.style.setProperty('--sc', tint.color);
+        orb.style.setProperty('--glow', tint.glow);
+        orb.style.setProperty('--del', `${pt.del}s`);
+        orb.style.setProperty('--dur', `${pt.dur}s`);
+        frag.appendChild(orb);
+      });
+
+      sparkleFx.replaceChildren(frag);
+    }
+
+    document.addEventListener('pointerover', e => {
+      const cell = e.target.closest('.trophy-cell');
+      if (!cell || cell === activeSparkleCell) return;
+      if (e.relatedTarget && cell.contains(e.relatedTarget)) return;
+      triggerGen5ShinySparkle(cell);
+    });
+
+    document.addEventListener('pointerout', e => {
+      if (!activeSparkleCell) return;
+      const cell = e.target.closest('.trophy-cell');
+      if (cell === activeSparkleCell && (!e.relatedTarget || !cell.contains(e.relatedTarget))) {
+        clearGen5Sparkles();
+      }
+    });
+
+    const cards = Array.from(track.querySelectorAll('.card'));
+    const cardEntries = SHOWCASES.map((s, idx) => ({
+      data: s,
+      el: cards[idx],
+      head: cards[idx].querySelector('.showcase-head'),
+      searchText: `${s.member} ${s.profile?.rank || ''} ${s.shinies.map(m => m.name).join(' ')}`.toLowerCase()
+    }));
+    const emptyMsg = document.getElementById('emptyMsg');
+
+    let currentX = 0;
+    let isGrid = false;
+    let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
+    let query = '';
+    let filterTimer = null;
+    let lastTime = performance.now();
+
+    // Subtle Ambient Snowfall
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d', { alpha: true });
+    let snowW = 0;
+    let snowH = 0;
+    let snowFlakes = [];
+    let snowBursts = [];
+    const MAX_BURST_FLAKES = 450;
+
+    function initSnow() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      snowW = window.innerWidth;
+      snowH = window.innerHeight;
+      snowCanvas.width = Math.round(snowW * dpr);
+      snowCanvas.height = Math.round(snowH * dpr);
+      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = prefersReducedMotion ? 0 : Math.min(88, Math.max(44, Math.round((snowW * snowH) / 24000)));
+      snowFlakes = Array.from({ length: count }, (_, idx) => {
+        const isSoftFlake = idx % 4 === 0;
+        return {
+          x: Math.random() * snowW,
+          y: Math.random() * snowH,
+          r: isSoftFlake ? (1.8 + Math.random() * 1.4) : (0.9 + Math.random() * 1.4),
+          vy: isSoftFlake ? (14 + Math.random() * 14) : (18 + Math.random() * 22),
+          vx: -6 + Math.random() * 12,
+          phase: Math.random() * Math.PI * 2,
+          sway: 10 + Math.random() * 14,
+          alpha: isSoftFlake ? (0.18 + Math.random() * 0.16) : (0.24 + Math.random() * 0.24)
+        };
+      });
+    }
+
+    function spawnSnowBurst(cx, cy) {
+      if (prefersReducedMotion) return;
+      const count = 26;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 55 + Math.random() * 195;
+        snowBursts.push({
+          x: cx + (Math.random() - 0.5) * 6,
+          y: cy + (Math.random() - 0.5) * 6,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (16 + Math.random() * 22),
+          fallSpeed: 18 + Math.random() * 24,
+          r: 1.1 + Math.random() * 2.1,
+          phase: Math.random() * Math.PI * 2,
+          sway: 12 + Math.random() * 16,
+          alpha: 0.38 + Math.random() * 0.42,
+          age: 0
+        });
+      }
+      if (snowBursts.length > MAX_BURST_FLAKES) {
+        snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
+      }
+    }
+
+    document.addEventListener('contextmenu', e => {
+      if (e.target.closest('#themeWrap')) return;
+      e.preventDefault();
+      spawnSnowBurst(e.clientX, e.clientY);
+    });
+
+    function updateAndDrawSnow(dt, nowSec) {
+      if ((!snowFlakes.length && !snowBursts.length) || document.hidden) return;
+      snowCtx.clearRect(0, 0, snowW, snowH);
+
+      for (let i = 0; i < snowFlakes.length; i++) {
+        const f = snowFlakes[i];
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(nowSec * 0.8 + f.phase) * (f.sway * 0.45)) * dt;
+
+        if (f.y > snowH + 5) {
+          f.y = -5;
+          f.x = Math.random() * snowW;
+        } else if (f.x > snowW + 5) {
+          f.x = -5;
+        } else if (f.x < -5) {
+          f.x = snowW + 5;
+        }
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(236, 247, 255, ${f.alpha.toFixed(3)})`;
+        snowCtx.fill();
+      }
+
+      if (snowBursts.length) {
+        const drag = Math.exp(-3.2 * dt);
+        for (let i = snowBursts.length - 1; i >= 0; i--) {
+          const b = snowBursts[i];
+          b.age += dt;
+          b.vx *= drag;
+          b.vy = b.vy * drag + b.fallSpeed * (1 - drag);
+          b.x += (b.vx + Math.sin(nowSec * 1.1 + b.phase) * (b.sway * 0.4)) * dt;
+          b.y += b.vy * dt;
+
+          if (b.y > snowH + 12 || b.x < -24 || b.x > snowW + 24) {
+            snowBursts.splice(i, 1);
+            continue;
+          }
+
+          const fadeIn = Math.min(1, b.age / 0.12);
+          const a = b.alpha * fadeIn;
+
+          snowCtx.beginPath();
+          snowCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(240, 249, 255, ${a.toFixed(3)})`;
+          snowCtx.fill();
+        }
+      }
+    }
+
+    initSnow();
+
+    function resize() {
+      initSnow();
+      if (isGrid) {
+        document.body.style.height = 'auto';
+        return;
+      }
+      const maxScroll = Math.max(0, track.scrollWidth - window.innerWidth);
+      document.body.style.height = `${maxScroll + window.innerHeight}px`;
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isGrid) {
+        const targetScroll = window.scrollY;
+        const delta = targetScroll - currentX;
+
+        if (Math.abs(delta) > 0.05) {
+          const factor = 1 - Math.exp(-7.5 * dt);
+          currentX += delta * factor;
+          if (Math.abs(targetScroll - currentX) < 0.05) currentX = targetScroll;
+
+          track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
+
+          const mid = window.innerWidth * 0.52;
+          for (let i = 0; i < cardEntries.length; i++) {
+            const entry = cardEntries[i];
+            if (entry.el.style.display === 'none') continue;
+            const r = entry.el.getBoundingClientRect();
+            const shift = Math.max(-14, Math.min(14, (mid - (r.left + r.width * 0.5)) * 0.02));
+            entry.head.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+          }
+        }
+      }
+
+      if (activeSparkleCell) updateSparkleAnchor();
+      updateAndDrawSnow(dt, now * 0.001);
+      requestAnimationFrame(tick);
+    }
+
+    function applyFilter(smooth = true) {
+      clearTimeout(filterTimer);
+      clearGen5Sparkles();
+      const run = () => {
+        let shown = 0;
+        for (let i = 0; i < cardEntries.length; i++) {
+          const entry = cardEntries[i];
+          const catOk = activeCat === 'all' || entry.data.cats.includes(activeCat);
+          const qOk = !query || entry.searchText.includes(query);
+          const ok = catOk && qOk;
+          entry.el.style.display = ok ? 'flex' : 'none';
+          if (ok) shown++;
+        }
+        emptyMsg.classList.toggle('show', shown === 0);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        currentX = 0;
+        track.style.transform = 'translate3d(0, 0, 0)';
+        resize();
+        if (smooth) requestAnimationFrame(() => track.classList.remove('fading'));
+      };
+
+      if (smooth) {
+        track.classList.add('fading');
+        filterTimer = setTimeout(run, 240);
+      } else {
+        run();
+      }
+    }
+
+    // Bounded Linear Radial Dial Navigation (no wrap-around loop: selecting top pushes the 4 below downward)
+    const radialNav = document.getElementById('radialNav');
+    const imMark = document.getElementById('imMark');
+    const wheelItems = Array.from(document.querySelectorAll('.wheel-item'));
+    const totalWheelItems = wheelItems.length;
+    const STEP_DEG = 17;
+    let activeWheelIdx = Math.max(0, wheelItems.findIndex(b => b.classList.contains('active')));
+    let wheelScrollCooldown = 0;
+
+    function clampWheelIdx(idx) {
+      return Math.max(0, Math.min(totalWheelItems - 1, idx));
+    }
+    wheelItems.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectWheelIndex(idx, true));
+
+      btn.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectWheelIndex(idx, true);
+    });
+  });
+    function layoutWheel(targetIdx, animate = true) {
+      if (!totalWheelItems) return;
+      const clampedTarget = clampWheelIdx(targetIdx);
+      const delta = clampedTarget - activeWheelIdx;
+      activeWheelIdx = clampedTarget;
+
+      if (delta !== 0) {
+        imMark.style.transform = `rotate(${-delta * 5}deg)`;
+        clearTimeout(imMark._resetTimer);
+        imMark._resetTimer = setTimeout(() => {
+          imMark.style.transform = 'rotate(0deg)';
+        }, 260);
+      }
+
+      wheelItems.forEach((item, i) => {
+        // Linear offset: items above active are negative (up), items below are positive (down)
+        const offset = i - activeWheelIdx;
+        const angle = offset * STEP_DEG;
+        const absOffset = Math.abs(offset);
+        const isActive = offset === 0;
+        const scale = isActive ? 1 : Math.max(0.92, 1 - absOffset * 0.035);
+        const transformValue = `translateY(-50%) rotate(${angle}deg) scale(${scale.toFixed(3)})`;
+
+        if (!animate) {
+          item.style.transition = 'none';
+          item.style.transform = transformValue;
+          void item.offsetWidth;
+          item.style.transition = '';
+        } else {
+          item.style.transform = transformValue;
+        }
+
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+        const opacity = isActive ? 1 : Math.max(0.3, 0.78 - absOffset * 0.16);
+        item.style.opacity = opacity.toFixed(2);
+        item.style.zIndex = String(10 - absOffset);
+      });
+    }
+
+    function selectWheelIndex(nextIdx, triggerFilter = true) {
+      if (!totalWheelItems) return;
+      const clamped = clampWheelIdx(nextIdx);
+      const wasSame = clamped === activeWheelIdx;
+      layoutWheel(clamped, true);
+      if (!wasSame && triggerFilter) {
+        activeCat = wheelItems[clamped].dataset.cat;
+        applyFilter(true);
+      }
+    }
+
+    layoutWheel(activeWheelIdx, false);
+
+    // Click & Drag-to-Scrub on the Radial Dial
+    let dragStartY = 0;
+    let dragStartIdx = 0;
+    let isDraggingDial = false;
+    let suppressNextClick = false;
+
+    radialNav.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      isDraggingDial = true;
+      suppressNextClick = false;
+      dragStartY = e.clientY;
+      dragStartIdx = activeWheelIdx;
+      radialNav.classList.add('dragging');
+      radialNav.setPointerCapture(e.pointerId);
+    });
+
+    radialNav.addEventListener('pointermove', e => {
+      if (!isDraggingDial) return;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dy) > 10) suppressNextClick = true;
+      const stepShift = Math.round(dy / 34);
+      if (stepShift !== 0) {
+        selectWheelIndex(dragStartIdx + stepShift, true);
+      }
+    });
+
+    const endDialDrag = e => {
+      if (!isDraggingDial) return;
+      isDraggingDial = false;
+      radialNav.classList.remove('dragging');
+      if (radialNav.hasPointerCapture(e.pointerId)) {
+        radialNav.releasePointerCapture(e.pointerId);
+      }
+      if (suppressNextClick) {
+        setTimeout(() => { suppressNextClick = false; }, 0);
+      }
+    };
+
+    radialNav.addEventListener('pointerup', endDialDrag);
+    radialNav.addEventListener('pointercancel', endDialDrag);
+
+    wheelItems.forEach((btn, idx) => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        selectWheelIndex(idx, true);
+      });
+    });
+
+    radialNav.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaY) < 4) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const now = performance.now();
+      if (now - wheelScrollCooldown < 150) return;
+      wheelScrollCooldown = now;
+      selectWheelIndex(activeWheelIdx + (e.deltaY > 0 ? 1 : -1), true);
+    }, { passive: false });
+
+    // Theme cross-fader (left-click cycle, right-click menu)
+    const bgA = document.getElementById('bgA');
+    const bgB = document.getElementById('bgB');
+    const themeWrap = document.getElementById('themeWrap');
+    const themeBtn = document.getElementById('themeBtn');
+    const themeName = document.getElementById('themeName');
+    const themeOpts = Array.from(document.querySelectorAll('.theme-opt'));
+    let themeIdx = 0;
+    let useA = true;
+    if (THEMES[0]) bgA.style.backgroundImage = THEMES[0].bg;
+
+    function setTheme(id) {
+      const idx = THEMES.findIndex(t => t.id === id);
+      if (idx < 0 || idx === themeIdx) return;
+      themeIdx = idx;
+      const t = THEMES[idx];
+      const nextLayer = useA ? bgB : bgA;
+      const prevLayer = useA ? bgA : bgB;
+      nextLayer.style.backgroundImage = t.bg;
+      nextLayer.classList.add('on');
+      prevLayer.classList.remove('on');
+      useA = !useA;
+      document.body.dataset.theme = id;
+      themeName.textContent = t.label;
+      themeOpts.forEach(o => o.classList.toggle('active', o.dataset.t === id));
+    }
+
+    const closeThemeMenu = () => themeWrap.classList.remove('open');
+
+    themeBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      closeThemeMenu();
+      setTheme(THEMES[(themeIdx + 1) % THEMES.length].id);
+    });
+
+    themeBtn.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      themeWrap.classList.toggle('open');
+    });
+
+    themeOpts.forEach(o => o.addEventListener('click', () => {
+      setTheme(o.dataset.t);
+      closeThemeMenu();
+    }));
+
+    // Subtle search
+    const searchInput = document.getElementById('searchInput');
+    const searchBox = document.getElementById('searchBox');
+    searchInput.addEventListener('input', e => {
+      query = e.target.value.trim().toLowerCase();
+      searchBox.classList.toggle('active', query.length > 0);
+      applyFilter(true);
+    });
+
+    // View mode switch with smooth FLIP layout morph animation
+    const viewReel = document.getElementById('viewReel');
+    const viewGrid = document.getElementById('viewGrid');
+    let viewSwitching = false;
+
+    function switchViewMode(targetGrid) {
+      if (isGrid === targetGrid || viewSwitching) return;
+      viewSwitching = true;
+      clearGen5Sparkles();
+
+      const visibleCards = cards.filter(c => c.style.display !== 'none');
+      const firstRects = new Map();
+      visibleCards.forEach(c => firstRects.set(c, c.getBoundingClientRect()));
+
+      isGrid = targetGrid;
+      document.body.classList.toggle('grid-mode', isGrid);
+      viewGrid.classList.toggle('active', isGrid);
+      viewReel.classList.toggle('active', !isGrid);
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      currentX = 0;
+      track.style.transform = 'translate3d(0, 0, 0)';
+      cardEntries.forEach(entry => {
+        entry.head.style.transform = 'translate3d(0, 0, 0)';
+      });
+      resize();
+
+      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const animCards = [];
+
+      visibleCards.forEach((c, idx) => {
+        const first = firstRects.get(c);
+        if (!first) return;
+        const last = c.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        const sx = last.width > 0 ? first.width / last.width : 1;
+        const sy = last.height > 0 ? first.height / last.height : 1;
+
+        c.style.transition = 'none';
+        c.style.transformOrigin = '50% 50%';
+        c.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        if (first.right < 0 || first.left > window.innerWidth) c.style.opacity = '0.25';
+        animCards.push({ c, idx });
+      });
+
+      void track.offsetWidth;
+
+      animCards.forEach(({ c, idx }) => {
+        const delay = Math.min(idx * 45, 180);
+        c.style.transition = `transform 0.62s ${ease} ${delay}ms, opacity 0.48s ease ${delay}ms`;
+        c.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+        c.style.opacity = '1';
+      });
+
+      setTimeout(() => {
+        animCards.forEach(({ c }) => {
+          c.style.transition = '';
+          c.style.transform = '';
+          c.style.transformOrigin = '';
+          c.style.opacity = '';
+        });
+        viewSwitching = false;
+      }, 820);
+    }
+
+    viewReel.addEventListener('click', () => switchViewMode(false));
+    viewGrid.addEventListener('click', () => switchViewMode(true));
+
+    // Delegated lang buttons
+    const langBtns = Array.from(document.querySelectorAll('.lang-btn'));
+    document.getElementById('langBox').addEventListener('click', e => {
+      const btn = e.target.closest('.lang-btn');
+      if (!btn) return;
+      langBtns.forEach(x => x.classList.toggle('active', x === btn));
+    });
+
+    // Modals (Info + Card Preview)
+    function closeModal() {
+      clearGen5Sparkles();
+      modal.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    function openModal(html) {
+      clearGen5Sparkles();
+      modalCard.innerHTML = html + '<button class="pill-btn modal-close" id="closeModal">Close</button>';
+      modal.classList.add('open');
+      document.body.classList.add('modal-open');
+      document.getElementById('closeModal').addEventListener('click', closeModal);
+    }
+
+    document.getElementById('openInfo').addEventListener('click', () => openModal(
+      `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, live hunts, and team bounties.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
+    ));
+
+    cards.forEach((c, i) => c.addEventListener('click', () => {
+      const s = SHOWCASES[i];
+      const p = s.profile || {};
+      const bestMon = s.shinies.find(m => m.best);
+      const favShiny = p.favShiny || (bestMon ? bestMon.name : s.shinies[0]?.name || '—');
+      const outfitOrRegion = p.outfit || p.Outfit || p.region || '—';
+      const discordHref = p.discord ? (p.discord.startsWith('http') ? p.discord : `https://${p.discord}`) : '#';
+
+      openModal(`
+        <div class="modal-head">
+          <h2 class="font-display">${escapeAttr(s.member)}</h2>
+          <span class="modal-meta font-mono">Team Winter · Profile</span>
+        </div>
+
+        <div class="member-profile-grid">
+          <div class="profile-stat">
+            <span class="profile-stat-label font-mono">Joining Date</span>
+            <span class="profile-stat-val font-sans">${escapeAttr(p.joined || '—')}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-label font-mono">Team Rank</span>
+            <span class="profile-stat-val font-sans">${escapeAttr(p.rank || 'Member')}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-label font-mono">Total Shinies</span>
+            <span class="profile-stat-val font-sans tabular-nums">${s.shinies.length}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-label font-mono">Fav Shiny</span>
+            <span class="profile-stat-val font-sans">${escapeAttr(favShiny)}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-label font-mono">Outfit</span>
+            <span class="profile-stat-val font-sans">${escapeAttr(outfitOrRegion)}</span>
+          </div>
+          <div class="profile-stat">
+            <span class="profile-stat-label font-mono">Discord Link</span>
+            ${p.discord
+              ? `<a class="profile-stat-link font-sans" href="${escapeAttr(discordHref)}" target="_blank" rel="noopener noreferrer">${escapeAttr(p.discordLabel || p.discord)}</a>`
+              : `<span class="profile-stat-val font-sans">—</span>`
+            }
+          </div>
+        </div>
+
+        <div class="modal-section-label font-mono">Shiny Showcase</div>
+        <div class="modal-trophy-grid">
+          ${s.shinies.map(mon => `
+            <div class="modal-trophy-item trophy-cell" title="${escapeAttr(mon.name)}">
+              ${renderSpriteImg(mon)}
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }));
+
+    modal.addEventListener('click', e => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('click', e => {
+      if (!themeWrap.contains(e.target)) closeThemeMenu();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeThemeMenu();
+        closeModal();
+        if (document.activeElement === searchInput) {
+          searchInput.value = '';
+          query = '';
+          searchBox.classList.remove('active');
+          searchInput.blur();
+          applyFilter(true);
+        }
+      } else if (document.activeElement !== searchInput && !modal.classList.contains('open')) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          selectWheelIndex(activeWheelIdx + 1, true);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          selectWheelIndex(activeWheelIdx - 1, true);
+        } else if (!isGrid) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
+          if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
+        }
+      }
+    });
+
+    // Australia clock
+    const clockEl = document.getElementById('auClock');
+    const auFmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Australia/Sydney', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+    });
+    const updateClock = () => { clockEl.textContent = `AU ${auFmt.format(new Date())}`; };
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', resize);
+    resize();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
