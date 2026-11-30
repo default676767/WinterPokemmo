@@ -532,14 +532,19 @@
     const adminShinyGrid = document.getElementById('adminShinyGrid');
 
     function renderMemberList() {
-      memberTotalEl.textContent = DATA.showcases.length;
-      memberListEl.innerHTML = DATA.showcases.map((s, idx) => `
-        <button type="button" class="member-list-item ${idx === selectedIdx ? 'active' : ''}" data-index="${idx}">
-          <span><span class="font-mono text-[10px] opacity-50 mr-2">${s.idx || String(idx + 1).padStart(2, '0')}</span>${s.member}</span>
-          <span class="font-mono text-[10px] opacity-60">${(s.shinies || []).length}</span>
-        </button>
-      `).join('');
-    }
+  memberTotalEl.textContent = DATA.showcases.length;
+  memberListEl.innerHTML = DATA.showcases.map((s, idx) => `
+    <div class="member-list-item ${idx === selectedIdx ? 'active' : ''}" data-index="${idx}" role="button" tabindex="0">
+      <span class="truncate pr-2">
+        <span class="font-mono text-[10px] opacity-50 mr-2">${s.idx || String(idx + 1).padStart(2, '0')}</span>${s.member}
+      </span>
+      <span class="flex items-center gap-1.5 shrink-0">
+        <span class="font-mono text-[10px] opacity-60">${(s.shinies || []).length}</span>
+        <button type="button" class="mini-action del" data-delete-member="${idx}" title="Delete Member">✕</button>
+      </span>
+    </div>
+  `).join('');
+}
 
     function renderEditor() {
       const s = DATA.showcases[selectedIdx];
@@ -615,14 +620,43 @@
       persist();
     });
 
-    memberListEl.addEventListener('click', e => {
-      const btn = e.target.closest('.member-list-item');
-      if (!btn) return;
-      selectedIdx = Number(btn.dataset.index);
-      renderMemberList();
-      renderEditor();
-    });
+function deleteMemberAt(idx) {
+  if (DATA.showcases.length <= 1) {
+    showToast('At least one member is required');
+    return;
+  }
+  const target = DATA.showcases[idx];
+  if (!target) return;
+  if (!confirm(`Delete member "${target.member}" and all their shinies?`)) return;
 
+  DATA.showcases.splice(idx, 1);
+  if (selectedIdx > idx) {
+    selectedIdx -= 1;
+  } else if (selectedIdx >= DATA.showcases.length) {
+    selectedIdx = DATA.showcases.length - 1;
+  }
+  renderMemberList();
+  renderEditor();
+  persist();
+}
+
+memberListEl.addEventListener('click', e => {
+  const delBtn = e.target.closest('[data-delete-member]');
+  if (delBtn) {
+    e.stopPropagation();
+    deleteMemberAt(Number(delBtn.dataset.deleteMember));
+    return;
+  }
+  const item = e.target.closest('.member-list-item');
+  if (!item) return;
+  selectedIdx = Number(item.dataset.index);
+  renderMemberList();
+  renderEditor();
+});
+
+document.getElementById('btnDeleteMember').addEventListener('click', () => {
+  deleteMemberAt(selectedIdx);
+});
     document.getElementById('btnNewMember').addEventListener('click', () => {
       const nextNum = String(DATA.showcases.length + 1).padStart(2, '0');
       DATA.showcases.push({
@@ -721,6 +755,8 @@
         s.shinies[mIdx].best = !s.shinies[mIdx].best;
         if (!s.shinies[mIdx].best) delete s.shinies[mIdx].best;
       } else if (btn.dataset.action === 'remove') {
+        const mon = s.shinies[mIdx];
+        if (!mon || !confirm(`Remove ${mon.name} (#${mon.dex})?`)) return;
         s.shinies.splice(mIdx, 1);
       }
       renderMemberList();
