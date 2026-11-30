@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/magic/1.4.8/magic.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -31,35 +32,64 @@
       min-height: 100vh;
     }
 
+    /* Wider layout for Member Profile & Shiny Showcase while clearing the left radial-nav */
     .admin-shell {
-      max-width: 1240px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 88px 32px 96px;
+      padding: 96px 32px 104px 176px;
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 32px;
+      grid-template-columns: 252px minmax(0, 1fr);
+      gap: 28px;
       align-items: start;
+      position: relative;
+      z-index: 2;
+      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+    }
+
+    .admin-shell.section-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
     }
 
     .glass-panel {
-      background: color-mix(in srgb, var(--surface) 42%, transparent);
-      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-      border-radius: 6px;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      padding: 22px;
+      background: color-mix(in srgb, var(--surface) 26%, rgba(8, 12, 18, 0.24));
+      border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+      border-radius: 12px;
+      backdrop-filter: blur(14px) saturate(115%);
+      -webkit-backdrop-filter: blur(14px) saturate(115%);
+      padding: 26px 28px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+      transition: border-color 0.3s var(--ease), background-color 0.35s var(--ease);
+    }
+
+    .glass-panel:hover {
+      border-color: color-mix(in srgb, var(--ink) 13%, transparent);
     }
 
     .panel-label {
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .editorial-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      color: var(--ink);
     }
 
     .member-list-item {
@@ -67,28 +97,47 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 4px;
+      padding: 9px 11px;
+      border-radius: 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: pointer;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 13px;
       font-weight: 500;
-      transition: all 0.22s var(--ease);
+      transition: transform 0.24s var(--ease), background-color 0.24s var(--ease), color 0.2s var(--ease), border-color 0.24s var(--ease), opacity 0.2s var(--ease);
       text-align: left;
     }
 
     .member-list-item:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: color-mix(in srgb, var(--ink) 4%, transparent);
       color: var(--ink);
+      transform: translateX(3px);
     }
 
     .member-list-item.active {
-      background: var(--surface);
-      border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+      background: color-mix(in srgb, var(--ink) 8%, transparent);
+      border-color: color-mix(in srgb, var(--ink) 14%, transparent);
       color: var(--ink);
+    }
+
+    .member-list-item.is-holding {
+      cursor: grabbing;
+      transform: scale(1.04);
+      z-index: 50;
+      color: var(--ink);
+      border-color: color-mix(in srgb, var(--ink) 38%, transparent);
+      background: color-mix(in srgb, var(--surface-hi) 88%, rgba(12, 18, 28, 0.82));
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34);
+    }
+
+    .member-list-item.drag-placeholder {
+      opacity: 0.28;
+      border-style: dashed;
+      border-color: color-mix(in srgb, var(--ink) 32%, transparent);
     }
 
     .field-group {
@@ -106,68 +155,72 @@
     }
 
     .winter-input, .winter-select {
-      background: rgba(0, 0, 0, 0.26);
-      border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
-      border-radius: 4px;
-      padding: 8px 11px;
+      background: rgba(6, 9, 14, 0.22);
+      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+      border-radius: 7px;
+      padding: 9px 12px;
       color: var(--ink);
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 12.5px;
       outline: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.22s var(--ease), background-color 0.22s var(--ease), box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
     }
 
     .winter-input:focus, .winter-select:focus {
-      border-color: color-mix(in srgb, var(--ink) 38%, transparent);
-      background: rgba(0, 0, 0, 0.38);
-    }
-
-    .cat-pill {
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-      color: var(--muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      padding: 6px 12px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .cat-pill.active {
-      background: var(--surface-hi);
-      border-color: color-mix(in srgb, var(--ink) 28%, transparent);
-      color: var(--ink);
+      border-color: color-mix(in srgb, var(--ink) 36%, transparent);
+      background: rgba(6, 9, 14, 0.38);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 6%, transparent);
     }
 
     .admin-shiny-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+      gap: 14px;
+      position: relative;
     }
 
     .admin-shiny-card {
       position: relative;
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-      border-radius: 5px;
-      padding: 12px 8px 10px;
+      background: color-mix(in srgb, var(--ink) 3%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+      border-radius: 9px;
+      padding: 14px 8px 11px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      transition: border-color 0.2s ease, transform 0.2s var(--ease);
+      gap: 7px;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: grab;
+      transition: border-color 0.24s var(--ease), transform 0.28s var(--ease), background-color 0.24s var(--ease), box-shadow 0.28s var(--ease), opacity 0.2s var(--ease);
     }
 
     .admin-shiny-card:hover {
-      border-color: color-mix(in srgb, var(--ink) 22%, transparent);
-      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--ink) 20%, transparent);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
     }
 
     .admin-shiny-card.is-best {
-      border-color: rgba(255, 232, 120, 0.45);
+      border-color: rgba(255, 232, 120, 0.42);
       background: rgba(255, 232, 120, 0.04);
+    }
+
+    .admin-shiny-card.is-holding {
+      cursor: grabbing;
+      transform: scale(1.08);
+      z-index: 40;
+      border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+      background: color-mix(in srgb, var(--surface-hi) 85%, rgba(12, 18, 28, 0.78));
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.36), 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+    }
+
+    .admin-shiny-card.drag-placeholder {
+      opacity: 0.28;
+      border-style: dashed;
+      border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+      transform: scale(0.96);
     }
 
     .admin-shiny-card img {
@@ -176,41 +229,114 @@
       max-width: 64px;
       object-fit: contain;
       image-rendering: pixelated;
+      pointer-events: none;
+      transition: transform 0.28s var(--ease);
+    }
+
+    .admin-shiny-card:hover img {
+      transform: scale(1.08);
+    }
+
+    @keyframes starPopGlow {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(255, 232, 120, 0);
+      }
+      38% {
+        transform: translateY(-7px) scale(1.13);
+        border-color: rgba(255, 238, 140, 0.95);
+        background: rgba(255, 232, 120, 0.16);
+        box-shadow:
+          0 0 26px rgba(255, 232, 120, 0.55),
+          0 0 52px rgba(255, 215, 90, 0.26),
+          inset 0 0 14px rgba(255, 240, 160, 0.22);
+      }
+      72% {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 0 16px rgba(255, 232, 120, 0.3);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(255, 232, 120, 0);
+      }
+    }
+
+    .shiny-star-pop {
+      animation: starPopGlow 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 25;
+    }
+
+    @keyframes popFromNothing {
+      0% {
+        opacity: 0;
+        transform: scale(0) translateY(8px);
+        filter: blur(4px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.09) translateY(-2px);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    .shiny-pop-in,
+    .member-pop-in {
+      animation: popFromNothing 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .mini-action {
-      background: rgba(255, 255, 255, 0.06);
-      border: none;
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
       color: var(--muted);
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
-      padding: 2px 6px;
-      border-radius: 3px;
+      padding: 3px 7px;
+      border-radius: 4px;
       cursor: pointer;
-      transition: color 0.15s ease, background 0.15s ease;
+      transition: color 0.18s var(--ease), background-color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
     }
 
-    .mini-action:hover { color: var(--ink); background: rgba(255, 255, 255, 0.14); }
-    .mini-action.star-on { color: #ffe878; }
-    .mini-action.del:hover { color: #ff6b6b; }
+    .mini-action:hover {
+      color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 14%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .mini-action.star-on {
+      color: #ffe878;
+      border-color: rgba(255, 232, 120, 0.35);
+    }
+
+    .mini-action.del:hover {
+      color: #ff7b7b;
+      border-color: rgba(255, 123, 123, 0.35);
+      background: rgba(255, 123, 123, 0.12);
+    }
 
     .toast {
       position: fixed;
-      bottom: 64px;
+      bottom: 66px;
       left: 50%;
       transform: translateX(-50%) translateY(10px);
-      background: var(--surface-hi);
+      background: color-mix(in srgb, var(--surface-hi) 85%, rgba(10, 14, 22, 0.75));
       border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
       color: var(--ink);
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      letter-spacing: 0.08em;
-      padding: 8px 18px;
-      border-radius: 4px;
+      letter-spacing: 0.1em;
+      padding: 9px 18px;
+      border-radius: 999px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       opacity: 0;
       pointer-events: none;
       z-index: 200;
-      transition: opacity 0.25s ease, transform 0.25s var(--ease);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
     }
 
     .toast.show {
@@ -218,77 +344,90 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 860px) {
+    .magictime {
+      animation-duration: 0.55s;
+    }
+
+    @media (max-width: 960px) {
       .admin-shell {
         grid-template-columns: 1fr;
-        padding: 76px 18px 88px;
+        padding: 80px 18px 96px;
       }
     }
   </style>
 </head>
-<body data-theme="dark" class="antialiased selection:bg-white/10">
+<body data-theme="black-ice" class="antialiased selection:bg-white/10">
 
   <div class="bg-layer on" id="bgA"></div>
   <div class="bg-layer" id="bgB"></div>
 
+  <!-- 1:1 Radial Dial from index.html -->
+  <nav class="radial-nav" id="radialNav" aria-label="Category Wheel">
+    <div class="im-mark font-display" id="imMark">I<span class="rot-m">M</span></div>
+    <div class="wheel" id="wheel"></div>
+  </nav>
+
   <div class="hud" style="pointer-events:none;">
-    <header class="top-bar">
-      <div class="flex items-center gap-4">
+    <header class="top-bar transition-all duration-300 ease-out">
+      <div class="flex items-center gap-3.5">
         <a href="index.html" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">Winter</a>
-        <span class="font-mono text-[10px] uppercase tracking-[0.22em]" style="color:var(--muted)">/ Admin Console</span>
+        <span class="font-mono text-[10px] uppercase tracking-[0.22em]" style="color:var(--muted)">/ Admin</span>
       </div>
       <div class="flex items-center gap-2.5">
-        <a href="index.html" class="pill-btn font-sans font-medium no-underline">← Showcase</a>
-        <button type="button" class="pill-btn font-sans font-medium" id="btnForceSave" style="background:var(--surface-hi);">Save Now</button>
+        <a href="index.html" class="pill-btn font-sans font-medium no-underline transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0">← Showcase</a>
+        <button type="button" class="pill-btn font-sans font-medium transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0" id="btnForceSave" style="background:var(--surface-hi);">Save Now</button>
       </div>
     </header>
 
-    <footer class="bottom-bar">
+    <footer class="bottom-bar transition-all duration-300 ease-out">
       <div id="syncStatus" class="font-mono text-[10px] tracking-[0.14em]" style="color:var(--muted)">
         CONNECTING TO /API/DATA...
       </div>
-      <div class="right-hud flex items-center gap-4">
+      <div class="right-hud flex items-center gap-3.5">
         <input type="password" id="adminKeyInput" class="winter-input font-mono text-[10.5px] py-1 px-2.5 w-32" placeholder="Admin Key (opt.)" />
         <div class="theme-wrap" id="themeWrap">
           <div class="theme-menu backdrop-blur-md" id="themeMenu" role="menu"></div>
-          <button type="button" class="theme-trigger" id="themeBtn" title="Left-click: cycle · Right-click: menu" style="opacity:0.75;">
+          <button type="button" class="theme-trigger transition-opacity duration-200 hover:opacity-100" id="themeBtn" title="Left-click: cycle · Right-click: menu" style="opacity:0.82;">
             <span class="theme-dot"></span>
-            <span id="themeName">Dark</span>
+            <span id="themeName">Black Ice</span>
           </button>
         </div>
       </div>
     </footer>
   </div>
 
-  <main class="admin-shell">
-    <aside class="glass-panel flex flex-col gap-3">
+  <main class="admin-shell" id="adminShell">
+    <aside class="glass-panel refresh-fly-panel flex flex-col gap-3">
       <div class="panel-label">
-        <span>Members</span>
+        <span>Roster</span>
         <span id="memberTotal">0</span>
       </div>
 
-      <button type="button" id="btnNewMember" class="pill-btn w-full text-center font-mono text-[11px] tracking-[0.12em] uppercase py-2">
-        + New Member Entry
+      <button type="button" id="btnNewMember" class="pill-btn w-full text-center font-mono text-[10.5px] tracking-[0.14em] uppercase py-2.5 transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0">
+        + New Member
       </button>
 
-      <div id="memberList" class="flex flex-col gap-1.5 mt-1"></div>
+      <div id="memberList" class="flex flex-col gap-1 mt-1"></div>
     </aside>
 
     <section class="flex flex-col gap-6" id="editorArea">
-      <div class="glass-panel">
+      <div class="glass-panel refresh-fly-panel">
         <div class="panel-label">
-          <span id="editorTitle">Edit Member</span>
+          <div>
+            <span class="block text-[9.5px] opacity-70 mb-1">Member Profile</span>
+            <h1 id="editorTitle" class="editorial-heading transition-all duration-300">Edit Member</h1>
+          </div>
           <button type="button" id="btnDeleteMember" class="mini-action del">Delete Member</button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div class="field-group">
             <label class="field-label">Member Name *</label>
             <input type="text" id="fMember" class="winter-input" placeholder="e.g. Minish" />
           </div>
           <div class="field-group">
             <label class="field-label">Index #</label>
-            <input type="text" id="fIdx" class="winter-input font-mono" placeholder="08" />
+            <input type="text" id="fIdx" class="winter-input font-mono" placeholder="1" />
           </div>
           <div class="field-group">
             <label class="field-label">Team Rank</label>
@@ -322,17 +461,18 @@
             <input type="text" id="fDiscordLabel" class="winter-input" placeholder="@username" />
           </div>
         </div>
-
-        <div class="mt-5">
-          <span class="field-label block mb-2">Radial Dial Categories</span>
-          <div id="catToggles" class="flex flex-wrap gap-2"></div>
-        </div>
       </div>
 
-      <div class="glass-panel">
+      <div class="glass-panel refresh-fly-panel">
         <div class="panel-label">
-          <span>Shiny Collection (<span id="shinyCount">0</span>)</span>
-          <span>★ = Best Shiny</span>
+          <span>Shiny Showcase (<span id="shinyCount">0</span>)</span>
+          <div class="flex items-center gap-3">
+            <span class="hidden md:inline">Hold & Drag to Reorder · ★ = Best</span>
+            <button type="button" id="btnDumpJson" class="mini-action" title="Import encounter_tracker.json and auto-add shinies">
+              Dump JSON
+            </button>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+          </div>
         </div>
 
         <form id="addShinyForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end mb-6 pb-5 border-b border-white/10">
@@ -350,13 +490,13 @@
             <label for="sBest" class="field-label cursor-pointer" style="color:var(--ink);">Best ★</label>
           </div>
           <div class="sm:col-span-2">
-            <button type="submit" class="pill-btn w-full py-2 font-mono text-[11px] uppercase tracking-[0.1em]" style="background:var(--surface-hi);">
+            <button type="submit" class="pill-btn w-full py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0" style="background:var(--surface-hi);">
               + Add
             </button>
           </div>
         </form>
 
-        <div id="spritePreviewBar" class="hidden items-center gap-3 mb-4 px-3 py-2 rounded bg-black/25 border border-white/10">
+        <div id="spritePreviewBar" class="hidden items-center gap-3 mb-4 px-3.5 py-2.5 rounded-md bg-black/20 border border-white/10">
           <img id="previewImg" src="" alt="" class="h-10 w-10 object-contain" style="image-rendering:pixelated;" />
           <span id="previewText" class="font-mono text-[11px]" style="color:var(--muted);"></span>
         </div>
@@ -372,9 +512,19 @@
     const GEN5_ANIM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/';
     const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
     const KEY_STORAGE = 'WINTER_ADMIN_KEY';
+    const DEFAULT_CATS = ['shiny-showcase'];
 
     let DATA = structuredClone(window.WINTER_DATA || { showcases: [], themes: [], categories: [] });
     let selectedIdx = 0;
+
+    const escapeAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+    function normalizeShowcases() {
+      (DATA.showcases || []).forEach(s => {
+        s.cats = [...DEFAULT_CATS];
+      });
+    }
+    normalizeShowcases();
 
     const adminKeyInput = document.getElementById('adminKeyInput');
     adminKeyInput.value = sessionStorage.getItem(KEY_STORAGE) || '';
@@ -392,11 +542,200 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
+    function playRefreshFlyIn() {
+      const panels = document.querySelectorAll('.refresh-fly-panel');
+      panels.forEach((panel, idx) => {
+        panel.classList.remove('magictime', 'vanishIn');
+        panel.style.animationDelay = `${idx * 70}ms`;
+        void panel.offsetWidth;
+        panel.classList.add('magictime', 'vanishIn');
+        panel.addEventListener('animationend', () => {
+          panel.classList.remove('magictime', 'vanishIn');
+          panel.style.animationDelay = '';
+        }, { once: true });
+      });
+    }
+
+    /* =====================================================================
+       1:1 RADIAL DIAL
+       ===================================================================== */
+    const adminShellEl = document.getElementById('adminShell');
+    const radialNav = document.getElementById('radialNav');
+    const imMark = document.getElementById('imMark');
+    const wheelEl = document.getElementById('wheel');
+
+    let wheelItems = [];
+    let totalWheelItems = 0;
+    const STEP_DEG = 17;
+    let activeWheelIdx = 0;
+    let wheelScrollCooldown = 0;
+    let suppressNextClick = false;
+
+    function clampWheelIdx(idx) {
+      return Math.max(0, Math.min(totalWheelItems - 1, idx));
+    }
+
+    function layoutWheel(targetIdx, animate = true) {
+      if (!totalWheelItems) return;
+      const clampedTarget = clampWheelIdx(targetIdx);
+      const delta = clampedTarget - activeWheelIdx;
+      activeWheelIdx = clampedTarget;
+
+      if (delta !== 0) {
+        imMark.style.transform = `rotate(${-delta * 5}deg)`;
+        clearTimeout(imMark._resetTimer);
+        imMark._resetTimer = setTimeout(() => {
+          imMark.style.transform = 'rotate(0deg)';
+        }, 260);
+      }
+
+      wheelItems.forEach((item, i) => {
+        const offset = i - activeWheelIdx;
+        const angle = offset * STEP_DEG;
+        const absOffset = Math.abs(offset);
+        const isActive = offset === 0;
+        const scale = isActive ? 1 : Math.max(0.92, 1 - absOffset * 0.035);
+        const transformValue = `translateY(-50%) rotate(${angle}deg) scale(${scale.toFixed(3)})`;
+
+        if (!animate) {
+          item.style.transition = 'none';
+          item.style.transform = transformValue;
+          void item.offsetWidth;
+          item.style.transition = '';
+        } else {
+          item.style.transform = transformValue;
+        }
+
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+        const opacity = isActive ? 1 : Math.max(0.3, 0.78 - absOffset * 0.16);
+        item.style.opacity = opacity.toFixed(2);
+        item.style.zIndex = String(10 - absOffset);
+      });
+    }
+
+    function isShowcaseCategory(cat) {
+      const id = String(cat?.id || '').toLowerCase();
+      const label = String(cat?.label || '').toLowerCase();
+      return id === 'showcase' || id === 'all' || label === 'showcase';
+    }
+
+    function handleDialSectionChange(catId) {
+      const id = String(catId || '').toLowerCase();
+      const btn = wheelItems[activeWheelIdx];
+      const label = String(btn?.textContent || '').trim().toLowerCase();
+      const isShowcase = id === 'showcase' || id === 'all' || label === 'showcase';
+      adminShellEl.classList.toggle('section-hidden', !isShowcase);
+    }
+
+    function selectWheelIndex(nextIdx, triggerFilter = true) {
+      if (!totalWheelItems) return;
+      const clamped = clampWheelIdx(nextIdx);
+      const wasSame = clamped === activeWheelIdx;
+      layoutWheel(clamped, true);
+      if (!wasSame && triggerFilter) {
+        handleDialSectionChange(wheelItems[clamped].dataset.cat);
+      }
+    }
+
+    let dialDragStartY = 0;
+    let dialDragStartIdx = 0;
+    let isDraggingDial = false;
+
+    function initRadialDial() {
+      const cats = DATA.categories || [];
+      const showcaseIdx = cats.findIndex(isShowcaseCategory);
+      const initialIdx = showcaseIdx >= 0 ? showcaseIdx : Math.max(0, cats.findIndex(c => c.default));
+
+      wheelEl.innerHTML = cats.map((cat, idx) => `
+        <button type="button" class="wheel-item${idx === initialIdx ? ' active' : ''}" data-cat="${escapeAttr(cat.id)}">
+          ${escapeAttr(cat.label)}
+        </button>
+      `).join('');
+
+      wheelItems = Array.from(wheelEl.querySelectorAll('.wheel-item'));
+      totalWheelItems = wheelItems.length;
+      activeWheelIdx = initialIdx;
+
+      wheelItems.forEach((btn, idx) => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+          }
+          selectWheelIndex(idx, true);
+        });
+        btn.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          selectWheelIndex(idx, true);
+        });
+      });
+
+      layoutWheel(activeWheelIdx, false);
+      if (wheelItems[activeWheelIdx]) {
+        handleDialSectionChange(wheelItems[activeWheelIdx].dataset.cat);
+      }
+    }
+
+    radialNav.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      isDraggingDial = true;
+      suppressNextClick = false;
+      dialDragStartY = e.clientY;
+      dialDragStartIdx = activeWheelIdx;
+      radialNav.classList.add('dragging');
+      radialNav.setPointerCapture(e.pointerId);
+    });
+
+    radialNav.addEventListener('pointermove', e => {
+      if (!isDraggingDial) return;
+      const dy = e.clientY - dialDragStartY;
+      if (Math.abs(dy) > 10) suppressNextClick = true;
+      const stepShift = Math.round(dy / 34);
+      if (stepShift !== 0) {
+        selectWheelIndex(dialDragStartIdx + stepShift, true);
+      }
+    });
+
+    const endDialDrag = e => {
+      if (!isDraggingDial) return;
+      isDraggingDial = false;
+      radialNav.classList.remove('dragging');
+      if (radialNav.hasPointerCapture(e.pointerId)) {
+        radialNav.releasePointerCapture(e.pointerId);
+      }
+      if (suppressNextClick) {
+        setTimeout(() => { suppressNextClick = false; }, 0);
+      }
+    };
+
+    radialNav.addEventListener('pointerup', endDialDrag);
+    radialNav.addEventListener('pointercancel', endDialDrag);
+
+    radialNav.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaY) < 4) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const now = performance.now();
+      if (now - wheelScrollCooldown < 150) return;
+      wheelScrollCooldown = now;
+      selectWheelIndex(activeWheelIdx + (e.deltaY > 0 ? 1 : -1), true);
+    }, { passive: false });
+
+    initRadialDial();
+
+    /* =====================================================================
+       DATA SYNC & PERSISTENCE
+       ===================================================================== */
     async function loadFromApi() {
       try {
         const res = await fetch('/api/data', { cache: 'no-store' });
         if (res.ok) {
           DATA = await res.json();
+          normalizeShowcases();
           syncStatusEl.textContent = 'PERSISTENT KV STORE CONNECTED';
           syncStatusEl.style.color = '#8be0ff';
         } else {
@@ -405,8 +744,12 @@
       } catch (_) {
         syncStatusEl.textContent = 'FALLBACK MODE · RUN WRANGLER FOR KV SAVE';
       }
+      initRadialDial();
+      rebuildDexMap();
+      refreshDatalist();
       renderMemberList();
-      renderEditor();
+      renderEditor({ animateFlyIn: true });
+      playRefreshFlyIn();
     }
 
     async function persist() {
@@ -435,9 +778,11 @@
     document.getElementById('btnForceSave').addEventListener('click', persist);
 
     const DEX_MAP = new Map();
+    const ID_TO_NAME = new Map();
     function rebuildDexMap() {
       (DATA.showcases || []).forEach(s => (s.shinies || []).forEach(m => {
         DEX_MAP.set(m.name.toLowerCase(), { name: m.name, dex: m.dex });
+        if (m.dex) ID_TO_NAME.set(Number(m.dex), m.name);
       }));
     }
     rebuildDexMap();
@@ -446,7 +791,7 @@
     function refreshDatalist() {
       pokeDatalist.innerHTML = Array.from(DEX_MAP.values())
         .sort((a, b) => a.dex - b.dex)
-        .map(p => `<option value="${p.name}">#${p.dex}</option>`)
+        .map(p => `<option value="${escapeAttr(p.name)}">#${p.dex}</option>`)
         .join('');
     }
     refreshDatalist();
@@ -456,14 +801,21 @@
       .then(res => {
         res.results.forEach((item, i) => {
           const formatted = item.name.charAt(0).toUpperCase() + item.name.slice(1);
+          const dex = i + 1;
           if (!DEX_MAP.has(item.name)) {
-            DEX_MAP.set(item.name, { name: formatted, dex: i + 1 });
+            DEX_MAP.set(item.name, { name: formatted, dex });
+          }
+          if (!ID_TO_NAME.has(dex)) {
+            ID_TO_NAME.set(dex, formatted);
           }
         });
         refreshDatalist();
       })
       .catch(() => {});
 
+    /* =====================================================================
+       THEME SWITCHING
+       ===================================================================== */
     const THEMES = DATA.themes || [];
     const bgA = document.getElementById('bgA');
     const bgB = document.getElementById('bgB');
@@ -471,16 +823,21 @@
     const themeMenu = document.getElementById('themeMenu');
     const themeBtn = document.getElementById('themeBtn');
     const themeName = document.getElementById('themeName');
-    let themeIdx = 0;
+    const defaultThemeIdx = Math.max(0, THEMES.findIndex(t => t.id === 'black-ice'));
+    let themeIdx = defaultThemeIdx;
     let useA = true;
 
     themeMenu.innerHTML = THEMES.map((t, i) => `
-      <button type="button" class="theme-opt${i === 0 ? ' active' : ''}" data-t="${t.id}">
-        <span class="opt-swatch" style="background:${t.swatch}"></span>${t.label}
+      <button type="button" class="theme-opt${i === defaultThemeIdx ? ' active' : ''}" data-t="${escapeAttr(t.id)}">
+        <span class="opt-swatch" style="background:${escapeAttr(t.swatch)}"></span>${escapeAttr(t.label)}
       </button>
     `).join('');
     const themeOpts = Array.from(document.querySelectorAll('.theme-opt'));
-    if (THEMES[0]) bgA.style.backgroundImage = THEMES[0].bg;
+    if (THEMES[defaultThemeIdx]) {
+      bgA.style.backgroundImage = THEMES[defaultThemeIdx].bg;
+      document.body.dataset.theme = THEMES[defaultThemeIdx].id;
+      themeName.textContent = THEMES[defaultThemeIdx].label;
+    }
 
     function setTheme(id) {
       const idx = THEMES.findIndex(t => t.id === id);
@@ -516,6 +873,9 @@
       if (!themeWrap.contains(e.target)) themeWrap.classList.remove('open');
     });
 
+    /* =====================================================================
+       ROSTER & SHINY CARD RENDERING
+       ===================================================================== */
     const memberListEl = document.getElementById('memberList');
     const memberTotalEl = document.getElementById('memberTotal');
     const editorTitleEl = document.getElementById('editorTitle');
@@ -527,53 +887,24 @@
     const fOutfit = document.getElementById('fOutfit');
     const fDiscord = document.getElementById('fDiscord');
     const fDiscordLabel = document.getElementById('fDiscordLabel');
-    const catTogglesEl = document.getElementById('catToggles');
     const shinyCountEl = document.getElementById('shinyCount');
     const adminShinyGrid = document.getElementById('adminShinyGrid');
 
-    function renderMemberList() {
-  memberTotalEl.textContent = DATA.showcases.length;
-  memberListEl.innerHTML = DATA.showcases.map((s, idx) => `
-    <div class="member-list-item ${idx === selectedIdx ? 'active' : ''}" data-index="${idx}" role="button" tabindex="0">
-      <span class="truncate pr-2">
-        <span class="font-mono text-[10px] opacity-50 mr-2">${s.idx || String(idx + 1).padStart(2, '0')}</span>${s.member}
-      </span>
-      <span class="flex items-center gap-1.5 shrink-0">
-        <span class="font-mono text-[10px] opacity-60">${(s.shinies || []).length}</span>
-        <button type="button" class="mini-action del" data-delete-member="${idx}" title="Delete Member">✕</button>
-      </span>
-    </div>
-  `).join('');
-}
+    function renumberMembers() {
+      (DATA.showcases || []).forEach((s, i) => {
+        s.idx = String(i + 1);
+      });
+      if (DATA.showcases[selectedIdx]) {
+        fIdx.value = DATA.showcases[selectedIdx].idx;
+      }
+    }
 
-    function renderEditor() {
-      const s = DATA.showcases[selectedIdx];
-      if (!s) return;
-      const p = s.profile || (s.profile = {});
-
-      editorTitleEl.textContent = `Editing · ${s.member}`;
-      fMember.value = s.member || '';
-      fIdx.value = s.idx || '';
-      fRank.value = p.rank || 'Member';
-      fJoined.value = p.joined || '';
-      fFavShiny.value = p.favShiny || '';
-      fOutfit.value = p.outfit || p.region || '';
-      fDiscord.value = p.discord || '';
-      fDiscordLabel.value = p.discordLabel || '';
-
-      const assignableCats = (DATA.categories || []).filter(c => c.id !== 'all');
-      catTogglesEl.innerHTML = assignableCats.map(c => {
-        const active = (s.cats || []).includes(c.id);
-        return `<button type="button" class="cat-pill ${active ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`;
-      }).join('');
-
-      const shinies = s.shinies || [];
-      shinyCountEl.textContent = shinies.length;
-      adminShinyGrid.innerHTML = shinies.map((mon, mIdx) => `
-        <div class="admin-shiny-card ${mon.best ? 'is-best' : ''}">
-          <img src="${GEN5_ANIM}${mon.dex}.gif" onerror="this.src='${GEN5_STATIC}${mon.dex}.png'" alt="${mon.name}" />
+    function buildShinyCardHTML(mon, mIdx, extraClass = '', extraStyle = '') {
+      return `
+        <div class="admin-shiny-card ${mon.best ? 'is-best' : ''} ${extraClass}" data-midx="${mIdx}" ${extraStyle ? `style="${extraStyle}"` : ''}>
+          <img src="${GEN5_ANIM}${mon.dex}.gif" onerror="this.src='${GEN5_STATIC}${mon.dex}.png'" alt="${escapeAttr(mon.name)}" />
           <div class="text-center">
-            <div class="font-sans text-[11.5px] font-medium leading-tight">${mon.name}</div>
+            <div class="font-sans text-[11.5px] font-medium leading-tight">${escapeAttr(mon.name)}</div>
             <div class="font-mono text-[9.5px] opacity-50">#${mon.dex}</div>
           </div>
           <div class="flex items-center gap-1.5 mt-1">
@@ -581,7 +912,64 @@
             <button type="button" class="mini-action del" data-action="remove" data-midx="${mIdx}" title="Remove Shiny">✕</button>
           </div>
         </div>
-      `).join('');
+      `;
+    }
+
+    function syncCardIndices() {
+      const cards = adminShinyGrid.querySelectorAll('.admin-shiny-card');
+      cards.forEach((card, idx) => {
+        card.dataset.midx = idx;
+        card.querySelectorAll('[data-midx]').forEach(el => {
+          el.dataset.midx = idx;
+        });
+      });
+      shinyCountEl.textContent = cards.length;
+    }
+
+    function buildMemberItemHTML(s, idx, extraClass = '') {
+      const displayNum = s.idx || String(idx + 1);
+      return `
+        <div class="member-list-item ${idx === selectedIdx ? 'active' : ''} ${extraClass}" data-index="${idx}" role="button" tabindex="0">
+          <span class="truncate pr-2">
+            <span class="font-mono text-[10px] opacity-50 mr-2">${escapeAttr(displayNum)}</span>${escapeAttr(s.member)}
+          </span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            <span class="font-mono text-[10px] opacity-60">${(s.shinies || []).length}</span>
+            <button type="button" class="mini-action del" data-delete-member="${idx}" title="Delete Member">✕</button>
+          </span>
+        </div>
+      `;
+    }
+
+    function renderMemberList() {
+      memberTotalEl.textContent = DATA.showcases.length;
+      memberListEl.innerHTML = DATA.showcases.map((s, idx) => buildMemberItemHTML(s, idx)).join('');
+    }
+
+    function renderEditor({ animateFlyIn = false } = {}) {
+      const s = DATA.showcases[selectedIdx];
+      if (!s) return;
+      const p = s.profile || (s.profile = {});
+      s.cats = [...DEFAULT_CATS];
+
+      editorTitleEl.textContent = s.member;
+      fMember.value = s.member || '';
+      fIdx.value = s.idx || String(selectedIdx + 1);
+      fRank.value = p.rank || 'Member';
+      fJoined.value = p.joined || '';
+      fFavShiny.value = p.favShiny || '';
+      fOutfit.value = p.outfit || p.region || '';
+      fDiscord.value = p.discord || '';
+      fDiscordLabel.value = p.discordLabel || '';
+
+      const shinies = s.shinies || [];
+      shinyCountEl.textContent = shinies.length;
+
+      adminShinyGrid.innerHTML = shinies.map((mon, mIdx) => {
+        const flyClass = animateFlyIn ? 'magictime puffIn' : '';
+        const flyStyle = animateFlyIn ? `animation-delay:${Math.min(mIdx * 24, 240)}ms` : '';
+        return buildShinyCardHTML(mon, mIdx, flyClass, flyStyle);
+      }).join('');
     }
 
     let typeSaveTimer;
@@ -591,13 +979,14 @@
         if (!s) return;
         s.member = fMember.value.trim() || 'Unnamed';
         s.idx = fIdx.value.trim();
+        s.cats = [...DEFAULT_CATS];
         s.profile.rank = fRank.value;
         s.profile.joined = fJoined.value.trim();
         s.profile.favShiny = fFavShiny.value.trim();
         s.profile.outfit = fOutfit.value.trim();
         s.profile.discord = fDiscord.value.trim();
         s.profile.discordLabel = fDiscordLabel.value.trim();
-        editorTitleEl.textContent = `Editing · ${s.member}`;
+        editorTitleEl.textContent = s.member;
         renderMemberList();
 
         clearTimeout(typeSaveTimer);
@@ -605,61 +994,150 @@
       });
     });
 
-    catTogglesEl.addEventListener('click', e => {
-      const btn = e.target.closest('.cat-pill');
-      if (!btn) return;
-      const cat = btn.dataset.cat;
-      const s = DATA.showcases[selectedIdx];
-      if (!s.cats) s.cats = [];
-      if (s.cats.includes(cat)) {
-        s.cats = s.cats.filter(c => c !== cat);
-      } else {
-        s.cats.push(cat);
+    /* =====================================================================
+       MEMBER DELETE + HOLD & DRAG MEMBER REORDER
+       ===================================================================== */
+    function deleteMemberAt(idx) {
+      if (DATA.showcases.length <= 1) {
+        showToast('At least one member is required');
+        return;
       }
-      renderEditor();
+      const target = DATA.showcases[idx];
+      if (!target) return;
+
+      const prevSelected = selectedIdx;
+      DATA.showcases.splice(idx, 1);
+      if (selectedIdx > idx) {
+        selectedIdx -= 1;
+      } else if (selectedIdx >= DATA.showcases.length) {
+        selectedIdx = DATA.showcases.length - 1;
+      }
+      renumberMembers();
+      renderMemberList();
+      renderEditor({ animateFlyIn: prevSelected !== selectedIdx || idx === prevSelected });
       persist();
+    }
+
+    let memberHoldTimer = null;
+    let memberDragState = null;
+    let suppressMemberClick = false;
+
+    function cleanupMemberDrag() {
+      clearTimeout(memberHoldTimer);
+      memberHoldTimer = null;
+      if (!memberDragState) return;
+
+      const { sourceItem, ghost, startIdx } = memberDragState;
+      const items = Array.from(memberListEl.querySelectorAll('.member-list-item'));
+      const endIdx = items.indexOf(sourceItem);
+
+      sourceItem.classList.remove('drag-placeholder');
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+
+      memberDragState = null;
+
+      if (endIdx !== -1 && endIdx !== startIdx) {
+        const activeMemberObj = DATA.showcases[selectedIdx];
+        const [moved] = DATA.showcases.splice(startIdx, 1);
+        DATA.showcases.splice(endIdx, 0, moved);
+        selectedIdx = Math.max(0, DATA.showcases.indexOf(activeMemberObj));
+        renumberMembers();
+        renderMemberList();
+        persist();
+        showToast('Order & numbers updated');
+      }
+    }
+
+    memberListEl.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('[data-delete-member]')) return;
+      const item = e.target.closest('.member-list-item');
+      if (!item) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+
+      memberHoldTimer = setTimeout(() => {
+        suppressMemberClick = true;
+        const rect = item.getBoundingClientRect();
+        const ghost = item.cloneNode(true);
+        ghost.classList.add('is-holding');
+        Object.assign(ghost.style, {
+          position: 'fixed',
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          margin: '0',
+          pointerEvents: 'none',
+          zIndex: '999'
+        });
+        document.body.appendChild(ghost);
+
+        item.classList.add('drag-placeholder');
+
+        const items = Array.from(memberListEl.querySelectorAll('.member-list-item'));
+        memberDragState = {
+          sourceItem: item,
+          ghost,
+          offsetX: startX - rect.left,
+          offsetY: startY - rect.top,
+          startIdx: items.indexOf(item)
+        };
+      }, 210);
     });
 
-function deleteMemberAt(idx) {
-  if (DATA.showcases.length <= 1) {
-    showToast('At least one member is required');
-    return;
-  }
-  const target = DATA.showcases[idx];
-  if (!target) return;
-  if (!confirm(`Delete member "${target.member}" and all their shinies?`)) return;
+    window.addEventListener('pointermove', e => {
+      if (!memberDragState) return;
+      const { sourceItem, ghost, offsetX, offsetY } = memberDragState;
+      ghost.style.left = `${e.clientX - offsetX}px`;
+      ghost.style.top = `${e.clientY - offsetY}px`;
 
-  DATA.showcases.splice(idx, 1);
-  if (selectedIdx > idx) {
-    selectedIdx -= 1;
-  } else if (selectedIdx >= DATA.showcases.length) {
-    selectedIdx = DATA.showcases.length - 1;
-  }
-  renderMemberList();
-  renderEditor();
-  persist();
-}
+      const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+      const hoverItem = targetEl ? targetEl.closest('.member-list-item') : null;
+      if (hoverItem && hoverItem !== sourceItem && memberListEl.contains(hoverItem)) {
+        const hoverRect = hoverItem.getBoundingClientRect();
+        if (e.clientY > hoverRect.top + hoverRect.height / 2) {
+          hoverItem.after(sourceItem);
+        } else {
+          hoverItem.before(sourceItem);
+        }
+      }
+    });
 
-memberListEl.addEventListener('click', e => {
-  const delBtn = e.target.closest('[data-delete-member]');
-  if (delBtn) {
-    e.stopPropagation();
-    deleteMemberAt(Number(delBtn.dataset.deleteMember));
-    return;
-  }
-  const item = e.target.closest('.member-list-item');
-  if (!item) return;
-  selectedIdx = Number(item.dataset.index);
-  renderMemberList();
-  renderEditor();
-});
+    window.addEventListener('pointerup', () => {
+      cleanupMemberDrag();
+      setTimeout(() => { suppressMemberClick = false; }, 0);
+    });
+    window.addEventListener('pointercancel', () => {
+      cleanupMemberDrag();
+      suppressMemberClick = false;
+    });
 
-document.getElementById('btnDeleteMember').addEventListener('click', () => {
-  deleteMemberAt(selectedIdx);
-});
+    memberListEl.addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-delete-member]');
+      if (delBtn) {
+        e.stopPropagation();
+        deleteMemberAt(Number(delBtn.dataset.deleteMember));
+        return;
+      }
+      if (suppressMemberClick) return;
+      const item = e.target.closest('.member-list-item');
+      if (!item) return;
+      const nextIdx = Number(item.dataset.index);
+      if (nextIdx === selectedIdx) return;
+
+      selectedIdx = nextIdx;
+      renderMemberList();
+      renderEditor({ animateFlyIn: true });
+    });
+
+    document.getElementById('btnDeleteMember').addEventListener('click', () => {
+      deleteMemberAt(selectedIdx);
+    });
+
     document.getElementById('btnNewMember').addEventListener('click', () => {
-      const nextNum = String(DATA.showcases.length + 1).padStart(2, '0');
-      DATA.showcases.push({
+      const nextNum = String(DATA.showcases.length + 1);
+      const newMember = {
         idx: nextNum,
         member: 'New Member',
         profile: {
@@ -670,29 +1148,129 @@ document.getElementById('btnDeleteMember').addEventListener('click', () => {
           discord: '',
           discordLabel: ''
         },
-        cats: ['shiny-dex', 'team'],
+        cats: [...DEFAULT_CATS],
         shinies: []
-      });
+      };
+      DATA.showcases.push(newMember);
       selectedIdx = DATA.showcases.length - 1;
       renderMemberList();
-      renderEditor();
+
+      const newItemEl = memberListEl.lastElementChild;
+      if (newItemEl) {
+        newItemEl.classList.add('member-pop-in');
+        newItemEl.addEventListener('animationend', () => {
+          newItemEl.classList.remove('member-pop-in');
+        }, { once: true });
+      }
+
+      renderEditor({ animateFlyIn: false });
       persist();
       fMember.focus();
       fMember.select();
     });
 
-    document.getElementById('btnDeleteMember').addEventListener('click', () => {
-      if (DATA.showcases.length <= 1) {
-        showToast('At least one member is required');
-        return;
+    /* =====================================================================
+       JSON DUMP AUTO-IMPORT
+       ===================================================================== */
+    const btnDumpJson = document.getElementById('btnDumpJson');
+    const jsonFileInput = document.getElementById('jsonFileInput');
+
+    function resolveDexFromEntry(entry) {
+      if (entry.species_id && Number(entry.species_id) >= 1 && Number(entry.species_id) <= 1025) {
+        return Number(entry.species_id);
       }
-      DATA.showcases.splice(selectedIdx, 1);
-      selectedIdx = Math.max(0, selectedIdx - 1);
+      if (entry.name) {
+        const hit = DEX_MAP.get(String(entry.name).trim().toLowerCase());
+        if (hit && hit.dex) return Number(hit.dex);
+      }
+      return null;
+    }
+
+    function resolveNameFromEntry(entry, dex) {
+      if (entry.name && String(entry.name).trim()) {
+        const raw = String(entry.name).trim();
+        return raw.charAt(0).toUpperCase() + raw.slice(1);
+      }
+      if (dex && ID_TO_NAME.has(dex)) {
+        return ID_TO_NAME.get(dex);
+      }
+      return null;
+    }
+
+    function importTrackerJson(rawObj) {
+      const member = DATA.showcases[selectedIdx];
+      if (!member) return;
+      if (!Array.isArray(member.shinies)) member.shinies = [];
+
+      const buckets = Array.isArray(rawObj)
+        ? [{ history: rawObj }]
+        : Object.values(rawObj || {}).filter(sec => sec && Array.isArray(sec.history));
+
+      const seen = new Set();
+      let addedCount = 0;
+
+      for (const bucket of buckets) {
+        for (const entry of bucket.history) {
+          if (!entry) continue;
+          const dedupKey = `${entry.date ?? ''}|${entry.species_id ?? entry.name ?? ''}|${entry.ivs ?? ''}`;
+          if (seen.has(dedupKey)) continue;
+          seen.add(dedupKey);
+
+          const dex = resolveDexFromEntry(entry);
+          const name = resolveNameFromEntry(entry, dex);
+          if (!name || !dex) continue;
+
+          const shinyObj = { name, dex };
+          if (entry.secret_shiny) shinyObj.best = true;
+
+          member.shinies.push(shinyObj);
+          const newIdx = member.shinies.length - 1;
+
+          const temp = document.createElement('div');
+          temp.innerHTML = buildShinyCardHTML(shinyObj, newIdx, 'shiny-pop-in');
+          const newCardEl = temp.firstElementChild;
+          adminShinyGrid.appendChild(newCardEl);
+          newCardEl.addEventListener('animationend', () => {
+            newCardEl.classList.remove('shiny-pop-in');
+          }, { once: true });
+
+          addedCount++;
+        }
+      }
+
+      shinyCountEl.textContent = member.shinies.length;
       renderMemberList();
-      renderEditor();
-      persist();
+      if (addedCount > 0) {
+        persist();
+        showToast(`Imported ${addedCount} shiny${addedCount === 1 ? '' : 'ies'}`);
+      } else {
+        showToast('No valid shinies found in JSON');
+      }
+    }
+
+    btnDumpJson.addEventListener('click', () => {
+      jsonFileInput.value = '';
+      jsonFileInput.click();
     });
 
+    jsonFileInput.addEventListener('change', () => {
+      const file = jsonFileInput.files && jsonFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          importTrackerJson(parsed);
+        } catch (_) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    /* =====================================================================
+       ADD SHINY: APPEND TO BOTTOM + POP-IN FROM NOTHING
+       ===================================================================== */
     const sNameInput = document.getElementById('sName');
     const sDexInput = document.getElementById('sDex');
     const sBestInput = document.getElementById('sBest');
@@ -734,35 +1312,158 @@ document.getElementById('btnDeleteMember').addEventListener('click', () => {
       if (sBestInput.checked) entry.best = true;
 
       if (!DATA.showcases[selectedIdx].shinies) DATA.showcases[selectedIdx].shinies = [];
-      DATA.showcases[selectedIdx].shinies.unshift(entry);
+      DATA.showcases[selectedIdx].shinies.push(entry);
+      const newIdx = DATA.showcases[selectedIdx].shinies.length - 1;
+
       sNameInput.value = '';
       sDexInput.value = '';
       sBestInput.checked = false;
       updateSpritePreview();
 
+      const temp = document.createElement('div');
+      temp.innerHTML = buildShinyCardHTML(entry, newIdx, 'shiny-pop-in');
+      const newCardEl = temp.firstElementChild;
+      adminShinyGrid.appendChild(newCardEl);
+      newCardEl.addEventListener('animationend', () => {
+        newCardEl.classList.remove('shiny-pop-in');
+      }, { once: true });
+
+      shinyCountEl.textContent = DATA.showcases[selectedIdx].shinies.length;
       renderMemberList();
-      renderEditor();
       persist();
       sNameInput.focus();
     });
 
+    /* =====================================================================
+       STAR GLOW-UP & POP-OUT ON SINGLE CARD + REMOVE (NO WARNING)
+       ===================================================================== */
     adminShinyGrid.addEventListener('click', e => {
       const btn = e.target.closest('.mini-action');
       if (!btn) return;
-      const mIdx = Number(btn.dataset.midx);
+      const card = btn.closest('.admin-shiny-card');
+      const mIdx = Number(card ? card.dataset.midx : btn.dataset.midx);
       const s = DATA.showcases[selectedIdx];
+      if (!s || !s.shinies[mIdx]) return;
+
       if (btn.dataset.action === 'best') {
-        s.shinies[mIdx].best = !s.shinies[mIdx].best;
-        if (!s.shinies[mIdx].best) delete s.shinies[mIdx].best;
+        const isNowBest = !s.shinies[mIdx].best;
+        if (isNowBest) {
+          s.shinies[mIdx].best = true;
+        } else {
+          delete s.shinies[mIdx].best;
+        }
+
+        card.classList.toggle('is-best', isNowBest);
+        btn.classList.toggle('star-on', isNowBest);
+
+        if (isNowBest) {
+          card.classList.remove('shiny-star-pop', 'magictime', 'puffIn', 'shiny-pop-in');
+          void card.offsetWidth;
+          card.classList.add('shiny-star-pop');
+          card.addEventListener('animationend', () => {
+            card.classList.remove('shiny-star-pop');
+          }, { once: true });
+        }
+
+        persist();
       } else if (btn.dataset.action === 'remove') {
-        const mon = s.shinies[mIdx];
-        if (!mon || !confirm(`Remove ${mon.name} (#${mon.dex})?`)) return;
         s.shinies.splice(mIdx, 1);
+        card.remove();
+        syncCardIndices();
+        renderMemberList();
+        persist();
       }
-      renderMemberList();
-      renderEditor();
-      persist();
     });
+
+    /* =====================================================================
+       HOLD & DRAG TO REORDER SHINIES
+       ===================================================================== */
+    let shinyHoldTimer = null;
+    let shinyDragState = null;
+
+    function cleanupShinyDrag() {
+      clearTimeout(shinyHoldTimer);
+      shinyHoldTimer = null;
+      if (!shinyDragState) return;
+
+      const { sourceCard, ghost, startIdx } = shinyDragState;
+      const cards = Array.from(adminShinyGrid.querySelectorAll('.admin-shiny-card'));
+      const endIdx = cards.indexOf(sourceCard);
+
+      sourceCard.classList.remove('drag-placeholder');
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+
+      shinyDragState = null;
+
+      if (endIdx !== -1 && endIdx !== startIdx) {
+        const list = DATA.showcases[selectedIdx].shinies;
+        const [moved] = list.splice(startIdx, 1);
+        list.splice(endIdx, 0, moved);
+        syncCardIndices();
+        persist();
+        showToast('Order updated');
+      }
+    }
+
+    adminShinyGrid.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('.mini-action')) return;
+      const card = e.target.closest('.admin-shiny-card');
+      if (!card) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+
+      shinyHoldTimer = setTimeout(() => {
+        const rect = card.getBoundingClientRect();
+        const ghost = card.cloneNode(true);
+        ghost.classList.remove('magictime', 'puffIn', 'shiny-pop-in', 'shiny-star-pop');
+        ghost.classList.add('is-holding');
+        Object.assign(ghost.style, {
+          position: 'fixed',
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          margin: '0',
+          pointerEvents: 'none',
+          zIndex: '999'
+        });
+        document.body.appendChild(ghost);
+
+        card.classList.add('drag-placeholder');
+
+        const cards = Array.from(adminShinyGrid.querySelectorAll('.admin-shiny-card'));
+        shinyDragState = {
+          sourceCard: card,
+          ghost,
+          offsetX: startX - rect.left,
+          offsetY: startY - rect.top,
+          startIdx: cards.indexOf(card)
+        };
+      }, 210);
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!shinyDragState) return;
+      const { sourceCard, ghost, offsetX, offsetY } = shinyDragState;
+      ghost.style.left = `${e.clientX - offsetX}px`;
+      ghost.style.top = `${e.clientY - offsetY}px`;
+
+      const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+      const hoverCard = targetEl ? targetEl.closest('.admin-shiny-card') : null;
+      if (hoverCard && hoverCard !== sourceCard && adminShinyGrid.contains(hoverCard)) {
+        const hoverRect = hoverCard.getBoundingClientRect();
+        const after = e.clientX > hoverRect.left + hoverRect.width / 2;
+        if (after) {
+          hoverCard.after(sourceCard);
+        } else {
+          hoverCard.before(sourceCard);
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', cleanupShinyDrag);
+    window.addEventListener('pointercancel', cleanupShinyDrag);
 
     loadFromApi();
   </script>
