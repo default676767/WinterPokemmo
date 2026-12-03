@@ -48,7 +48,7 @@
       padding: 88px 112px 104px 176px;
       position: relative;
       z-index: 2;
-      transition: opacity 0.28s var(--ease);
+      transition: opacity 0.24s var(--ease);
     }
 
     body.dex-mode .dex-stage {
@@ -106,10 +106,10 @@
     }
 
     .dex-hero-title {
-      font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+      font-family: 'ShinyShowcaseTitle', 'Fraunces', 'Cormorant Garamond', Georgia, serif;
       font-size: clamp(42px, 4.5vw, 60px);
-      font-weight: 500;
-      font-style: italic;
+      font-weight: 400;
+      font-style: normal;
       letter-spacing: 0.025em;
       line-height: 1;
       color: var(--ink);
@@ -248,14 +248,14 @@
       border-color: rgba(255, 255, 255, 0.35);
     }
 
-    /* Sprite Transition Choreography Across All Dex Modes */
+    /* Smooth pop-out / pop-back choreography for Species Dex <-> Line Dex */
     @keyframes dexLinePopOut {
       0% {
-        transform: scale(0.74) translateY(5px);
-        opacity: 0.35;
+        transform: scale(0.76) translateY(4px);
+        opacity: 0.45;
       }
-      58% {
-        transform: scale(1.16) translateY(-3px);
+      60% {
+        transform: scale(1.14) translateY(-2px);
         opacity: 1;
       }
       100% {
@@ -266,12 +266,8 @@
 
     @keyframes dexLinePopBack {
       0% {
-        transform: scale(1.12) translateY(-2px);
-        opacity: 0.95;
-      }
-      55% {
-        transform: scale(0.84) translateY(3px);
-        opacity: 0.52;
+        transform: scale(1.1) translateY(-2px);
+        opacity: 0.9;
       }
       100% {
         transform: scale(1) translateY(0);
@@ -279,76 +275,12 @@
       }
     }
 
-    @keyframes dexCaughtPopReveal {
-      0% {
-        transform: scale(0.35) translateY(6px);
-        opacity: 0;
-      }
-      62% {
-        transform: scale(1.15) translateY(-3px);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(1) translateY(0);
-        opacity: 1;
-      }
+    #dexGrid.line-mode .dex-sprite-card.line-only img {
+      animation: dexLinePopOut 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) both;
     }
 
-    @keyframes dexSilhouetteReveal {
-      0% {
-        transform: scale(0.78);
-        opacity: 0;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 0.52;
-      }
-    }
-
-    .dex-sprite-card.anim-pop-out img {
-      animation: dexLinePopOut 0.54s cubic-bezier(0.22, 1.28, 0.36, 1) var(--stagger, 0ms) both;
-    }
-
-    .dex-sprite-card.anim-pop-back img {
-      animation: dexLinePopBack 0.48s cubic-bezier(0.32, 0, 0.67, 1) var(--stagger, 0ms) both;
-    }
-
-    .dex-sprite-card.anim-caught-pop img {
-      animation: dexCaughtPopReveal 0.5s cubic-bezier(0.22, 1.3, 0.36, 1) var(--stagger, 0ms) both;
-    }
-
-    .dex-sprite-card.anim-silhouette-in img {
-      animation: dexSilhouetteReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) both;
-    }
-
-    /* Ghost clone for vanishing sprites during filter transitions */
-    .dex-vanish-ghost {
-      position: fixed;
-      pointer-events: none;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
-    }
-
-    .dex-vanish-ghost img {
-      max-height: 62px;
-      max-width: 68px;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      image-rendering: pixelated;
-    }
-
-    .dex-vanish-ghost.uncaught img {
-      filter: brightness(0) saturate(0) drop-shadow(0 1px 1px rgba(255, 255, 255, 0.06));
-      opacity: 0.52;
-    }
-
-    .dex-vanish-ghost.caught img {
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
-      opacity: 1;
+    #dexGrid.species-return .dex-sprite-card.line-only img {
+      animation: dexLinePopBack 0.34s cubic-bezier(0.32, 0, 0.67, 1) both;
     }
 
     /* Borderless Transparent Sprite Grid */
@@ -356,6 +288,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
       gap: 10px 8px;
+      contain: layout style;
     }
 
     .radial-nav {
@@ -374,7 +307,8 @@
       cursor: pointer;
       user-select: none;
       overflow: visible;
-      transition: transform 0.26s var(--ease);
+      contain: layout style;
+      transition: transform 0.22s var(--ease);
     }
 
     .dex-sprite-card:hover {
@@ -383,7 +317,8 @@
     }
 
     /* Gen 5 Shiny Encounter Ring & Flash for Caught Dex Sprites */
-    .dex-sprite-card.caught::before {
+    .dex-sprite-card.caught::before,
+    #dexGrid.line-mode .dex-sprite-card.line-only::before {
       content: '';
       position: absolute;
       width: 62px;
@@ -397,7 +332,8 @@
       will-change: transform, opacity;
     }
 
-    .dex-sprite-card.caught:hover::before {
+    .dex-sprite-card.caught:hover::before,
+    #dexGrid.line-mode .dex-sprite-card.line-only:hover::before {
       animation: gen5RingFlash 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
@@ -411,8 +347,7 @@
       object-fit: contain;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      will-change: transform, filter;
-      transition: transform 0.26s var(--ease), filter 0.3s var(--ease), opacity 0.3s var(--ease);
+      transition: transform 0.22s var(--ease), filter 0.24s var(--ease), opacity 0.24s var(--ease);
     }
 
     /* Uncaught sprites appear as dark silhouettes */
@@ -426,13 +361,15 @@
       transform: scale(1.08);
     }
 
-    /* Caught sprites appear in full color */
-    .dex-sprite-card.caught img {
+    /* Caught sprites (and line-only sprites while .line-mode is active) appear in full color */
+    .dex-sprite-card.caught img,
+    #dexGrid.line-mode .dex-sprite-card.line-only img {
       filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
       opacity: 1;
     }
 
-    .dex-sprite-card.caught:hover img {
+    .dex-sprite-card.caught:hover img,
+    #dexGrid.line-mode .dex-sprite-card.line-only:hover img {
       transform: translateY(-2px) scale(1.16);
       animation: gen5SpriteFlash 0.55s ease-out;
       filter:
@@ -465,7 +402,7 @@
       align-items: center;
       gap: 3px;
       white-space: nowrap;
-      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
     }
 
     .dex-owner-tooltip.show {
@@ -532,7 +469,7 @@
       border-radius: 999px;
       background: linear-gradient(180deg, #b8f2ff 0%, #8be0ff 60%, color-mix(in srgb, var(--ink) 55%, #8be0ff) 100%);
       box-shadow: 0 0 10px rgba(139, 224, 255, 0.55);
-      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @media (max-width: 960px) {
@@ -606,8 +543,6 @@
           <div class="dex-menu backdrop-blur-md" id="dexMenu" role="menu">
             <button class="dex-opt active" data-d="species"><span class="dex-opt-dot"></span>Species Dex</button>
             <button class="dex-opt" data-d="line"><span class="dex-opt-dot"></span>Line Dex</button>
-            <button class="dex-opt" data-d="unclaimed"><span class="dex-opt-dot"></span>Unclaimed</button>
-            <button class="dex-opt" data-d="claimed"><span class="dex-opt-dot"></span>Claimed</button>
           </div>
           <button class="dex-trigger" id="dexBtn" title="Left-click: cycle · Right-click: menu">
             <span class="dex-dot"></span>
@@ -656,1454 +591,1278 @@
 
   <script>
     (async function initWinterShowcase() {
-  const GEN5_ANIM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/';
-  const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
-  const FALLBACK_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/';
-  const TOTAL_DEX = 649;
+      const GEN5_ANIM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/';
+      const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
+      const FALLBACK_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/';
+      const TOTAL_DEX = 649;
 
-  let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [] };
-  try {
-    const res = await fetch('/api/data', { cache: 'no-store' });
-    if (res.ok) {
-      DATA = await res.json();
-    }
-  } catch (_) {
-    // Fallback to window.WINTER_DATA
-  }
-
-  const SHOWCASES = DATA.showcases || [];
-  const THEMES = DATA.themes || [];
-  const CATEGORIES = [...(DATA.categories || [])];
-
-  // Ensure a single "Shiny Dex" option exists in the radial dial
-  const hasDexCat = CATEGORIES.some(c => {
-    const id = String(c.id || '').toLowerCase();
-    const label = String(c.label || '').toLowerCase();
-    return id === 'shiny-dex' || id === 'shinydex' || label === 'shiny dex';
-  });
-  if (!hasDexCat) {
-    CATEGORIES.push({ id: 'shiny-dex', label: 'Shiny Dex' });
-  }
-
-  // Map owned shinies by dex number -> unique list of member names + species name
-  const OWNED_BY_DEX = new Map();
-  const DEX_KNOWN_NAME = new Map();
-  SHOWCASES.forEach(s => {
-    (s.shinies || []).forEach(mon => {
-      const dex = Number(mon.dex);
-      if (!dex) return;
-      if (mon.name && !DEX_KNOWN_NAME.has(dex)) {
-        DEX_KNOWN_NAME.set(dex, mon.name);
-      }
-      if (!OWNED_BY_DEX.has(dex)) OWNED_BY_DEX.set(dex, new Set());
-      OWNED_BY_DEX.get(dex).add(s.member);
-    });
-  });
-
-    const G5_PALETTE = [
-      { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.95)' },
-      { color: '#8be0ff', glow: 'rgba(110, 215, 255, 0.95)' },
-      { color: '#ffe875', glow: 'rgba(255, 224, 95, 0.95)' },
-      { color: '#b8f2ff', glow: 'rgba(155, 232, 255, 0.92)' }
-    ];
-
-    const AMBIENT_SPARKLE_COORDS = [
-      { x: -24, y: -22, sz: 12, del: 0.36, dur: 1.05 },
-      { x:  25, y: -20, sz: 10, del: 0.54, dur: 1.15 },
-      { x: -26, y:  18, sz: 10, del: 0.72, dur: 1.10 },
-      { x:  24, y:  20, sz: 12, del: 0.90, dur: 1.05 }
-    ];
-
-    const BEST_STAR_BADGE = `
-      <span class="best-star-badge" title="Best Shiny" aria-label="Best Shiny">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/>
-          <path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/>
-        </svg>
-      </span>
-    `;
-
-    const track = document.getElementById('track');
-    const dexStage = document.getElementById('dexStage');
-    const dexHeroHead = document.getElementById('dexHeroHead');
-    const dexGrid = document.getElementById('dexGrid');
-    const dexEmptyMsg = document.getElementById('dexEmptyMsg');
-    const dexOwnerTooltip = document.getElementById('dexOwnerTooltip');
-    const dexVertCount = document.getElementById('dexVertCount');
-    const dexVertPct = document.getElementById('dexVertPct');
-    const dexProgressFill = document.getElementById('dexProgressFill');
-    const modal = document.getElementById('modal');
-    const modalCard = document.getElementById('modalCard');
-    const sparkleFx = document.getElementById('gen5SparkleFx');
-    const wheelEl = document.getElementById('wheel');
-    const themeMenu = document.getElementById('themeMenu');
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const escapeAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-
-    // Hydrate Theme Menu from data.js
-    themeMenu.innerHTML = THEMES.map((t, i) => `
-      <button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}">
-        <span class="opt-swatch" style="background:${escapeAttr(t.swatch)}"></span>${escapeAttr(t.label)}
-      </button>
-    `).join('');
-
-    // Hydrate Radial Dial Categories
-    wheelEl.innerHTML = CATEGORIES.map(cat => `
-      <button class="wheel-item${cat.default ? ' active' : ''}" data-cat="${escapeAttr(cat.id)}">
-        ${escapeAttr(cat.label)}
-      </button>
-    `).join('');
-
-    const renderSpriteImg = mon => `
-      ${mon.best ? BEST_STAR_BADGE : ''}
-      <img
-        src="${GEN5_ANIM}${mon.dex}.gif"
-        data-dex="${mon.dex}"
-        alt="Shiny ${escapeAttr(mon.name)}"
-        loading="lazy"
-        decoding="async"
-      />
-    `;
-
-    track.innerHTML =
-      SHOWCASES.map((s, idx) => `
-        <article class="card group" data-idx="${escapeAttr(s.idx || String(idx + 1).padStart(2, '0'))}">
-          <header class="showcase-head">
-            <h2 class="showcase-name font-display">${escapeAttr(s.member)}</h2>
-            <span class="showcase-count font-mono">${s.shinies.length} Shinies</span>
-          </header>
-          <div class="trophy-grid">
-            ${s.shinies.map(mon => `
-              <div class="trophy-cell" title="${escapeAttr(mon.name)}">
-                ${renderSpriteImg(mon)}
-                <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
-              </div>
-            `).join('')}
-          </div>
-        </article>
-      `).join('') + '<p class="empty-msg font-sans tracking-[0.02em]" id="emptyMsg">No matching shiny showcases found.</p>';
-
-    document.addEventListener('error', e => {
-      const img = e.target;
-      if (img.tagName !== 'IMG' || !img.dataset.dex) return;
-      const dex = img.dataset.dex;
-      const step = Number(img.dataset.fallback || 0);
-      if (step === 0) {
-        img.dataset.fallback = '1';
-        img.src = `${GEN5_STATIC}${dex}.png`;
-      } else if (step === 1) {
-        img.dataset.fallback = '2';
-        img.src = `${FALLBACK_SPRITE}${dex}.png`;
-      }
-    }, true);
-
-    /* =====================================================================
-       SHINY DEX (SPECIES DEX · LINE DEX · UNCLAIMED · CLAIMED)
-       ===================================================================== */
-    let dexEntries = [];
-    let dexBuilt = false;
-    let dexNamesLoaded = false;
-    let lineDataLoaded = false;
-    let activeDexFilter = 'species'; // 'species' | 'line' | 'unclaimed' | 'claimed'
-    const LINE_OWNERS_BY_DEX = new Map();
-
-    function extractDexFromUrl(url) {
-      const m = String(url || '').match(/\/pokemon-species\/(\d+)\/?$/);
-      return m ? Number(m[1]) : 0;
-    }
-
-    function collectChainDexIds(chainNode, outSet) {
-      if (!chainNode) return;
-      const id = extractDexFromUrl(chainNode.species?.url);
-      if (id > 0) outSet.add(id);
-      (chainNode.evolves_to || []).forEach(child => collectChainDexIds(child, outSet));
-    }
-
-    function recomputeLineOwners() {
-      LINE_OWNERS_BY_DEX.clear();
-      OWNED_BY_DEX.forEach((ownersSet, dex) => {
-        if (!LINE_OWNERS_BY_DEX.has(dex)) LINE_OWNERS_BY_DEX.set(dex, new Set());
-        ownersSet.forEach(o => LINE_OWNERS_BY_DEX.get(dex).add(o));
-      });
-    }
-
-    function getActiveStatusForEntry(entry) {
-      if (activeDexFilter === 'line') {
-        const lineOwners = LINE_OWNERS_BY_DEX.get(entry.dex);
-        const owners = lineOwners ? Array.from(lineOwners) : entry.owners;
-        return { caught: owners.length > 0, owners };
-      }
-      const caught = entry.owners.length > 0;
-      return { caught, owners: entry.owners };
-    }
-
-    const DEX_TYPES = [
-      { id: 'species', label: 'Species Dex' },
-      { id: 'line', label: 'Line Dex' },
-      { id: 'unclaimed', label: 'Unclaimed' },
-      { id: 'claimed', label: 'Claimed' }
-    ];
-
-    function getSpeciesCaughtCount() {
-      let c = 0;
-      for (let i = 0; i < dexEntries.length; i++) {
-        if (dexEntries[i].owners.length > 0) c++;
-      }
-      return c;
-    }
-
-    function updateDexProgressUI() {
-      const total = TOTAL_DEX;
-      let caughtCount = 0;
-
-      if (activeDexFilter === 'line') {
-        caughtCount = dexEntries.filter(e => getActiveStatusForEntry(e).caught).length;
-      } else {
-        // Species Dex, Unclaimed, and Claimed all follow the Species Dex progress count
-        caughtCount = getSpeciesCaughtCount();
-      }
-
-      const pct = total > 0 ? ((caughtCount / total) * 100).toFixed(1) : '0.0';
-      dexVertCount.textContent = `${caughtCount} / ${total} CAUGHT`;
-      dexVertPct.textContent = `${pct}% DONE`;
-      requestAnimationFrame(() => {
-        dexProgressFill.style.height = `${Math.min(100, Number(pct))}%`;
-      });
-    }
-
-    let dexAnimCleanupTimer = null;
-
-    function clearDexCardAnims() {
-      clearTimeout(dexAnimCleanupTimer);
-      for (let i = 0; i < dexEntries.length; i++) {
-        const el = dexEntries[i].el;
-        el.classList.remove('anim-pop-out', 'anim-pop-back', 'anim-caught-pop', 'anim-silhouette-in');
-        el.style.transition = '';
-        el.style.transform = '';
-        el.style.opacity = '';
-        el.style.removeProperty('--stagger');
-      }
-    }
-
-    function spawnVanishGhosts(vanishingItems) {
-      if (prefersReducedMotion || !vanishingItems.length) return;
-      const frag = document.createDocumentFragment();
-      const ghosts = [];
-
-      vanishingItems.forEach(({ rect, dex, isCaught }, idx) => {
-        if (rect.bottom < -40 || rect.top > window.innerHeight + 40) return;
-        const ghost = document.createElement('div');
-        ghost.className = `dex-vanish-ghost ${isCaught ? 'caught' : 'uncaught'}`;
-        ghost.style.left = `${rect.left.toFixed(1)}px`;
-        ghost.style.top = `${rect.top.toFixed(1)}px`;
-        ghost.style.width = `${rect.width.toFixed(1)}px`;
-        ghost.style.height = `${rect.height.toFixed(1)}px`;
-        ghost.style.opacity = '1';
-        ghost.style.transform = 'scale(1)';
-
-        const img = document.createElement('img');
-        img.src = `${GEN5_ANIM}${dex}.gif`;
-        img.alt = '';
-        ghost.appendChild(img);
-        frag.appendChild(ghost);
-        ghosts.push({ ghost, delay: Math.min((idx % 24) * 8, 140) });
-      });
-
-      if (!ghosts.length) return;
-      document.body.appendChild(frag);
-
-      requestAnimationFrame(() => {
-        ghosts.forEach(({ ghost, delay }) => {
-          ghost.style.transitionDelay = `${delay}ms`;
-          ghost.style.transform = 'scale(0.25) translateY(6px)';
-          ghost.style.opacity = '0';
-        });
-      });
-
-      setTimeout(() => {
-        ghosts.forEach(({ ghost }) => ghost.remove());
-      }, 520);
-    }
-
-    function playSpeciesLineAnim(prevFilter, nextFilter) {
-      if (prefersReducedMotion || !dexBuilt) return;
-      const isSpeciesToLine = prevFilter === 'species' && nextFilter === 'line';
-      const isLineToSpecies = prevFilter === 'line' && nextFilter === 'species';
-      if (!isSpeciesToLine && !isLineToSpecies) return;
-
-      let staggerIndex = 0;
-      for (let i = 0; i < dexEntries.length; i++) {
-        const entry = dexEntries[i];
-        const lineOwners = LINE_OWNERS_BY_DEX.get(entry.dex);
-        const isLineOnlyMember = entry.owners.length === 0 && lineOwners && lineOwners.size > 0;
-        if (!isLineOnlyMember) continue;
-
-        const el = entry.el;
-        el.classList.remove('anim-pop-out', 'anim-pop-back');
-        el.style.setProperty('--stagger', `${Math.min(staggerIndex * 18, 340)}ms`);
-        void el.offsetWidth;
-        el.classList.add(isSpeciesToLine ? 'anim-pop-out' : 'anim-pop-back');
-        staggerIndex++;
-
-        el.addEventListener('animationend', () => {
-          el.classList.remove('anim-pop-out', 'anim-pop-back');
-          el.style.removeProperty('--stagger');
-        }, { once: true });
-      }
-    }
-
-    function refreshDexCardsVisuals(prevFilter = activeDexFilter) {
-      if (!dexBuilt) return;
-      const isFilterChange = prevFilter !== activeDexFilter;
-
-      // Capture FIRST state before layout change if switching Dex modes
-      const firstVisible = new Map();
-      const vanishingItems = [];
-
-      if (isFilterChange && !prefersReducedMotion) {
-        clearDexCardAnims();
-        for (let i = 0; i < dexEntries.length; i++) {
-          const entry = dexEntries[i];
-          if (entry.el.style.display !== 'none') {
-            const rect = entry.el.getBoundingClientRect();
-            if (rect.width > 0 && rect.height > 0) {
-              firstVisible.set(entry.dex, {
-                rect,
-                wasCaught: entry.el.classList.contains('caught')
-              });
-            }
-          }
-        }
-      }
-
-      let shownCount = 0;
-      const nowShownEntries = [];
-
-      for (let i = 0; i < dexEntries.length; i++) {
-        const entry = dexEntries[i];
-        const status = getActiveStatusForEntry(entry);
-
-        let matchesFilter = true;
-        if (activeDexFilter === 'unclaimed') {
-          matchesFilter = !entry.owners.length;
-        } else if (activeDexFilter === 'claimed') {
-          matchesFilter = entry.owners.length > 0;
-        }
-
-        const isCaughtVisual = activeDexFilter === 'unclaimed'
-          ? false
-          : activeDexFilter === 'claimed'
-            ? true
-            : status.caught;
-
-        entry.el.classList.toggle('caught', isCaughtVisual);
-        entry.el.classList.toggle('uncaught', !isCaughtVisual);
-
-        const searchOk = !query || entry.searchText.includes(query);
-        const show = matchesFilter && searchOk;
-        entry.el.style.display = show ? 'flex' : 'none';
-
-        if (show) {
-          shownCount++;
-          nowShownEntries.push({ entry, isCaughtVisual });
-        } else if (firstVisible.has(entry.dex)) {
-          const prevInfo = firstVisible.get(entry.dex);
-          vanishingItems.push({
-            rect: prevInfo.rect,
-            dex: entry.dex,
-            isCaught: prevInfo.wasCaught
-          });
-        }
-      }
-
-      dexEmptyMsg.classList.toggle('show', shownCount === 0);
-      updateDexProgressUI();
-
-      if (!isFilterChange || prefersReducedMotion) return;
-
-      // 1) Species <-> Line: pop-out / pop-back on evolution line members
-      if ((prevFilter === 'species' && activeDexFilter === 'line') ||
-          (prevFilter === 'line' && activeDexFilter === 'species')) {
-        playSpeciesLineAnim(prevFilter, activeDexFilter);
-        return;
-      }
-
-      // 2) Spawn vanishing ghost clones for cards that just disappeared (e.g. Claimed disappearing when switching to Unclaimed)
-      if (vanishingItems.length) {
-        spawnVanishGhosts(vanishingItems);
-      }
-
-      // 3) FLIP-arrange surviving cards into their new positions, then pop in newly revealed cards
-      const glideCards = [];
-      let popStagger = 0;
-      const comingFromSubset = prevFilter === 'unclaimed' || prevFilter === 'claimed';
-      const goingToFullDex = activeDexFilter === 'species' || activeDexFilter === 'line';
-      // When going from Unclaimed/Claimed -> Species/Line, let existing sprites glide into their true Dex slots FIRST, then pop out newly revealed ones
-      const baseRevealDelay = (comingFromSubset && goingToFullDex) ? 340 : 60;
-
-      nowShownEntries.forEach(({ entry, isCaughtVisual }) => {
-        const el = entry.el;
-        const prevInfo = firstVisible.get(entry.dex);
-
-        if (prevInfo) {
-          const last = el.getBoundingClientRect();
-          const dx = prevInfo.rect.left - last.left;
-          const dy = prevInfo.rect.top - last.top;
-          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-            el.style.transition = 'none';
-            el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-            glideCards.push(el);
-          }
-        } else {
-          // Newly appearing card (e.g., caught ones popping out after unclaimed arrange in Species Dex, or claimed appearing in Claimed)
-          const delay = baseRevealDelay + Math.min(popStagger * 14, 380);
-          popStagger++;
-          el.style.setProperty('--stagger', `${delay}ms`);
-          void el.offsetWidth;
-          el.classList.add(isCaughtVisual ? 'anim-caught-pop' : 'anim-silhouette-in');
-        }
-      });
-
-      if (glideCards.length) {
-        void dexGrid.offsetWidth;
-        glideCards.forEach((el, idx) => {
-          const stagger = Math.min((idx % 20) * 6, 90);
-          el.style.transition = `transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) ${stagger}ms`;
-          el.style.transform = 'translate3d(0, 0, 0)';
-        });
-      }
-
-      dexAnimCleanupTimer = setTimeout(() => {
-        clearDexCardAnims();
-      }, baseRevealDelay + 920);
-    }
-
-    async function loadEvolutionLineMap() {
-      if (lineDataLoaded) return;
-      lineDataLoaded = true;
-      recomputeLineOwners();
-
-      const caughtDexIds = Array.from(OWNED_BY_DEX.keys()).filter(d => d >= 1 && d <= TOTAL_DEX);
-      if (!caughtDexIds.length) return;
-
+      let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [] };
       try {
-        const speciesResponses = await Promise.all(
-          caughtDexIds.map(async dex => {
-            try {
-              const r = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${dex}`);
-              return r.ok ? await r.json() : null;
-            } catch (_) {
-              return null;
-            }
-          })
-        );
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        if (res.ok) {
+          DATA = await res.json();
+        }
+      } catch (_) {
+        // Fallback to window.WINTER_DATA
+      }
 
-        const chainUrls = Array.from(
-          new Set(speciesResponses.map(sp => sp?.evolution_chain?.url).filter(Boolean))
-        );
+      const SHOWCASES = DATA.showcases || [];
+      const THEMES = DATA.themes || [];
+      const CATEGORIES = [...(DATA.categories || [])];
 
-        const chains = await Promise.all(
-          chainUrls.map(async url => {
-            try {
-              const r = await fetch(url);
-              return r.ok ? await r.json() : null;
-            } catch (_) {
-              return null;
-            }
-          })
-        );
+      const hasDexCat = CATEGORIES.some(c => {
+        const id = String(c.id || '').toLowerCase();
+        const label = String(c.label || '').toLowerCase();
+        return id === 'shiny-dex' || id === 'shinydex' || label === 'shiny dex';
+      });
+      if (!hasDexCat) {
+        CATEGORIES.push({ id: 'shiny-dex', label: 'Shiny Dex' });
+      }
 
-        const chainMembersByUrl = new Map();
-        chains.forEach((ch, idx) => {
-          if (!ch?.chain) return;
-          const ids = new Set();
-          collectChainDexIds(ch.chain, ids);
-          chainMembersByUrl.set(chainUrls[idx], ids);
+      const OWNED_BY_DEX = new Map();
+      const DEX_KNOWN_NAME = new Map();
+      SHOWCASES.forEach(s => {
+        (s.shinies || []).forEach(mon => {
+          const dex = Number(mon.dex);
+          if (!dex) return;
+          if (mon.name && !DEX_KNOWN_NAME.has(dex)) {
+            DEX_KNOWN_NAME.set(dex, mon.name);
+          }
+          if (!OWNED_BY_DEX.has(dex)) OWNED_BY_DEX.set(dex, new Set());
+          OWNED_BY_DEX.get(dex).add(s.member);
         });
+      });
 
-        speciesResponses.forEach(sp => {
+      const G5_PALETTE = [
+        { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.95)' },
+        { color: '#8be0ff', glow: 'rgba(110, 215, 255, 0.95)' },
+        { color: '#ffe875', glow: 'rgba(255, 224, 95, 0.95)' },
+        { color: '#b8f2ff', glow: 'rgba(155, 232, 255, 0.92)' }
+      ];
+
+      const AMBIENT_SPARKLE_COORDS = [
+        { x: -24, y: -22, sz: 12, del: 0.36, dur: 1.05 },
+        { x:  25, y: -20, sz: 10, del: 0.54, dur: 1.15 },
+        { x: -26, y:  18, sz: 10, del: 0.72, dur: 1.10 },
+        { x:  24, y:  20, sz: 12, del: 0.90, dur: 1.05 }
+      ];
+
+      const BEST_STAR_BADGE = `
+        <span class="best-star-badge" title="Best Shiny" aria-label="Best Shiny">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/>
+            <path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+      `;
+
+      const track = document.getElementById('track');
+      const dexStage = document.getElementById('dexStage');
+      const dexHeroHead = document.getElementById('dexHeroHead');
+      const dexGrid = document.getElementById('dexGrid');
+      const dexEmptyMsg = document.getElementById('dexEmptyMsg');
+      const dexOwnerTooltip = document.getElementById('dexOwnerTooltip');
+      const dexVertCount = document.getElementById('dexVertCount');
+      const dexVertPct = document.getElementById('dexVertPct');
+      const dexProgressFill = document.getElementById('dexProgressFill');
+      const modal = document.getElementById('modal');
+      const modalCard = document.getElementById('modalCard');
+      const sparkleFx = document.getElementById('gen5SparkleFx');
+      const wheelEl = document.getElementById('wheel');
+      const themeMenu = document.getElementById('themeMenu');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const escapeAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+      themeMenu.innerHTML = THEMES.map((t, i) => `
+        <button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}">
+          <span class="opt-swatch" style="background:${escapeAttr(t.swatch)}"></span>${escapeAttr(t.label)}
+        </button>
+      `).join('');
+
+      wheelEl.innerHTML = CATEGORIES.map(cat => `
+        <button class="wheel-item${cat.default ? ' active' : ''}" data-cat="${escapeAttr(cat.id)}">
+          ${escapeAttr(cat.label)}
+        </button>
+      `).join('');
+
+      const renderSpriteImg = mon => `
+        ${mon.best ? BEST_STAR_BADGE : ''}
+        <img
+          src="${GEN5_ANIM}${mon.dex}.gif"
+          data-dex="${mon.dex}"
+          alt="Shiny ${escapeAttr(mon.name)}"
+          loading="lazy"
+          decoding="async"
+        />
+      `;
+
+      track.innerHTML =
+        SHOWCASES.map((s, idx) => `
+          <article class="card group" data-idx="${escapeAttr(s.idx || String(idx + 1).padStart(2, '0'))}">
+            <header class="showcase-head">
+              <h2 class="showcase-name font-display">${escapeAttr(s.member)}</h2>
+              <span class="showcase-count font-mono">${s.shinies.length} Shinies</span>
+            </header>
+            <div class="trophy-grid">
+              ${s.shinies.map(mon => `
+                <div class="trophy-cell" title="${escapeAttr(mon.name)}">
+                  ${renderSpriteImg(mon)}
+                  <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </article>
+        `).join('') + '<p class="empty-msg font-sans tracking-[0.02em]" id="emptyMsg">No matching shiny showcases found.</p>';
+
+      document.addEventListener('error', e => {
+        const img = e.target;
+        if (img.tagName !== 'IMG' || !img.dataset.dex) return;
+        const dex = img.dataset.dex;
+        const step = Number(img.dataset.fallback || 0);
+        if (step === 0) {
+          img.dataset.fallback = '1';
+          img.src = `${GEN5_STATIC}${dex}.png`;
+        } else if (step === 1) {
+          img.dataset.fallback = '2';
+          img.src = `${FALLBACK_SPRITE}${dex}.png`;
+        }
+      }, true);
+
+      /* =====================================================================
+         OPTIMIZED SHINY DEX (SPECIES DEX · LINE DEX ONLY)
+         ===================================================================== */
+      const DEX_TYPES = [
+        { id: 'species', label: 'Species Dex' },
+        { id: 'line', label: 'Line Dex' }
+      ];
+
+      let dexEntries = [];
+      let dexBuilt = false;
+      let dexNamesLoaded = false;
+      let lineDataLoaded = false;
+      let activeDexFilter = 'species'; // 'species' | 'line'
+      let speciesCaughtCount = 0;
+      let lineCaughtCount = 0;
+      let returnAnimTimer = null;
+
+      const LINE_OWNERS_BY_DEX = new Map();
+      const speciesCache = new Map();
+      const chainCache = new Map();
+
+      function extractDexFromUrl(url) {
+        const m = String(url || '').match(/\/pokemon-species\/(\d+)\/?$/);
+        return m ? Number(m[1]) : 0;
+      }
+
+      function collectChainDexIds(chainNode, outSet) {
+        if (!chainNode) return;
+        const id = extractDexFromUrl(chainNode.species?.url);
+        if (id > 0 && id <= TOTAL_DEX) outSet.add(id);
+        const children = chainNode.evolves_to;
+        if (Array.isArray(children)) {
+          for (let i = 0; i < children.length; i++) {
+            collectChainDexIds(children[i], outSet);
+          }
+        }
+      }
+
+      function recomputeLineOwners() {
+        LINE_OWNERS_BY_DEX.clear();
+        OWNED_BY_DEX.forEach((ownersSet, dex) => {
+          LINE_OWNERS_BY_DEX.set(dex, new Set(ownersSet));
+        });
+      }
+
+      function updateDexProgressUI() {
+        const caughtCount = activeDexFilter === 'line' ? lineCaughtCount : speciesCaughtCount;
+        const pct = ((caughtCount / TOTAL_DEX) * 100).toFixed(1);
+        dexVertCount.textContent = `${caughtCount} / ${TOTAL_DEX} CAUGHT`;
+        dexVertPct.textContent = `${pct}% DONE`;
+        dexProgressFill.style.height = `${Math.min(100, Number(pct))}%`;
+      }
+
+      function applyDexModeView(prevFilter = activeDexFilter) {
+        if (!dexBuilt) return;
+        const isLine = activeDexFilter === 'line';
+        clearTimeout(returnAnimTimer);
+
+        if (isLine) {
+          dexGrid.classList.remove('species-return');
+          dexGrid.classList.add('line-mode');
+        } else {
+          dexGrid.classList.remove('line-mode');
+          if (prevFilter === 'line' && !prefersReducedMotion) {
+            dexGrid.classList.add('species-return');
+            returnAnimTimer = setTimeout(() => {
+              dexGrid.classList.remove('species-return');
+            }, 380);
+          }
+        }
+
+        updateDexProgressUI();
+      }
+
+      async function fetchJsonCached(url, cacheMap) {
+        if (cacheMap.has(url)) return cacheMap.get(url);
+        try {
+          const r = await fetch(url);
+          const data = r.ok ? await r.json() : null;
+          cacheMap.set(url, data);
+          return data;
+        } catch (_) {
+          cacheMap.set(url, null);
+          return null;
+        }
+      }
+
+      async function loadEvolutionLineMap() {
+        if (lineDataLoaded) return;
+        lineDataLoaded = true;
+        recomputeLineOwners();
+
+        const caughtDexIds = Array.from(OWNED_BY_DEX.keys()).filter(d => d >= 1 && d <= TOTAL_DEX);
+        if (!caughtDexIds.length) {
+          lineCaughtCount = speciesCaughtCount;
+          updateDexProgressUI();
+          return;
+        }
+
+        const speciesList = await Promise.all(
+          caughtDexIds.map(dex =>
+            fetchJsonCached(`https://pokeapi.co/api/v2/pokemon-species/${dex}`, speciesCache)
+          )
+        );
+
+        const uniqueChainUrls = Array.from(
+          new Set(speciesList.map(sp => sp?.evolution_chain?.url).filter(Boolean))
+        );
+
+        const chainsList = await Promise.all(
+          uniqueChainUrls.map(url => fetchJsonCached(url, chainCache))
+        );
+
+        const membersByChainUrl = new Map();
+        for (let i = 0; i < uniqueChainUrls.length; i++) {
+          const chainData = chainsList[i];
+          if (!chainData?.chain) continue;
+          const ids = new Set();
+          collectChainDexIds(chainData.chain, ids);
+          membersByChainUrl.set(uniqueChainUrls[i], ids);
+        }
+
+        for (let i = 0; i < speciesList.length; i++) {
+          const sp = speciesList[i];
           const baseDex = Number(sp?.id);
           const chainUrl = sp?.evolution_chain?.url;
-          if (!baseDex || !chainUrl) return;
+          if (!baseDex || !chainUrl) continue;
           const baseOwners = OWNED_BY_DEX.get(baseDex);
-          const lineIds = chainMembersByUrl.get(chainUrl);
-          if (!baseOwners || !lineIds) return;
+          const lineIds = membersByChainUrl.get(chainUrl);
+          if (!baseOwners || !lineIds) continue;
 
           lineIds.forEach(memberDex => {
             if (!LINE_OWNERS_BY_DEX.has(memberDex)) {
               LINE_OWNERS_BY_DEX.set(memberDex, new Set());
             }
-            baseOwners.forEach(owner => LINE_OWNERS_BY_DEX.get(memberDex).add(owner));
+            const targetSet = LINE_OWNERS_BY_DEX.get(memberDex);
+            baseOwners.forEach(owner => targetSet.add(owner));
           });
-        });
-
-        if (activeDexFilter === 'line' && isDexMode) {
-          refreshDexCardsVisuals('species');
         }
-      } catch (_) {}
-    }
 
-    function buildDexSprites() {
-      if (dexBuilt) {
-        refreshDexCardsVisuals();
-        return;
-      }
-      dexBuilt = true;
-      recomputeLineOwners();
+        let newLineCount = 0;
+        for (let i = 0; i < dexEntries.length; i++) {
+          const entry = dexEntries[i];
+          const lineOwners = LINE_OWNERS_BY_DEX.get(entry.dex);
+          const hasLine = Boolean(lineOwners && lineOwners.size > 0);
+          if (hasLine) {
+            newLineCount++;
+            if (!entry.el.classList.contains('caught')) {
+              // Keep 'uncaught' so Species Dex stays silhouette; '.line-mode .line-only' overrides it in Line Dex
+              entry.el.classList.add('line-only');
+            }
+          }
+        }
+        lineCaughtCount = newLineCount;
 
-      const frag = document.createDocumentFragment();
-      dexEntries = [];
-
-      for (let dex = 1; dex <= TOTAL_DEX; dex++) {
-        const ownersSet = OWNED_BY_DEX.get(dex);
-        const owners = ownersSet ? Array.from(ownersSet) : [];
-        const isCaught = owners.length > 0;
-        const initialName = DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`;
-
-        const card = document.createElement('div');
-        card.className = `dex-sprite-card ${isCaught ? 'caught' : 'uncaught'}`;
-        card.dataset.dex = String(dex);
-        card.innerHTML = `
-          <img
-            src="${GEN5_ANIM}${dex}.gif"
-            data-dex="${dex}"
-            alt="Shiny #${dex}"
-            loading="lazy"
-            decoding="async"
-          />
-        `;
-        frag.appendChild(card);
-        dexEntries.push({
-          dex,
-          name: initialName,
-          owners,
-          el: card,
-          searchText: `${initialName.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}`
-        });
+        if (activeDexFilter === 'line') {
+          updateDexProgressUI();
+        }
       }
 
-      dexGrid.appendChild(frag);
-      refreshDexCardsVisuals();
-      loadDexSpeciesNames();
-      loadEvolutionLineMap();
-    }
-
-    async function loadDexSpeciesNames() {
-      if (dexNamesLoaded) return;
-      dexNamesLoaded = true;
-      try {
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon-species?limit=${TOTAL_DEX}`);
-        if (!res.ok) return;
-        const json = await res.json();
-        json.results.forEach((item, idx) => {
-          const entry = dexEntries[idx];
-          if (!entry) return;
-          const formatted = item.name
-            .split('-')
-            .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-            .join(' ');
-          entry.name = formatted;
-          entry.searchText = `${formatted.toLowerCase()} ${entry.owners.join(' ').toLowerCase()} ${entry.dex} ${String(entry.dex).padStart(3, '0')}`;
-          const img = entry.el.querySelector('img');
-          if (img) img.alt = `Shiny ${formatted}`;
-        });
-      } catch (_) {}
-    }
-
-    // Dex switcher (left-click cycle, right-click menu) — 1:1 with Theme switcher
-    const dexWrap = document.getElementById('dexWrap');
-    const dexBtn = document.getElementById('dexBtn');
-    const dexName = document.getElementById('dexName');
-    const dexOpts = Array.from(document.querySelectorAll('.dex-opt'));
-    let dexTypeIdx = 0;
-
-    function setDexType(id) {
-      const idx = DEX_TYPES.findIndex(d => d.id === id);
-      if (idx < 0 || idx === dexTypeIdx) return;
-      const prevFilter = activeDexFilter;
-      dexTypeIdx = idx;
-      activeDexFilter = DEX_TYPES[idx].id;
-      dexName.textContent = DEX_TYPES[idx].label;
-      dexOpts.forEach(o => o.classList.toggle('active', o.dataset.d === id));
-      hideOwnerTooltip();
-      clearGen5Sparkles();
-      if (activeDexFilter === 'line') loadEvolutionLineMap();
-      refreshDexCardsVisuals(prevFilter);
-    }
-
-    const closeDexMenu = () => dexWrap.classList.remove('open');
-
-    dexBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      closeDexMenu();
-      setDexType(DEX_TYPES[(dexTypeIdx + 1) % DEX_TYPES.length].id);
-    });
-
-    dexBtn.addEventListener('contextmenu', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeThemeMenu();
-      dexWrap.classList.toggle('open');
-    });
-
-    dexOpts.forEach(o => o.addEventListener('click', () => {
-      setDexType(o.dataset.d);
-      closeDexMenu();
-    }));
-
-    function isShinyDexCategory(catId) {
-      const id = String(catId || '').toLowerCase();
-      return id === 'shiny-dex' || id === 'shinydex';
-    }
-
-    /* 1.5-second hover timer to reveal owners */
-    let ownerHoverTimer = null;
-    let hoveredDexCard = null;
-
-    function hideOwnerTooltip() {
-      clearTimeout(ownerHoverTimer);
-      ownerHoverTimer = null;
-      hoveredDexCard = null;
-      dexOwnerTooltip.classList.remove('show');
-    }
-
-    function showOwnerTooltipForCard(card) {
-      const dex = Number(card.dataset.dex);
-      const entry = dexEntries[dex - 1];
-      if (!entry) return;
-      const lineOwners = activeDexFilter === 'line' ? LINE_OWNERS_BY_DEX.get(dex) : null;
-      const displayOwners = lineOwners ? Array.from(lineOwners) : entry.owners;
-      if (!displayOwners.length) return;
-
-      const isViaLine = activeDexFilter === 'line' && !entry.owners.length;
-      const r = card.getBoundingClientRect();
-      dexOwnerTooltip.innerHTML = displayOwners
-        .map(owner => `<span class="tip-owner-line">${escapeAttr(owner)}${isViaLine ? '<span class="tip-via">(line)</span>' : ''}</span>`)
-        .join('');
-      dexOwnerTooltip.style.left = `${(r.left + r.width * 0.5).toFixed(1)}px`;
-      dexOwnerTooltip.style.top = `${r.top.toFixed(1)}px`;
-      dexOwnerTooltip.classList.add('show');
-    }
-
-    dexGrid.addEventListener('pointerover', e => {
-      const card = e.target.closest('.dex-sprite-card');
-      if (!card || card === hoveredDexCard) return;
-      if (e.relatedTarget && card.contains(e.relatedTarget)) return;
-
-      hideOwnerTooltip();
-      hoveredDexCard = card;
-
-      const dex = Number(card.dataset.dex);
-      const entry = dexEntries[dex - 1];
-      if (!entry) return;
-      const status = getActiveStatusForEntry(entry);
-      if (!status.owners.length) return;
-
-      ownerHoverTimer = setTimeout(() => {
-        if (hoveredDexCard === card && card.isConnected) {
-          showOwnerTooltipForCard(card);
+      function buildDexSprites() {
+        if (dexBuilt) {
+          applyDexModeView();
+          return;
         }
-      }, 1500);
-    });
+        dexBuilt = true;
+        recomputeLineOwners();
 
-    dexGrid.addEventListener('pointerout', e => {
-      if (!hoveredDexCard) return;
-      const card = e.target.closest('.dex-sprite-card');
-      if (card === hoveredDexCard && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+        const frag = document.createDocumentFragment();
+        dexEntries = new Array(TOTAL_DEX);
+        speciesCaughtCount = 0;
+
+        for (let dex = 1; dex <= TOTAL_DEX; dex++) {
+          const ownersSet = OWNED_BY_DEX.get(dex);
+          const owners = ownersSet ? Array.from(ownersSet) : [];
+          const isCaught = owners.length > 0;
+          if (isCaught) speciesCaughtCount++;
+
+          const initialName = DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`;
+          const card = document.createElement('div');
+          card.className = `dex-sprite-card ${isCaught ? 'caught' : 'uncaught'}`;
+          card.dataset.dex = String(dex);
+
+          const img = document.createElement('img');
+          img.src = `${GEN5_ANIM}${dex}.gif`;
+          img.dataset.dex = String(dex);
+          img.alt = `Shiny #${dex}`;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          card.appendChild(img);
+
+          frag.appendChild(card);
+          dexEntries[dex - 1] = {
+            dex,
+            name: initialName,
+            owners,
+            el: card,
+            searchText: `${initialName.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}`
+          };
+        }
+
+        lineCaughtCount = speciesCaughtCount;
+        dexGrid.appendChild(frag);
+        applyDexModeView();
+        loadDexSpeciesNames();
+        loadEvolutionLineMap();
+      }
+
+      async function loadDexSpeciesNames() {
+        if (dexNamesLoaded) return;
+        dexNamesLoaded = true;
+        try {
+          const res = await fetch(`https://pokeapi.co/api/v2/pokemon-species?limit=${TOTAL_DEX}`);
+          if (!res.ok) return;
+          const json = await res.json();
+          const results = json.results || [];
+          for (let idx = 0; idx < results.length && idx < dexEntries.length; idx++) {
+            const entry = dexEntries[idx];
+            const formatted = results[idx].name
+              .split('-')
+              .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+              .join(' ');
+            entry.name = formatted;
+            entry.searchText = `${formatted.toLowerCase()} ${entry.owners.join(' ').toLowerCase()} ${entry.dex} ${String(entry.dex).padStart(3, '0')}`;
+            const img = entry.el.firstElementChild;
+            if (img) img.alt = `Shiny ${formatted}`;
+          }
+        } catch (_) {}
+      }
+
+      // Dex switcher (left-click cycle, right-click menu) — Species Dex <-> Line Dex
+      const dexWrap = document.getElementById('dexWrap');
+      const dexBtn = document.getElementById('dexBtn');
+      const dexName = document.getElementById('dexName');
+      const dexOpts = Array.from(document.querySelectorAll('.dex-opt'));
+      let dexTypeIdx = 0;
+
+      function setDexType(id) {
+        const idx = DEX_TYPES.findIndex(d => d.id === id);
+        if (idx < 0 || idx === dexTypeIdx) return;
+        const prevFilter = activeDexFilter;
+        dexTypeIdx = idx;
+        activeDexFilter = DEX_TYPES[idx].id;
+        dexName.textContent = DEX_TYPES[idx].label;
+        for (let i = 0; i < dexOpts.length; i++) {
+          dexOpts[i].classList.toggle('active', dexOpts[i].dataset.d === id);
+        }
         hideOwnerTooltip();
-      }
-    });
-
-    window.addEventListener('scroll', hideOwnerTooltip, { passive: true });
-
-    /* =====================================================================
-       GEN 5 SHINY SPARKLE HOVER FX (FOR COLORED / CAUGHT SPRITES)
-       ===================================================================== */
-    let activeSparkleCell = null;
-
-    function clearGen5Sparkles() {
-      activeSparkleCell = null;
-      sparkleFx.replaceChildren();
-    }
-
-    function updateSparkleAnchor() {
-      if (!activeSparkleCell) return;
-      if (!activeSparkleCell.isConnected) {
         clearGen5Sparkles();
-        return;
-      }
-      const target = activeSparkleCell.querySelector('img') || activeSparkleCell;
-      const r = target.getBoundingClientRect();
-      sparkleFx.style.transform = `translate3d(${(r.left + r.width * 0.5).toFixed(1)}px, ${(r.top + r.height * 0.5).toFixed(1)}px, 0)`;
-    }
-
-    function triggerGen5ShinySparkle(cell) {
-      activeSparkleCell = cell;
-      updateSparkleAnchor();
-
-      const frag = document.createDocumentFragment();
-      const ringCount = 10;
-
-      for (let i = 0; i < ringCount; i++) {
-        const star = document.createElement('span');
-        star.className = 'g5-star ring-burst';
-        const angle = (Math.PI * 2 * i) / ringCount - Math.PI / 2;
-        const midR = 24;
-        const peakR = 36 + (i % 2) * 5;
-        const endR = 42 + (i % 2) * 5;
-        const tint = G5_PALETTE[i % G5_PALETTE.length];
-        const size = i % 2 === 0 ? 15 : 11;
-
-        star.style.setProperty('--mx', `${(Math.cos(angle) * midR).toFixed(1)}px`);
-        star.style.setProperty('--my', `${(Math.sin(angle) * midR).toFixed(1)}px`);
-        star.style.setProperty('--tx', `${(Math.cos(angle) * peakR).toFixed(1)}px`);
-        star.style.setProperty('--ty', `${(Math.sin(angle) * peakR).toFixed(1)}px`);
-        star.style.setProperty('--ex', `${(Math.cos(angle) * endR).toFixed(1)}px`);
-        star.style.setProperty('--ey', `${(Math.sin(angle) * endR).toFixed(1)}px`);
-        star.style.setProperty('--sz', `${size}px`);
-        star.style.setProperty('--sc', tint.color);
-        star.style.setProperty('--glow', tint.glow);
-        star.style.setProperty('--del', `${(i * 0.016).toFixed(3)}s`);
-        star.style.setProperty('--dur', '0.64s');
-
-        star.addEventListener('animationend', () => star.remove(), { once: true });
-        frag.appendChild(star);
+        if (activeDexFilter === 'line') loadEvolutionLineMap();
+        applyDexModeView(prevFilter);
       }
 
-      AMBIENT_SPARKLE_COORDS.forEach((pt, idx) => {
-        const orb = document.createElement('span');
-        const tint = G5_PALETTE[(idx + 1) % G5_PALETTE.length];
-        orb.className = 'g5-star orbit-loop';
-        orb.style.setProperty('--ox', `${pt.x}px`);
-        orb.style.setProperty('--oy', `${pt.y}px`);
-        orb.style.setProperty('--sz', `${pt.sz}px`);
-        orb.style.setProperty('--sc', tint.color);
-        orb.style.setProperty('--glow', tint.glow);
-        orb.style.setProperty('--del', `${pt.del}s`);
-        orb.style.setProperty('--dur', `${pt.dur}s`);
-        frag.appendChild(orb);
+      const closeDexMenu = () => dexWrap.classList.remove('open');
+
+      dexBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        closeDexMenu();
+        setDexType(DEX_TYPES[(dexTypeIdx + 1) % DEX_TYPES.length].id);
       });
 
-      sparkleFx.replaceChildren(frag);
-    }
-
-    document.addEventListener('pointerover', e => {
-      const cell = e.target.closest('.trophy-cell, .dex-sprite-card.caught');
-      if (!cell || cell === activeSparkleCell) return;
-      if (e.relatedTarget && cell.contains(e.relatedTarget)) return;
-      triggerGen5ShinySparkle(cell);
-    }, { passive: true });
-
-    document.addEventListener('pointerout', e => {
-      if (!activeSparkleCell) return;
-      const cell = e.target.closest('.trophy-cell, .dex-sprite-card.caught');
-      if (cell === activeSparkleCell && (!e.relatedTarget || !cell.contains(e.relatedTarget))) {
-        clearGen5Sparkles();
-      }
-    }, { passive: true });
-
-    const cards = Array.from(track.querySelectorAll('.card'));
-    const cardEntries = SHOWCASES.map((s, idx) => ({
-      data: s,
-      el: cards[idx],
-      head: cards[idx].querySelector('.showcase-head'),
-      searchText: `${s.member} ${s.profile?.rank || ''} ${s.shinies.map(m => m.name).join(' ')}`.toLowerCase()
-    }));
-    const emptyMsg = document.getElementById('emptyMsg');
-
-    let currentX = 0;
-    let isGrid = false;
-    let isDexMode = false;
-    let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
-    let query = '';
-    let filterTimer = null;
-    let lastTime = performance.now();
-
-    /* =====================================================================
-       AMBIENT SNOWFALL + SUBTLE DRIP FROM "SHINY DEX" HEADING
-       ===================================================================== */
-    const snowCanvas = document.getElementById('snowCanvas');
-    const snowCtx = snowCanvas.getContext('2d', { alpha: true });
-    let snowW = 0;
-    let snowH = 0;
-    let snowFlakes = [];
-    let snowBursts = [];
-    let titleSnowFlakes = [];
-    let titleDripAccum = 0;
-    const MAX_BURST_FLAKES = 450;
-    const MAX_TITLE_FLAKES = 22;
-
-    function initSnow() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      snowW = window.innerWidth;
-      snowH = window.innerHeight;
-      snowCanvas.width = Math.round(snowW * dpr);
-      snowCanvas.height = Math.round(snowH * dpr);
-      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = prefersReducedMotion ? 0 : Math.min(88, Math.max(44, Math.round((snowW * snowH) / 24000)));
-      snowFlakes = Array.from({ length: count }, (_, idx) => {
-        const isSoftFlake = idx % 4 === 0;
-        return {
-          x: Math.random() * snowW,
-          y: Math.random() * snowH,
-          r: isSoftFlake ? (1.8 + Math.random() * 1.4) : (0.9 + Math.random() * 1.4),
-          vy: isSoftFlake ? (14 + Math.random() * 14) : (18 + Math.random() * 22),
-          vx: -6 + Math.random() * 12,
-          phase: Math.random() * Math.PI * 2,
-          sway: 10 + Math.random() * 14,
-          alpha: isSoftFlake ? (0.18 + Math.random() * 0.16) : (0.24 + Math.random() * 0.24)
-        };
-      });
-    }
-
-    function spawnTitleSnowParticle() {
-      if (!isDexMode || prefersReducedMotion || !dexHeroHead) return;
-      const r = dexHeroHead.getBoundingClientRect();
-      if (r.width <= 0 || r.bottom < 0 || r.top > snowH) return;
-
-      const roll = Math.random();
-      let sx, sy, svx, svy;
-      if (roll < 0.34) {
-        // Pop outward from left side of heading
-        sx = r.left - 2;
-        sy = r.top + r.height * (0.25 + Math.random() * 0.65);
-        svx = -(18 + Math.random() * 28);
-        svy = -(4 + Math.random() * 12);
-      } else if (roll < 0.68) {
-        // Pop outward from right side of heading
-        sx = r.right + 2;
-        sy = r.top + r.height * (0.25 + Math.random() * 0.65);
-        svx = 18 + Math.random() * 28;
-        svy = -(4 + Math.random() * 12);
-      } else {
-        // Soft shed along bottom line
-        sx = r.left + 8 + Math.random() * Math.max(12, r.width - 16);
-        sy = r.bottom - 2;
-        svx = -6 + Math.random() * 12;
-        svy = 14 + Math.random() * 16;
-      }
-
-      titleSnowFlakes.push({
-        x: sx,
-        y: sy,
-        vx: svx,
-        vy: svy,
-        r: 1.0 + Math.random() * 1.4,
-        phase: Math.random() * Math.PI * 2,
-        sway: 6 + Math.random() * 8,
-        alpha: 0.42 + Math.random() * 0.28,
-        age: 0,
-        maxAge: 2.4 + Math.random() * 1.4
+      dexBtn.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeThemeMenu();
+        dexWrap.classList.toggle('open');
       });
 
-      if (titleSnowFlakes.length > MAX_TITLE_FLAKES) {
-        titleSnowFlakes.shift();
-      }
-    }
+      dexOpts.forEach(o => o.addEventListener('click', () => {
+        setDexType(o.dataset.d);
+        closeDexMenu();
+      }));
 
-    function spawnSnowBurst(cx, cy) {
-      if (prefersReducedMotion) return;
-      const count = 26;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const speed = 55 + Math.random() * 195;
-        snowBursts.push({
-          x: cx + (Math.random() - 0.5) * 6,
-          y: cy + (Math.random() - 0.5) * 6,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - (16 + Math.random() * 22),
-          fallSpeed: 18 + Math.random() * 24,
-          r: 1.1 + Math.random() * 2.1,
-          phase: Math.random() * Math.PI * 2,
-          sway: 12 + Math.random() * 16,
-          alpha: 0.38 + Math.random() * 0.42,
-          age: 0
+      function isShinyDexCategory(catId) {
+        const id = String(catId || '').toLowerCase();
+        return id === 'shiny-dex' || id === 'shinydex';
+      }
+
+      function getOwnersForDex(dex) {
+        const entry = dexEntries[dex - 1];
+        if (!entry) return { owners: [], viaLine: false };
+        if (activeDexFilter === 'line') {
+          const lineOwners = LINE_OWNERS_BY_DEX.get(dex);
+          const owners = lineOwners ? Array.from(lineOwners) : entry.owners;
+          return { owners, viaLine: entry.owners.length === 0 && owners.length > 0 };
+        }
+        return { owners: entry.owners, viaLine: false };
+      }
+
+      /* 1.5-second hover timer to reveal owners */
+      let ownerHoverTimer = null;
+      let hoveredDexCard = null;
+
+      function hideOwnerTooltip() {
+        clearTimeout(ownerHoverTimer);
+        ownerHoverTimer = null;
+        hoveredDexCard = null;
+        dexOwnerTooltip.classList.remove('show');
+      }
+
+      function showOwnerTooltipForCard(card) {
+        const dex = Number(card.dataset.dex);
+        const { owners, viaLine } = getOwnersForDex(dex);
+        if (!owners.length) return;
+
+        const r = card.getBoundingClientRect();
+        dexOwnerTooltip.innerHTML = owners
+          .map(owner => `<span class="tip-owner-line">${escapeAttr(owner)}${viaLine ? '<span class="tip-via">(line)</span>' : ''}</span>`)
+          .join('');
+        dexOwnerTooltip.style.left = `${(r.left + r.width * 0.5).toFixed(1)}px`;
+        dexOwnerTooltip.style.top = `${r.top.toFixed(1)}px`;
+        dexOwnerTooltip.classList.add('show');
+      }
+
+      dexGrid.addEventListener('pointerover', e => {
+        const card = e.target.closest('.dex-sprite-card');
+        if (!card || card === hoveredDexCard) return;
+        if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+
+        hideOwnerTooltip();
+        hoveredDexCard = card;
+
+        const dex = Number(card.dataset.dex);
+        const { owners } = getOwnersForDex(dex);
+        if (!owners.length) return;
+
+        ownerHoverTimer = setTimeout(() => {
+          if (hoveredDexCard === card && card.isConnected) {
+            showOwnerTooltipForCard(card);
+          }
+        }, 1500);
+      });
+
+      dexGrid.addEventListener('pointerout', e => {
+        if (!hoveredDexCard) return;
+        const card = e.target.closest('.dex-sprite-card');
+        if (card === hoveredDexCard && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+          hideOwnerTooltip();
+        }
+      });
+
+      window.addEventListener('scroll', hideOwnerTooltip, { passive: true });
+
+      /* =====================================================================
+         GEN 5 SHINY SPARKLE HOVER FX (FOR COLORED / CAUGHT SPRITES)
+         ===================================================================== */
+      let activeSparkleCell = null;
+
+      function clearGen5Sparkles() {
+        activeSparkleCell = null;
+        sparkleFx.replaceChildren();
+      }
+
+      function updateSparkleAnchor() {
+        if (!activeSparkleCell) return;
+        if (!activeSparkleCell.isConnected) {
+          clearGen5Sparkles();
+          return;
+        }
+        const target = activeSparkleCell.querySelector('img') || activeSparkleCell;
+        const r = target.getBoundingClientRect();
+        sparkleFx.style.transform = `translate3d(${(r.left + r.width * 0.5).toFixed(1)}px, ${(r.top + r.height * 0.5).toFixed(1)}px, 0)`;
+      }
+
+      function isSparkleEligibleDexCard(card) {
+        if (!card || !card.classList.contains('dex-sprite-card')) return false;
+        if (card.classList.contains('caught')) return true;
+        return dexGrid.classList.contains('line-mode') && card.classList.contains('line-only');
+      }
+
+      function triggerGen5ShinySparkle(cell) {
+        activeSparkleCell = cell;
+        updateSparkleAnchor();
+
+        const frag = document.createDocumentFragment();
+        const ringCount = 10;
+
+        for (let i = 0; i < ringCount; i++) {
+          const star = document.createElement('span');
+          star.className = 'g5-star ring-burst';
+          const angle = (Math.PI * 2 * i) / ringCount - Math.PI / 2;
+          const midR = 24;
+          const peakR = 36 + (i % 2) * 5;
+          const endR = 42 + (i % 2) * 5;
+          const tint = G5_PALETTE[i % G5_PALETTE.length];
+          const size = i % 2 === 0 ? 15 : 11;
+
+          star.style.setProperty('--mx', `${(Math.cos(angle) * midR).toFixed(1)}px`);
+          star.style.setProperty('--my', `${(Math.sin(angle) * midR).toFixed(1)}px`);
+          star.style.setProperty('--tx', `${(Math.cos(angle) * peakR).toFixed(1)}px`);
+          star.style.setProperty('--ty', `${(Math.sin(angle) * peakR).toFixed(1)}px`);
+          star.style.setProperty('--ex', `${(Math.cos(angle) * endR).toFixed(1)}px`);
+          star.style.setProperty('--ey', `${(Math.sin(angle) * endR).toFixed(1)}px`);
+          star.style.setProperty('--sz', `${size}px`);
+          star.style.setProperty('--sc', tint.color);
+          star.style.setProperty('--glow', tint.glow);
+          star.style.setProperty('--del', `${(i * 0.016).toFixed(3)}s`);
+          star.style.setProperty('--dur', '0.64s');
+
+          star.addEventListener('animationend', () => star.remove(), { once: true });
+          frag.appendChild(star);
+        }
+
+        AMBIENT_SPARKLE_COORDS.forEach((pt, idx) => {
+          const orb = document.createElement('span');
+          const tint = G5_PALETTE[(idx + 1) % G5_PALETTE.length];
+          orb.className = 'g5-star orbit-loop';
+          orb.style.setProperty('--ox', `${pt.x}px`);
+          orb.style.setProperty('--oy', `${pt.y}px`);
+          orb.style.setProperty('--sz', `${pt.sz}px`);
+          orb.style.setProperty('--sc', tint.color);
+          orb.style.setProperty('--glow', tint.glow);
+          orb.style.setProperty('--del', `${pt.del}s`);
+          orb.style.setProperty('--dur', `${pt.dur}s`);
+          frag.appendChild(orb);
+        });
+
+        sparkleFx.replaceChildren(frag);
+      }
+
+      document.addEventListener('pointerover', e => {
+        const trophy = e.target.closest('.trophy-cell');
+        const dexCard = trophy ? null : e.target.closest('.dex-sprite-card');
+        const cell = trophy || (isSparkleEligibleDexCard(dexCard) ? dexCard : null);
+        if (!cell || cell === activeSparkleCell) return;
+        if (e.relatedTarget && cell.contains(e.relatedTarget)) return;
+        triggerGen5ShinySparkle(cell);
+      }, { passive: true });
+
+      document.addEventListener('pointerout', e => {
+        if (!activeSparkleCell) return;
+        if (!activeSparkleCell.contains(e.target)) return;
+        if (!e.relatedTarget || !activeSparkleCell.contains(e.relatedTarget)) {
+          clearGen5Sparkles();
+        }
+      }, { passive: true });
+
+      const cards = Array.from(track.querySelectorAll('.card'));
+      const cardEntries = SHOWCASES.map((s, idx) => ({
+        data: s,
+        el: cards[idx],
+        head: cards[idx].querySelector('.showcase-head'),
+        searchText: `${s.member} ${s.profile?.rank || ''} ${s.shinies.map(m => m.name).join(' ')}`.toLowerCase()
+      }));
+      const emptyMsg = document.getElementById('emptyMsg');
+
+      let currentX = 0;
+      let isGrid = false;
+      let isDexMode = false;
+      let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
+      let query = '';
+      let filterTimer = null;
+      let lastTime = performance.now();
+
+      /* =====================================================================
+         AMBIENT SNOWFALL + SUBTLE DRIP FROM "SHINY DEX" HEADING
+         ===================================================================== */
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d', { alpha: true });
+      let snowW = 0;
+      let snowH = 0;
+      let snowFlakes = [];
+      let snowBursts = [];
+      let titleSnowFlakes = [];
+      let titleDripAccum = 0;
+      const MAX_BURST_FLAKES = 450;
+      const MAX_TITLE_FLAKES = 22;
+
+      function initSnow() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        snowW = window.innerWidth;
+        snowH = window.innerHeight;
+        snowCanvas.width = Math.round(snowW * dpr);
+        snowCanvas.height = Math.round(snowH * dpr);
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = prefersReducedMotion ? 0 : Math.min(88, Math.max(44, Math.round((snowW * snowH) / 24000)));
+        snowFlakes = Array.from({ length: count }, (_, idx) => {
+          const isSoftFlake = idx % 4 === 0;
+          return {
+            x: Math.random() * snowW,
+            y: Math.random() * snowH,
+            r: isSoftFlake ? (1.8 + Math.random() * 1.4) : (0.9 + Math.random() * 1.4),
+            vy: isSoftFlake ? (14 + Math.random() * 14) : (18 + Math.random() * 22),
+            vx: -6 + Math.random() * 12,
+            phase: Math.random() * Math.PI * 2,
+            sway: 10 + Math.random() * 14,
+            alpha: isSoftFlake ? (0.18 + Math.random() * 0.16) : (0.24 + Math.random() * 0.24)
+          };
         });
       }
-      if (snowBursts.length > MAX_BURST_FLAKES) {
-        snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
-      }
-    }
 
-    document.addEventListener('contextmenu', e => {
-      if (e.target.closest('#themeWrap, #dexWrap')) return;
-      e.preventDefault();
-      spawnSnowBurst(e.clientX, e.clientY);
-    });
+      function spawnTitleSnowParticle() {
+        if (!isDexMode || prefersReducedMotion || !dexHeroHead) return;
+        const r = dexHeroHead.getBoundingClientRect();
+        if (r.width <= 0 || r.bottom < 0 || r.top > snowH) return;
 
-    function updateAndDrawSnow(dt, nowSec) {
-      if (document.hidden) return;
-
-      // Gentle occasional snow particles shedding from the "Shiny Dex" title
-      if (isDexMode && !prefersReducedMotion) {
-        titleDripAccum += dt;
-        if (titleDripAccum >= 0.34) {
-          titleDripAccum = 0;
-          if (Math.random() < 0.72) spawnTitleSnowParticle();
-        }
-      }
-
-      if (!snowFlakes.length && !snowBursts.length && !titleSnowFlakes.length) return;
-      snowCtx.clearRect(0, 0, snowW, snowH);
-
-      for (let i = 0; i < snowFlakes.length; i++) {
-        const f = snowFlakes[i];
-        f.y += f.vy * dt;
-        f.x += (f.vx + Math.sin(nowSec * 0.8 + f.phase) * (f.sway * 0.45)) * dt;
-
-        if (f.y > snowH + 5) {
-          f.y = -5;
-          f.x = Math.random() * snowW;
-        } else if (f.x > snowW + 5) {
-          f.x = -5;
-        } else if (f.x < -5) {
-          f.x = snowW + 5;
-        }
-
-        snowCtx.beginPath();
-        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fillStyle = `rgba(236, 247, 255, ${f.alpha.toFixed(3)})`;
-        snowCtx.fill();
-      }
-
-      if (titleSnowFlakes.length) {
-        for (let i = titleSnowFlakes.length - 1; i >= 0; i--) {
-          const t = titleSnowFlakes[i];
-          t.age += dt;
-          if (t.age >= t.maxAge || t.y > snowH + 10) {
-            titleSnowFlakes.splice(i, 1);
-            continue;
-          }
-          t.y += t.vy * dt;
-          t.x += (t.vx + Math.sin(nowSec * 1.4 + t.phase) * (t.sway * 0.35)) * dt;
-          const lifeRatio = 1 - t.age / t.maxAge;
-          const fadeIn = Math.min(1, t.age / 0.25);
-          const a = t.alpha * fadeIn * lifeRatio;
-
-          snowCtx.beginPath();
-          snowCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-          snowCtx.fillStyle = `rgba(232, 248, 255, ${a.toFixed(3)})`;
-          snowCtx.fill();
-        }
-      }
-
-      if (snowBursts.length) {
-        const drag = Math.exp(-3.2 * dt);
-        for (let i = snowBursts.length - 1; i >= 0; i--) {
-          const b = snowBursts[i];
-          b.age += dt;
-          b.vx *= drag;
-          b.vy = b.vy * drag + b.fallSpeed * (1 - drag);
-          b.x += (b.vx + Math.sin(nowSec * 1.1 + b.phase) * (b.sway * 0.4)) * dt;
-          b.y += b.vy * dt;
-
-          if (b.y > snowH + 12 || b.x < -24 || b.x > snowW + 24) {
-            snowBursts.splice(i, 1);
-            continue;
-          }
-
-          const fadeIn = Math.min(1, b.age / 0.12);
-          const a = b.alpha * fadeIn;
-
-          snowCtx.beginPath();
-          snowCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-          snowCtx.fillStyle = `rgba(240, 249, 255, ${a.toFixed(3)})`;
-          snowCtx.fill();
-        }
-      }
-    }
-
-    initSnow();
-
-    function resize() {
-      initSnow();
-      if (isGrid || isDexMode) {
-        document.body.style.height = 'auto';
-        return;
-      }
-      const maxScroll = Math.max(0, track.scrollWidth - window.innerWidth);
-      document.body.style.height = `${maxScroll + window.innerHeight}px`;
-    }
-
-    function tick(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      if (!isGrid && !isDexMode) {
-        const targetScroll = window.scrollY;
-        const delta = targetScroll - currentX;
-
-        if (Math.abs(delta) > 0.05) {
-          const factor = 1 - Math.exp(-7.5 * dt);
-          currentX += delta * factor;
-          if (Math.abs(targetScroll - currentX) < 0.05) currentX = targetScroll;
-
-          track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
-
-          const mid = window.innerWidth * 0.52;
-          for (let i = 0; i < cardEntries.length; i++) {
-            const entry = cardEntries[i];
-            if (entry.el.style.display === 'none') continue;
-            const r = entry.el.getBoundingClientRect();
-            const shift = Math.max(-14, Math.min(14, (mid - (r.left + r.width * 0.5)) * 0.02));
-            entry.head.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
-          }
-        }
-      }
-
-      if (activeSparkleCell) updateSparkleAnchor();
-      updateAndDrawSnow(dt, now * 0.001);
-      requestAnimationFrame(tick);
-    }
-
-    function applyFilter(smooth = true) {
-      clearTimeout(filterTimer);
-      clearGen5Sparkles();
-      hideOwnerTooltip();
-      const targetIsDex = isShinyDexCategory(activeCat);
-
-      const run = () => {
-        isDexMode = targetIsDex;
-        document.body.classList.toggle('dex-mode', isDexMode);
-
-        if (isDexMode) {
-          buildDexSprites();
-          refreshDexCardsVisuals();
+        const roll = Math.random();
+        let sx, sy, svx, svy;
+        if (roll < 0.34) {
+          sx = r.left - 2;
+          sy = r.top + r.height * (0.25 + Math.random() * 0.65);
+          svx = -(18 + Math.random() * 28);
+          svy = -(4 + Math.random() * 12);
+        } else if (roll < 0.68) {
+          sx = r.right + 2;
+          sy = r.top + r.height * (0.25 + Math.random() * 0.65);
+          svx = 18 + Math.random() * 28;
+          svy = -(4 + Math.random() * 12);
         } else {
-          let shown = 0;
-          for (let i = 0; i < cardEntries.length; i++) {
-            const entry = cardEntries[i];
-            const catOk = activeCat === 'all' || entry.data.cats.includes(activeCat);
-            const qOk = !query || entry.searchText.includes(query);
-            const ok = catOk && qOk;
-            entry.el.style.display = ok ? 'flex' : 'none';
-            if (ok) shown++;
-          }
-          emptyMsg.classList.toggle('show', shown === 0);
+          sx = r.left + 8 + Math.random() * Math.max(12, r.width - 16);
+          sy = r.bottom - 2;
+          svx = -6 + Math.random() * 12;
+          svy = 14 + Math.random() * 16;
         }
+
+        titleSnowFlakes.push({
+          x: sx,
+          y: sy,
+          vx: svx,
+          vy: svy,
+          r: 1.0 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2,
+          sway: 6 + Math.random() * 8,
+          alpha: 0.42 + Math.random() * 0.28,
+          age: 0,
+          maxAge: 2.4 + Math.random() * 1.4
+        });
+
+        if (titleSnowFlakes.length > MAX_TITLE_FLAKES) {
+          titleSnowFlakes.shift();
+        }
+      }
+
+      function spawnSnowBurst(cx, cy) {
+        if (prefersReducedMotion) return;
+        const count = 26;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const speed = 55 + Math.random() * 195;
+          snowBursts.push({
+            x: cx + (Math.random() - 0.5) * 6,
+            y: cy + (Math.random() - 0.5) * 6,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (16 + Math.random() * 22),
+            fallSpeed: 18 + Math.random() * 24,
+            r: 1.1 + Math.random() * 2.1,
+            phase: Math.random() * Math.PI * 2,
+            sway: 12 + Math.random() * 16,
+            alpha: 0.38 + Math.random() * 0.42,
+            age: 0
+          });
+        }
+        if (snowBursts.length > MAX_BURST_FLAKES) {
+          snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
+        }
+      }
+
+      document.addEventListener('contextmenu', e => {
+        if (e.target.closest('#themeWrap, #dexWrap')) return;
+        e.preventDefault();
+        spawnSnowBurst(e.clientX, e.clientY);
+      });
+
+      function updateAndDrawSnow(dt, nowSec) {
+        if (document.hidden) return;
+
+        if (isDexMode && !prefersReducedMotion) {
+          titleDripAccum += dt;
+          if (titleDripAccum >= 0.34) {
+            titleDripAccum = 0;
+            if (Math.random() < 0.72) spawnTitleSnowParticle();
+          }
+        }
+
+        if (!snowFlakes.length && !snowBursts.length && !titleSnowFlakes.length) return;
+        snowCtx.clearRect(0, 0, snowW, snowH);
+
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const f = snowFlakes[i];
+          f.y += f.vy * dt;
+          f.x += (f.vx + Math.sin(nowSec * 0.8 + f.phase) * (f.sway * 0.45)) * dt;
+
+          if (f.y > snowH + 5) {
+            f.y = -5;
+            f.x = Math.random() * snowW;
+          } else if (f.x > snowW + 5) {
+            f.x = -5;
+          } else if (f.x < -5) {
+            f.x = snowW + 5;
+          }
+
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(236, 247, 255, ${f.alpha.toFixed(3)})`;
+          snowCtx.fill();
+        }
+
+        if (titleSnowFlakes.length) {
+          for (let i = titleSnowFlakes.length - 1; i >= 0; i--) {
+            const t = titleSnowFlakes[i];
+            t.age += dt;
+            if (t.age >= t.maxAge || t.y > snowH + 10) {
+              titleSnowFlakes.splice(i, 1);
+              continue;
+            }
+            t.y += t.vy * dt;
+            t.x += (t.vx + Math.sin(nowSec * 1.4 + t.phase) * (t.sway * 0.35)) * dt;
+            const lifeRatio = 1 - t.age / t.maxAge;
+            const fadeIn = Math.min(1, t.age / 0.25);
+            const a = t.alpha * fadeIn * lifeRatio;
+
+            snowCtx.beginPath();
+            snowCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(232, 248, 255, ${a.toFixed(3)})`;
+            snowCtx.fill();
+          }
+        }
+
+        if (snowBursts.length) {
+          const drag = Math.exp(-3.2 * dt);
+          for (let i = snowBursts.length - 1; i >= 0; i--) {
+            const b = snowBursts[i];
+            b.age += dt;
+            b.vx *= drag;
+            b.vy = b.vy * drag + b.fallSpeed * (1 - drag);
+            b.x += (b.vx + Math.sin(nowSec * 1.1 + b.phase) * (b.sway * 0.4)) * dt;
+            b.y += b.vy * dt;
+
+            if (b.y > snowH + 12 || b.x < -24 || b.x > snowW + 24) {
+              snowBursts.splice(i, 1);
+              continue;
+            }
+
+            const fadeIn = Math.min(1, b.age / 0.12);
+            const a = b.alpha * fadeIn;
+
+            snowCtx.beginPath();
+            snowCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(240, 249, 255, ${a.toFixed(3)})`;
+            snowCtx.fill();
+          }
+        }
+      }
+
+      initSnow();
+
+      function resize() {
+        initSnow();
+        if (isGrid || isDexMode) {
+          document.body.style.height = 'auto';
+          return;
+        }
+        const maxScroll = Math.max(0, track.scrollWidth - window.innerWidth);
+        document.body.style.height = `${maxScroll + window.innerHeight}px`;
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (!isGrid && !isDexMode) {
+          const targetScroll = window.scrollY;
+          const delta = targetScroll - currentX;
+
+          if (Math.abs(delta) > 0.05) {
+            const factor = 1 - Math.exp(-7.5 * dt);
+            currentX += delta * factor;
+            if (Math.abs(targetScroll - currentX) < 0.05) currentX = targetScroll;
+
+            track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
+
+            const mid = window.innerWidth * 0.52;
+            for (let i = 0; i < cardEntries.length; i++) {
+              const entry = cardEntries[i];
+              if (entry.el.style.display === 'none') continue;
+              const r = entry.el.getBoundingClientRect();
+              const shift = Math.max(-14, Math.min(14, (mid - (r.left + r.width * 0.5)) * 0.02));
+              entry.head.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+            }
+          }
+        }
+
+        if (activeSparkleCell) updateSparkleAnchor();
+        updateAndDrawSnow(dt, now * 0.001);
+        requestAnimationFrame(tick);
+      }
+
+      function applyFilter(smooth = true) {
+        clearTimeout(filterTimer);
+        clearGen5Sparkles();
+        hideOwnerTooltip();
+        const targetIsDex = isShinyDexCategory(activeCat);
+
+        const run = () => {
+          isDexMode = targetIsDex;
+          document.body.classList.toggle('dex-mode', isDexMode);
+
+          if (isDexMode) {
+            buildDexSprites();
+            applyDexModeView();
+          } else {
+            let shown = 0;
+            for (let i = 0; i < cardEntries.length; i++) {
+              const entry = cardEntries[i];
+              const catOk = activeCat === 'all' || entry.data.cats.includes(activeCat);
+              const qOk = !query || entry.searchText.includes(query);
+              const ok = catOk && qOk;
+              entry.el.style.display = ok ? 'flex' : 'none';
+              if (ok) shown++;
+            }
+            emptyMsg.classList.toggle('show', shown === 0);
+          }
+
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          currentX = 0;
+          track.style.transform = 'translate3d(0, 0, 0)';
+          resize();
+
+          if (smooth) {
+            requestAnimationFrame(() => {
+              track.classList.remove('fading');
+              dexStage.classList.remove('fading');
+            });
+          }
+        };
+
+        if (smooth) {
+          track.classList.add('fading');
+          dexStage.classList.add('fading');
+          filterTimer = setTimeout(run, 180);
+        } else {
+          run();
+        }
+      }
+
+      // Bounded Linear Radial Dial Navigation
+      const radialNav = document.getElementById('radialNav');
+      const imMark = document.getElementById('imMark');
+      const wheelItems = Array.from(document.querySelectorAll('.wheel-item'));
+      const totalWheelItems = wheelItems.length;
+      const STEP_DEG = 17;
+      let activeWheelIdx = Math.max(0, wheelItems.findIndex(b => b.classList.contains('active')));
+      let wheelScrollCooldown = 0;
+
+      function clampWheelIdx(idx) {
+        return Math.max(0, Math.min(totalWheelItems - 1, idx));
+      }
+
+      function layoutWheel(targetIdx, animate = true) {
+        if (!totalWheelItems) return;
+        const clampedTarget = clampWheelIdx(targetIdx);
+        const delta = clampedTarget - activeWheelIdx;
+        activeWheelIdx = clampedTarget;
+
+        if (delta !== 0) {
+          imMark.style.transform = `rotate(${-delta * 5}deg)`;
+          clearTimeout(imMark._resetTimer);
+          imMark._resetTimer = setTimeout(() => {
+            imMark.style.transform = 'rotate(0deg)';
+          }, 260);
+        }
+
+        wheelItems.forEach((item, i) => {
+          const offset = i - activeWheelIdx;
+          const angle = offset * STEP_DEG;
+          const absOffset = Math.abs(offset);
+          const isActive = offset === 0;
+          const scale = isActive ? 1 : Math.max(0.92, 1 - absOffset * 0.035);
+          const transformValue = `translateY(-50%) rotate(${angle}deg) scale(${scale.toFixed(3)})`;
+
+          if (!animate) {
+            item.style.transition = 'none';
+            item.style.transform = transformValue;
+            void item.offsetWidth;
+            item.style.transition = '';
+          } else {
+            item.style.transform = transformValue;
+          }
+
+          item.classList.toggle('active', isActive);
+          item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+          const opacity = isActive ? 1 : Math.max(0.3, 0.78 - absOffset * 0.16);
+          item.style.opacity = opacity.toFixed(2);
+          item.style.zIndex = String(10 - absOffset);
+        });
+      }
+
+      function selectWheelIndex(nextIdx, triggerFilter = true) {
+        if (!totalWheelItems) return;
+        const clamped = clampWheelIdx(nextIdx);
+        const wasSame = clamped === activeWheelIdx;
+        layoutWheel(clamped, true);
+        if (!wasSame && triggerFilter) {
+          activeCat = wheelItems[clamped].dataset.cat;
+          applyFilter(true);
+        }
+      }
+
+      layoutWheel(activeWheelIdx, false);
+      if (wheelItems[activeWheelIdx]) {
+        activeCat = wheelItems[activeWheelIdx].dataset.cat;
+        applyFilter(false);
+      }
+
+      // Click & Drag-to-Scrub on the Radial Dial
+      let dragStartY = 0;
+      let dragStartIdx = 0;
+      let isDialPointerDown = false;
+      let didDialDrag = false;
+      let activeDialPointerId = null;
+
+      radialNav.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        isDialPointerDown = true;
+        didDialDrag = false;
+        dragStartY = e.clientY;
+        dragStartIdx = activeWheelIdx;
+        activeDialPointerId = e.pointerId;
+      });
+
+      const onDialPointerMove = e => {
+        if (!isDialPointerDown || e.pointerId !== activeDialPointerId) return;
+        const dy = e.clientY - dragStartY;
+        if (!didDialDrag && Math.abs(dy) >= 8) {
+          didDialDrag = true;
+          radialNav.classList.add('dragging');
+          try { radialNav.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (didDialDrag) {
+          const stepShift = Math.round(dy / 30);
+          selectWheelIndex(dragStartIdx + stepShift, true);
+        }
+      };
+
+      const onDialPointerUp = e => {
+        if (!isDialPointerDown || e.pointerId !== activeDialPointerId) return;
+        const wasDrag = didDialDrag;
+        isDialPointerDown = false;
+        activeDialPointerId = null;
+        radialNav.classList.remove('dragging');
+        if (radialNav.hasPointerCapture && radialNav.hasPointerCapture(e.pointerId)) {
+          try { radialNav.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!wasDrag) {
+          const btn = e.target.closest('.wheel-item');
+          if (btn) {
+            const idx = wheelItems.indexOf(btn);
+            if (idx >= 0) selectWheelIndex(idx, true);
+          }
+        }
+        didDialDrag = false;
+      };
+
+      window.addEventListener('pointermove', onDialPointerMove, { passive: true });
+      window.addEventListener('pointerup', onDialPointerUp);
+      window.addEventListener('pointercancel', onDialPointerUp);
+
+      wheelItems.forEach((btn, idx) => {
+        btn.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          selectWheelIndex(idx, true);
+        });
+      });
+
+      radialNav.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaY) < 4) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const now = performance.now();
+        if (now - wheelScrollCooldown < 150) return;
+        wheelScrollCooldown = now;
+        selectWheelIndex(activeWheelIdx + (e.deltaY > 0 ? 1 : -1), true);
+      }, { passive: false });
+
+      // Theme cross-fader (left-click cycle, right-click menu)
+      const bgA = document.getElementById('bgA');
+      const bgB = document.getElementById('bgB');
+      const themeWrap = document.getElementById('themeWrap');
+      const themeBtn = document.getElementById('themeBtn');
+      const themeName = document.getElementById('themeName');
+      const themeOpts = Array.from(document.querySelectorAll('.theme-opt'));
+      let themeIdx = 0;
+      let useA = true;
+      if (THEMES[0]) bgA.style.backgroundImage = THEMES[0].bg;
+
+      function setTheme(id) {
+        const idx = THEMES.findIndex(t => t.id === id);
+        if (idx < 0 || idx === themeIdx) return;
+        themeIdx = idx;
+        const t = THEMES[idx];
+        const nextLayer = useA ? bgB : bgA;
+        const prevLayer = useA ? bgA : bgB;
+        nextLayer.style.backgroundImage = t.bg;
+        nextLayer.classList.add('on');
+        prevLayer.classList.remove('on');
+        useA = !useA;
+        document.body.dataset.theme = id;
+        themeName.textContent = t.label;
+        themeOpts.forEach(o => o.classList.toggle('active', o.dataset.t === id));
+      }
+
+      const closeThemeMenu = () => themeWrap.classList.remove('open');
+
+      themeBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        closeThemeMenu();
+        setTheme(THEMES[(themeIdx + 1) % THEMES.length].id);
+      });
+
+      themeBtn.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeDexMenu();
+        themeWrap.classList.toggle('open');
+      });
+
+      themeOpts.forEach(o => o.addEventListener('click', () => {
+        setTheme(o.dataset.t);
+        closeThemeMenu();
+      }));
+
+      // Subtle search
+      const searchInput = document.getElementById('searchInput');
+      const searchBox = document.getElementById('searchBox');
+      searchInput.addEventListener('input', e => {
+        query = e.target.value.trim().toLowerCase();
+        searchBox.classList.toggle('active', query.length > 0);
+        applyFilter(true);
+      });
+
+      // View mode switch with smooth FLIP layout morph animation
+      const viewReel = document.getElementById('viewReel');
+      const viewGrid = document.getElementById('viewGrid');
+      let viewSwitching = false;
+
+      function switchViewMode(targetGrid) {
+        if (isDexMode || isGrid === targetGrid || viewSwitching) return;
+        viewSwitching = true;
+        clearGen5Sparkles();
+
+        const visibleCards = cards.filter(c => c.style.display !== 'none');
+        const firstRects = new Map();
+        visibleCards.forEach(c => firstRects.set(c, c.getBoundingClientRect()));
+
+        isGrid = targetGrid;
+        document.body.classList.toggle('grid-mode', isGrid);
+        viewGrid.classList.toggle('active', isGrid);
+        viewReel.classList.toggle('active', !isGrid);
 
         window.scrollTo({ top: 0, behavior: 'instant' });
         currentX = 0;
         track.style.transform = 'translate3d(0, 0, 0)';
+        cardEntries.forEach(entry => {
+          entry.head.style.transform = 'translate3d(0, 0, 0)';
+        });
         resize();
 
-        if (smooth) {
-          requestAnimationFrame(() => {
-            track.classList.remove('fading');
-            dexStage.classList.remove('fading');
-          });
-        }
-      };
+        const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+        const animCards = [];
 
-      if (smooth) {
-        track.classList.add('fading');
-        dexStage.classList.add('fading');
-        filterTimer = setTimeout(run, 240);
-      } else {
-        run();
-      }
-    }
+        visibleCards.forEach((c, idx) => {
+          const first = firstRects.get(c);
+          if (!first) return;
+          const last = c.getBoundingClientRect();
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          const sx = last.width > 0 ? first.width / last.width : 1;
+          const sy = last.height > 0 ? first.height / last.height : 1;
 
-    // Bounded Linear Radial Dial Navigation
-    const radialNav = document.getElementById('radialNav');
-    const imMark = document.getElementById('imMark');
-    const wheelItems = Array.from(document.querySelectorAll('.wheel-item'));
-    const totalWheelItems = wheelItems.length;
-    const STEP_DEG = 17;
-    let activeWheelIdx = Math.max(0, wheelItems.findIndex(b => b.classList.contains('active')));
-    let wheelScrollCooldown = 0;
-
-    function clampWheelIdx(idx) {
-      return Math.max(0, Math.min(totalWheelItems - 1, idx));
-    }
-
-    function layoutWheel(targetIdx, animate = true) {
-      if (!totalWheelItems) return;
-      const clampedTarget = clampWheelIdx(targetIdx);
-      const delta = clampedTarget - activeWheelIdx;
-      activeWheelIdx = clampedTarget;
-
-      if (delta !== 0) {
-        imMark.style.transform = `rotate(${-delta * 5}deg)`;
-        clearTimeout(imMark._resetTimer);
-        imMark._resetTimer = setTimeout(() => {
-          imMark.style.transform = 'rotate(0deg)';
-        }, 260);
-      }
-
-      wheelItems.forEach((item, i) => {
-        const offset = i - activeWheelIdx;
-        const angle = offset * STEP_DEG;
-        const absOffset = Math.abs(offset);
-        const isActive = offset === 0;
-        const scale = isActive ? 1 : Math.max(0.92, 1 - absOffset * 0.035);
-        const transformValue = `translateY(-50%) rotate(${angle}deg) scale(${scale.toFixed(3)})`;
-
-        if (!animate) {
-          item.style.transition = 'none';
-          item.style.transform = transformValue;
-          void item.offsetWidth;
-          item.style.transition = '';
-        } else {
-          item.style.transform = transformValue;
-        }
-
-        item.classList.toggle('active', isActive);
-        item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-
-        const opacity = isActive ? 1 : Math.max(0.3, 0.78 - absOffset * 0.16);
-        item.style.opacity = opacity.toFixed(2);
-        item.style.zIndex = String(10 - absOffset);
-      });
-    }
-
-    function selectWheelIndex(nextIdx, triggerFilter = true) {
-      if (!totalWheelItems) return;
-      const clamped = clampWheelIdx(nextIdx);
-      const wasSame = clamped === activeWheelIdx;
-      layoutWheel(clamped, true);
-      if (!wasSame && triggerFilter) {
-        activeCat = wheelItems[clamped].dataset.cat;
-        applyFilter(true);
-      }
-    }
-
-    layoutWheel(activeWheelIdx, false);
-    if (wheelItems[activeWheelIdx]) {
-      activeCat = wheelItems[activeWheelIdx].dataset.cat;
-      applyFilter(false);
-    }
-
-    // Click & Drag-to-Scrub on the Radial Dial (works reliably across Reel, Stack, and Shiny Dex)
-    let dragStartY = 0;
-    let dragStartIdx = 0;
-    let isDialPointerDown = false;
-    let didDialDrag = false;
-    let activeDialPointerId = null;
-
-    radialNav.addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      isDialPointerDown = true;
-      didDialDrag = false;
-      dragStartY = e.clientY;
-      dragStartIdx = activeWheelIdx;
-      activeDialPointerId = e.pointerId;
-    });
-
-    const onDialPointerMove = e => {
-      if (!isDialPointerDown || e.pointerId !== activeDialPointerId) return;
-      const dy = e.clientY - dragStartY;
-      if (!didDialDrag && Math.abs(dy) >= 8) {
-        didDialDrag = true;
-        radialNav.classList.add('dragging');
-        try { radialNav.setPointerCapture(e.pointerId); } catch (_) {}
-      }
-      if (didDialDrag) {
-        const stepShift = Math.round(dy / 30);
-        selectWheelIndex(dragStartIdx + stepShift, true);
-      }
-    };
-
-    const onDialPointerUp = e => {
-      if (!isDialPointerDown || e.pointerId !== activeDialPointerId) return;
-      const wasDrag = didDialDrag;
-      isDialPointerDown = false;
-      activeDialPointerId = null;
-      radialNav.classList.remove('dragging');
-      if (radialNav.hasPointerCapture && radialNav.hasPointerCapture(e.pointerId)) {
-        try { radialNav.releasePointerCapture(e.pointerId); } catch (_) {}
-      }
-      if (!wasDrag) {
-        const btn = e.target.closest('.wheel-item');
-        if (btn) {
-          const idx = wheelItems.indexOf(btn);
-          if (idx >= 0) selectWheelIndex(idx, true);
-        }
-      }
-      didDialDrag = false;
-    };
-
-    window.addEventListener('pointermove', onDialPointerMove, { passive: true });
-    window.addEventListener('pointerup', onDialPointerUp);
-    window.addEventListener('pointercancel', onDialPointerUp);
-
-    wheelItems.forEach((btn, idx) => {
-      btn.addEventListener('contextmenu', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        selectWheelIndex(idx, true);
-      });
-    });
-
-    radialNav.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaY) < 4) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const now = performance.now();
-      if (now - wheelScrollCooldown < 150) return;
-      wheelScrollCooldown = now;
-      selectWheelIndex(activeWheelIdx + (e.deltaY > 0 ? 1 : -1), true);
-    }, { passive: false });
-
-    // Theme cross-fader (left-click cycle, right-click menu)
-    const bgA = document.getElementById('bgA');
-    const bgB = document.getElementById('bgB');
-    const themeWrap = document.getElementById('themeWrap');
-    const themeBtn = document.getElementById('themeBtn');
-    const themeName = document.getElementById('themeName');
-    const themeOpts = Array.from(document.querySelectorAll('.theme-opt'));
-    let themeIdx = 0;
-    let useA = true;
-    if (THEMES[0]) bgA.style.backgroundImage = THEMES[0].bg;
-
-    function setTheme(id) {
-      const idx = THEMES.findIndex(t => t.id === id);
-      if (idx < 0 || idx === themeIdx) return;
-      themeIdx = idx;
-      const t = THEMES[idx];
-      const nextLayer = useA ? bgB : bgA;
-      const prevLayer = useA ? bgA : bgB;
-      nextLayer.style.backgroundImage = t.bg;
-      nextLayer.classList.add('on');
-      prevLayer.classList.remove('on');
-      useA = !useA;
-      document.body.dataset.theme = id;
-      themeName.textContent = t.label;
-      themeOpts.forEach(o => o.classList.toggle('active', o.dataset.t === id));
-    }
-
-    const closeThemeMenu = () => themeWrap.classList.remove('open');
-
-    themeBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      closeThemeMenu();
-      setTheme(THEMES[(themeIdx + 1) % THEMES.length].id);
-    });
-
-    themeBtn.addEventListener('contextmenu', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeDexMenu();
-      themeWrap.classList.toggle('open');
-    });
-
-    themeOpts.forEach(o => o.addEventListener('click', () => {
-      setTheme(o.dataset.t);
-      closeThemeMenu();
-    }));
-
-    // Subtle search
-    const searchInput = document.getElementById('searchInput');
-    const searchBox = document.getElementById('searchBox');
-    searchInput.addEventListener('input', e => {
-      query = e.target.value.trim().toLowerCase();
-      searchBox.classList.toggle('active', query.length > 0);
-      applyFilter(true);
-    });
-
-    // View mode switch with smooth FLIP layout morph animation
-    const viewReel = document.getElementById('viewReel');
-    const viewGrid = document.getElementById('viewGrid');
-    let viewSwitching = false;
-
-    function switchViewMode(targetGrid) {
-      if (isDexMode || isGrid === targetGrid || viewSwitching) return;
-      viewSwitching = true;
-      clearGen5Sparkles();
-
-      const visibleCards = cards.filter(c => c.style.display !== 'none');
-      const firstRects = new Map();
-      visibleCards.forEach(c => firstRects.set(c, c.getBoundingClientRect()));
-
-      isGrid = targetGrid;
-      document.body.classList.toggle('grid-mode', isGrid);
-      viewGrid.classList.toggle('active', isGrid);
-      viewReel.classList.toggle('active', !isGrid);
-
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      currentX = 0;
-      track.style.transform = 'translate3d(0, 0, 0)';
-      cardEntries.forEach(entry => {
-        entry.head.style.transform = 'translate3d(0, 0, 0)';
-      });
-      resize();
-
-      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
-      const animCards = [];
-
-      visibleCards.forEach((c, idx) => {
-        const first = firstRects.get(c);
-        if (!first) return;
-        const last = c.getBoundingClientRect();
-        const dx = first.left - last.left;
-        const dy = first.top - last.top;
-        const sx = last.width > 0 ? first.width / last.width : 1;
-        const sy = last.height > 0 ? first.height / last.height : 1;
-
-        c.style.transition = 'none';
-        c.style.transformOrigin = '50% 50%';
-        c.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-        if (first.right < 0 || first.left > window.innerWidth) c.style.opacity = '0.25';
-        animCards.push({ c, idx });
-      });
-
-      void track.offsetWidth;
-
-      animCards.forEach(({ c, idx }) => {
-        const delay = Math.min(idx * 45, 180);
-        c.style.transition = `transform 0.62s ${ease} ${delay}ms, opacity 0.48s ease ${delay}ms`;
-        c.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
-        c.style.opacity = '1';
-      });
-
-      setTimeout(() => {
-        animCards.forEach(({ c }) => {
-          c.style.transition = '';
-          c.style.transform = '';
-          c.style.transformOrigin = '';
-          c.style.opacity = '';
+          c.style.transition = 'none';
+          c.style.transformOrigin = '50% 50%';
+          c.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+          if (first.right < 0 || first.left > window.innerWidth) c.style.opacity = '0.25';
+          animCards.push({ c, idx });
         });
-        viewSwitching = false;
-      }, 820);
-    }
 
-    viewReel.addEventListener('click', () => switchViewMode(false));
-    viewGrid.addEventListener('click', () => switchViewMode(true));
+        void track.offsetWidth;
 
-    // Delegated lang buttons
-    const langBtns = Array.from(document.querySelectorAll('.lang-btn'));
-    document.getElementById('langBox').addEventListener('click', e => {
-      const btn = e.target.closest('.lang-btn');
-      if (!btn) return;
-      langBtns.forEach(x => x.classList.toggle('active', x === btn));
-    });
+        animCards.forEach(({ c, idx }) => {
+          const delay = Math.min(idx * 45, 180);
+          c.style.transition = `transform 0.62s ${ease} ${delay}ms, opacity 0.48s ease ${delay}ms`;
+          c.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+          c.style.opacity = '1';
+        });
 
-    // Modals (Info + Card Preview)
-    function closeModal() {
-      clearGen5Sparkles();
-      modal.classList.remove('open');
-      document.body.classList.remove('modal-open');
-    }
-
-    function openModal(html) {
-      clearGen5Sparkles();
-      modalCard.innerHTML = html + '<button class="pill-btn modal-close" id="closeModal">Close</button>';
-      modal.classList.add('open');
-      document.body.classList.add('modal-open');
-      document.getElementById('closeModal').addEventListener('click', closeModal);
-    }
-
-    document.getElementById('openInfo').addEventListener('click', () => openModal(
-      `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, live hunts, and team bounties.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
-    ));
-
-    cards.forEach((c, i) => c.addEventListener('click', () => {
-      const s = SHOWCASES[i];
-      const p = s.profile || {};
-      const bestMon = s.shinies.find(m => m.best);
-      const favShiny = p.favShiny || (bestMon ? bestMon.name : s.shinies[0]?.name || '—');
-      const outfitOrRegion = p.outfit || p.Outfit || p.region || '—';
-      const discordHref = p.discord ? (p.discord.startsWith('http') ? p.discord : `https://${p.discord}`) : '#';
-
-      openModal(`
-        <div class="modal-head">
-          <h2 class="font-display">${escapeAttr(s.member)}</h2>
-          <span class="modal-meta font-mono">Team Winter · Profile</span>
-        </div>
-
-        <div class="member-profile-grid">
-          <div class="profile-stat">
-            <span class="profile-stat-label font-mono">Joining Date</span>
-            <span class="profile-stat-val font-sans">${escapeAttr(p.joined || '—')}</span>
-          </div>
-          <div class="profile-stat">
-            <span class="profile-stat-label font-mono">Team Rank</span>
-            <span class="profile-stat-val font-sans">${escapeAttr(p.rank || 'Member')}</span>
-          </div>
-          <div class="profile-stat">
-            <span class="profile-stat-label font-mono">Total Shinies</span>
-            <span class="profile-stat-val font-sans tabular-nums">${s.shinies.length}</span>
-          </div>
-          <div class="profile-stat">
-            <span class="profile-stat-label font-mono">Fav Shiny</span>
-            <span class="profile-stat-val font-sans">${escapeAttr(favShiny)}</span>
-          </div>
-          <div class="profile-stat">
-            <span class="profile-stat-label font-mono">Outfit</span>
-            <span class="profile-stat-val font-sans">${escapeAttr(outfitOrRegion)}</span>
-          </div>
-          <div class="profile-stat">
-            <span class="profile-stat-label font-mono">Discord Link</span>
-            ${p.discord
-              ? `<a class="profile-stat-link font-sans" href="${escapeAttr(discordHref)}" target="_blank" rel="noopener noreferrer">${escapeAttr(p.discordLabel || p.discord)}</a>`
-              : `<span class="profile-stat-val font-sans">—</span>`
-            }
-          </div>
-        </div>
-
-        <div class="modal-section-label font-mono">Shiny Showcase</div>
-        <div class="modal-trophy-grid">
-          ${s.shinies.map(mon => `
-            <div class="modal-trophy-item trophy-cell" title="${escapeAttr(mon.name)}">
-              ${renderSpriteImg(mon)}
-            </div>
-          `).join('')}
-        </div>
-      `);
-    }));
-
-    modal.addEventListener('click', e => {
-      if (e.target === modal) closeModal();
-    });
-
-    document.addEventListener('click', e => {
-      if (!themeWrap.contains(e.target)) closeThemeMenu();
-      if (!dexWrap.contains(e.target)) closeDexMenu();
-    });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        closeThemeMenu();
-        closeDexMenu();
-        closeModal();
-        if (document.activeElement === searchInput) {
-          searchInput.value = '';
-          query = '';
-          searchBox.classList.remove('active');
-          searchInput.blur();
-          applyFilter(true);
-        }
-      } else if (document.activeElement !== searchInput && !modal.classList.contains('open')) {
-        if (e.key === 'ArrowDown') {
-          e.preventDefault();
-          selectWheelIndex(activeWheelIdx + 1, true);
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault();
-          selectWheelIndex(activeWheelIdx - 1, true);
-        } else if (!isGrid && !isDexMode) {
-          if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
-          if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
-        }
+        setTimeout(() => {
+          animCards.forEach(({ c }) => {
+            c.style.transition = '';
+            c.style.transform = '';
+            c.style.transformOrigin = '';
+            c.style.opacity = '';
+          });
+          viewSwitching = false;
+        }, 820);
       }
-    });
 
-    // Australia clock
-    const clockEl = document.getElementById('auClock');
-    const auFmt = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Australia/Sydney', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-    });
-    const updateClock = () => { clockEl.textContent = `AU ${auFmt.format(new Date())}`; };
-    setInterval(updateClock, 1000);
-    updateClock();
+      viewReel.addEventListener('click', () => switchViewMode(false));
+      viewGrid.addEventListener('click', () => switchViewMode(true));
 
-    window.addEventListener('resize', resize);
-    window.addEventListener('load', resize);
-    resize();
-    requestAnimationFrame(tick);
-  })();
+      // Delegated lang buttons
+      const langBtns = Array.from(document.querySelectorAll('.lang-btn'));
+      document.getElementById('langBox').addEventListener('click', e => {
+        const btn = e.target.closest('.lang-btn');
+        if (!btn) return;
+        langBtns.forEach(x => x.classList.toggle('active', x === btn));
+      });
+
+      // Modals (Info + Card Preview)
+      function closeModal() {
+        clearGen5Sparkles();
+        modal.classList.remove('open');
+        document.body.classList.remove('modal-open');
+      }
+
+      function openModal(html) {
+        clearGen5Sparkles();
+        modalCard.innerHTML = html + '<button class="pill-btn modal-close" id="closeModal">Close</button>';
+        modal.classList.add('open');
+        document.body.classList.add('modal-open');
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+      }
+
+      document.getElementById('openInfo').addEventListener('click', () => openModal(
+        `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, live hunts, and team bounties.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
+      ));
+
+      cards.forEach((c, i) => c.addEventListener('click', () => {
+        const s = SHOWCASES[i];
+        const p = s.profile || {};
+        const bestMon = s.shinies.find(m => m.best);
+        const favShiny = p.favShiny || (bestMon ? bestMon.name : s.shinies[0]?.name || '—');
+        const outfitOrRegion = p.outfit || p.Outfit || p.region || '—';
+        const discordHref = p.discord ? (p.discord.startsWith('http') ? p.discord : `https://${p.discord}`) : '#';
+
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display">${escapeAttr(s.member)}</h2>
+            <span class="modal-meta font-mono">Team Winter · Profile</span>
+          </div>
+
+          <div class="member-profile-grid">
+            <div class="profile-stat">
+              <span class="profile-stat-label font-mono">Joining Date</span>
+              <span class="profile-stat-val font-sans">${escapeAttr(p.joined || '—')}</span>
+            </div>
+            <div class="profile-stat">
+              <span class="profile-stat-label font-mono">Team Rank</span>
+              <span class="profile-stat-val font-sans">${escapeAttr(p.rank || 'Member')}</span>
+            </div>
+            <div class="profile-stat">
+              <span class="profile-stat-label font-mono">Total Shinies</span>
+              <span class="profile-stat-val font-sans tabular-nums">${s.shinies.length}</span>
+            </div>
+            <div class="profile-stat">
+              <span class="profile-stat-label font-mono">Fav Shiny</span>
+              <span class="profile-stat-val font-sans">${escapeAttr(favShiny)}</span>
+            </div>
+            <div class="profile-stat">
+              <span class="profile-stat-label font-mono">Outfit</span>
+              <span class="profile-stat-val font-sans">${escapeAttr(outfitOrRegion)}</span>
+            </div>
+            <div class="profile-stat">
+              <span class="profile-stat-label font-mono">Discord Link</span>
+              ${p.discord
+                ? `<a class="profile-stat-link font-sans" href="${escapeAttr(discordHref)}" target="_blank" rel="noopener noreferrer">${escapeAttr(p.discordLabel || p.discord)}</a>`
+                : `<span class="profile-stat-val font-sans">—</span>`
+              }
+            </div>
+          </div>
+
+          <div class="modal-section-label font-mono">Shiny Showcase</div>
+          <div class="modal-trophy-grid">
+            ${s.shinies.map(mon => `
+              <div class="modal-trophy-item trophy-cell" title="${escapeAttr(mon.name)}">
+                ${renderSpriteImg(mon)}
+              </div>
+            `).join('')}
+          </div>
+        `);
+      }));
+
+      modal.addEventListener('click', e => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener('click', e => {
+        if (!themeWrap.contains(e.target)) closeThemeMenu();
+        if (!dexWrap.contains(e.target)) closeDexMenu();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeThemeMenu();
+          closeDexMenu();
+          closeModal();
+          if (document.activeElement === searchInput) {
+            searchInput.value = '';
+            query = '';
+            searchBox.classList.remove('active');
+            searchInput.blur();
+            applyFilter(true);
+          }
+        } else if (document.activeElement !== searchInput && !modal.classList.contains('open')) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            selectWheelIndex(activeWheelIdx + 1, true);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            selectWheelIndex(activeWheelIdx - 1, true);
+          } else if (!isGrid && !isDexMode) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
+            if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
+          }
+        }
+      });
+
+      // Australia clock
+      const clockEl = document.getElementById('auClock');
+      const auFmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Australia/Sydney', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      });
+      const updateClock = () => { clockEl.textContent = `AU ${auFmt.format(new Date())}`; };
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('load', resize);
+      resize();
+      requestAnimationFrame(tick);
+    })();
   </script>
 </body>
 </html>
