@@ -6,7 +6,7 @@
   <title>Winter — Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -24,6 +24,533 @@
   </script>
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
+  <style>
+    /* Inline Shiny Dex Mode (triggered via radial dial) */
+    body.dex-mode {
+      overflow-y: auto !important;
+      height: auto !important;
+      min-height: 100vh;
+    }
+
+    body.dex-mode .stage {
+      display: none !important;
+    }
+
+    body.dex-mode .view-switch {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dex-stage {
+      display: none;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 88px 112px 104px 176px;
+      position: relative;
+      z-index: 2;
+      transition: opacity 0.28s var(--ease);
+    }
+
+    body.dex-mode .dex-stage {
+      display: block;
+    }
+
+    .dex-stage.fading {
+      opacity: 0;
+    }
+
+    /* Editorial Top Title inside Shiny Dex */
+    .dex-hero-head {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: fit-content;
+      margin: 0 auto 30px auto;
+      padding-bottom: 10px;
+      text-align: center;
+      user-select: none;
+    }
+
+    @keyframes dexHeadingSemiGlow {
+      0%, 100% {
+        text-shadow:
+          0 4px 20px rgba(139, 224, 255, 0.08),
+          0 0 2px rgba(255, 255, 255, 0.04);
+        filter: brightness(0.98);
+      }
+      45% {
+        text-shadow:
+          0 0 18px rgba(184, 242, 255, 0.45),
+          0 0 36px rgba(139, 224, 255, 0.25),
+          0 4px 26px rgba(139, 224, 255, 0.2);
+        filter: brightness(1.06);
+      }
+      62% {
+        text-shadow:
+          0 0 13px rgba(184, 242, 255, 0.34),
+          0 0 28px rgba(139, 224, 255, 0.18);
+        filter: brightness(1.03);
+      }
+    }
+
+    @keyframes dexLineSemiGlow {
+      0%, 100% {
+        opacity: 0.52;
+        box-shadow: none;
+      }
+      48% {
+        opacity: 1;
+        box-shadow: 0 0 14px rgba(139, 224, 255, 0.42);
+      }
+    }
+
+    .dex-hero-title {
+      font-family: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(42px, 4.5vw, 60px);
+      font-weight: 500;
+      font-style: italic;
+      letter-spacing: 0.025em;
+      line-height: 1;
+      color: var(--ink);
+      text-shadow: 0 4px 20px rgba(139, 224, 255, 0.08);
+      animation: dexHeadingSemiGlow 6.4s ease-in-out infinite;
+      margin: 0;
+    }
+
+    .dex-hero-line {
+      height: 1px;
+      width: 100%;
+      margin-top: 10px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--ink) 36%, rgba(139, 224, 255, 0.42)) 50%,
+        transparent
+      );
+      animation: dexLineSemiGlow 6.4s ease-in-out infinite;
+    }
+
+    /* Dex Mode Switcher — exact 1:1 match to .theme-wrap / .theme-trigger / .theme-menu in styles.css */
+    body.dex-mode .search-box {
+      display: none !important;
+    }
+
+    .dex-wrap {
+      position: relative;
+      display: none;
+    }
+
+    body.dex-mode .dex-wrap {
+      display: inline-flex;
+    }
+
+    .dex-trigger {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 3px 4px;
+      opacity: 0.32;
+      white-space: nowrap;
+      user-select: none;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+
+    .dex-wrap:hover .dex-trigger,
+    .dex-wrap.open .dex-trigger {
+      opacity: 0.9;
+      color: var(--ink);
+    }
+
+    .dex-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3a3a3a;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: background-color var(--t-theme) var(--ease);
+    }
+
+    body[data-theme="frost"] .dex-dot { background: #4e7ca8; }
+    body[data-theme="glacier"] .dex-dot { background: #3d8391; }
+    body[data-theme="permafrost"] .dex-dot { background: #535da1; }
+    body[data-theme="black-ice"] .dex-dot { background: #6a7887; }
+
+    .dex-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      background: var(--bg);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 3px;
+      padding: 4px;
+      min-width: 118px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease), background-color var(--t-theme) var(--ease);
+      z-index: 60;
+    }
+
+    .dex-wrap.open .dex-menu {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .dex-opt {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      padding: 5px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-align: left;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dex-opt:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+    }
+
+    .dex-opt.active {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .dex-opt-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    .dex-opt.active .dex-opt-dot {
+      background: var(--ink);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Sprite Transition Choreography Across All Dex Modes */
+    @keyframes dexLinePopOut {
+      0% {
+        transform: scale(0.74) translateY(5px);
+        opacity: 0.35;
+      }
+      58% {
+        transform: scale(1.16) translateY(-3px);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes dexLinePopBack {
+      0% {
+        transform: scale(1.12) translateY(-2px);
+        opacity: 0.95;
+      }
+      55% {
+        transform: scale(0.84) translateY(3px);
+        opacity: 0.52;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 0.52;
+      }
+    }
+
+    @keyframes dexCaughtPopReveal {
+      0% {
+        transform: scale(0.35) translateY(6px);
+        opacity: 0;
+      }
+      62% {
+        transform: scale(1.15) translateY(-3px);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes dexSilhouetteReveal {
+      0% {
+        transform: scale(0.78);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 0.52;
+      }
+    }
+
+    .dex-sprite-card.anim-pop-out img {
+      animation: dexLinePopOut 0.54s cubic-bezier(0.22, 1.28, 0.36, 1) var(--stagger, 0ms) both;
+    }
+
+    .dex-sprite-card.anim-pop-back img {
+      animation: dexLinePopBack 0.48s cubic-bezier(0.32, 0, 0.67, 1) var(--stagger, 0ms) both;
+    }
+
+    .dex-sprite-card.anim-caught-pop img {
+      animation: dexCaughtPopReveal 0.5s cubic-bezier(0.22, 1.3, 0.36, 1) var(--stagger, 0ms) both;
+    }
+
+    .dex-sprite-card.anim-silhouette-in img {
+      animation: dexSilhouetteReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) both;
+    }
+
+    /* Ghost clone for vanishing sprites during filter transitions */
+    .dex-vanish-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+    }
+
+    .dex-vanish-ghost img {
+      max-height: 62px;
+      max-width: 68px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .dex-vanish-ghost.uncaught img {
+      filter: brightness(0) saturate(0) drop-shadow(0 1px 1px rgba(255, 255, 255, 0.06));
+      opacity: 0.52;
+    }
+
+    .dex-vanish-ghost.caught img {
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+      opacity: 1;
+    }
+
+    /* Borderless Transparent Sprite Grid */
+    .dex-sprite-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 10px 8px;
+    }
+
+    .radial-nav {
+      z-index: 70;
+    }
+
+    .dex-sprite-card {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      overflow: visible;
+      transition: transform 0.26s var(--ease);
+    }
+
+    .dex-sprite-card:hover {
+      transform: translateY(-3px);
+      z-index: 5;
+    }
+
+    /* Gen 5 Shiny Encounter Ring & Flash for Caught Dex Sprites */
+    .dex-sprite-card.caught::before {
+      content: '';
+      position: absolute;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.48) 0%, rgba(152, 224, 255, 0.24) 44%, rgba(255, 232, 145, 0.08) 65%, transparent 74%);
+      box-shadow: inset 0 0 0 1.5px rgba(215, 245, 255, 0.45);
+      opacity: 0;
+      transform: scale(0.45);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .dex-sprite-card.caught:hover::before {
+      animation: gen5RingFlash 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .dex-sprite-card img {
+      position: relative;
+      z-index: 2;
+      max-height: 62px;
+      max-width: 68px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      will-change: transform, filter;
+      transition: transform 0.26s var(--ease), filter 0.3s var(--ease), opacity 0.3s var(--ease);
+    }
+
+    /* Uncaught sprites appear as dark silhouettes */
+    .dex-sprite-card.uncaught img {
+      filter: brightness(0) saturate(0) drop-shadow(0 1px 1px rgba(255, 255, 255, 0.06));
+      opacity: 0.52;
+    }
+
+    .dex-sprite-card.uncaught:hover img {
+      opacity: 0.78;
+      transform: scale(1.08);
+    }
+
+    /* Caught sprites appear in full color */
+    .dex-sprite-card.caught img {
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+      opacity: 1;
+    }
+
+    .dex-sprite-card.caught:hover img {
+      transform: translateY(-2px) scale(1.16);
+      animation: gen5SpriteFlash 0.55s ease-out;
+      filter:
+        brightness(1.14)
+        drop-shadow(0 0 12px rgba(185, 235, 255, 0.55))
+        drop-shadow(0 8px 18px rgba(139, 224, 255, 0.42));
+    }
+
+    /* 1.5s Delayed Owner Tooltip (vertical stacked owners, no Pokémon name) */
+    .dex-owner-tooltip {
+      position: fixed;
+      z-index: 160;
+      pointer-events: none;
+      transform: translate(-50%, calc(-100% - 8px)) scale(0.95);
+      opacity: 0;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--modal-bg);
+      border: 1px solid var(--line-hi);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+
+    .dex-owner-tooltip.show {
+      opacity: 1;
+      transform: translate(-50%, calc(-100% - 12px)) scale(1);
+    }
+
+    .dex-owner-tooltip .tip-owner-line {
+      line-height: 1.25;
+    }
+
+    .dex-owner-tooltip .tip-via {
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    /* Right-Side Subtle Progress Bar with Vertical Text */
+    .dex-progress-rail {
+      position: fixed;
+      right: 26px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    body.dex-mode .dex-progress-rail {
+      display: flex;
+    }
+
+    .dex-vert-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .dex-progress-track {
+      width: 3px;
+      height: 168px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ink) 10%, transparent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dex-progress-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #b8f2ff 0%, #8be0ff 60%, color-mix(in srgb, var(--ink) 55%, #8be0ff) 100%);
+      box-shadow: 0 0 10px rgba(139, 224, 255, 0.55);
+      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 960px) {
+      .dex-stage {
+        padding: 84px 48px 96px 18px;
+      }
+      .dex-sprite-grid {
+        grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+        gap: 8px 6px;
+      }
+      .dex-progress-rail {
+        right: 12px;
+      }
+      .dex-progress-track {
+        height: 120px;
+      }
+    }
+  </style>
 </head>
 <body data-theme="dark" class="antialiased selection:bg-white/10">
 
@@ -31,6 +558,7 @@
   <div class="bg-layer" id="bgB"></div>
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
   <div id="gen5SparkleFx" aria-hidden="true"></div>
+  <div class="dex-owner-tooltip" id="dexOwnerTooltip" role="tooltip"></div>
 
   <div class="hud">
     <header class="top-bar">
@@ -74,6 +602,19 @@
           <input type="text" id="searchInput" placeholder="Search" autocomplete="off" spellcheck="false" />
         </label>
 
+        <div class="dex-wrap" id="dexWrap">
+          <div class="dex-menu backdrop-blur-md" id="dexMenu" role="menu">
+            <button class="dex-opt active" data-d="species"><span class="dex-opt-dot"></span>Species Dex</button>
+            <button class="dex-opt" data-d="line"><span class="dex-opt-dot"></span>Line Dex</button>
+            <button class="dex-opt" data-d="unclaimed"><span class="dex-opt-dot"></span>Unclaimed</button>
+            <button class="dex-opt" data-d="claimed"><span class="dex-opt-dot"></span>Claimed</button>
+          </div>
+          <button class="dex-trigger" id="dexBtn" title="Left-click: cycle · Right-click: menu">
+            <span class="dex-dot"></span>
+            <span id="dexName">Species Dex</span>
+          </button>
+        </div>
+
         <div class="clock tabular-nums">
           <span id="auClock">AU 01:13:03 PM</span>
           <span class="live-dot"></span>
@@ -87,9 +628,27 @@
     <div class="wheel" id="wheel"></div>
   </nav>
 
+  <!-- Right-side Subtle Progress Rail for Shiny Dex -->
+  <aside class="dex-progress-rail" id="dexProgressRail" aria-label="Shiny Dex Completion">
+    <span class="dex-vert-label" id="dexVertCount">0 / 649 CAUGHT</span>
+    <div class="dex-progress-track">
+      <div class="dex-progress-fill" id="dexProgressFill"></div>
+    </div>
+    <span class="dex-vert-label" id="dexVertPct">0.0% DONE</span>
+  </aside>
+
   <main class="stage">
     <div class="track" id="track"></div>
   </main>
+
+  <section class="dex-stage" id="dexStage" aria-label="Shiny Dex">
+    <header class="dex-hero-head" id="dexHeroHead">
+      <h1 class="dex-hero-title">Shiny Dex</h1>
+      <div class="dex-hero-line"></div>
+    </header>
+    <div class="dex-sprite-grid" id="dexGrid"></div>
+    <p class="empty-msg font-sans tracking-[0.02em]" id="dexEmptyMsg">No matching Pokémon found.</p>
+  </section>
 
   <div class="modal" id="modal">
     <div class="modal-card" id="modalCard"></div>
@@ -100,6 +659,7 @@
   const GEN5_ANIM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/';
   const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
   const FALLBACK_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/';
+  const TOTAL_DEX = 649;
 
   let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [] };
   try {
@@ -113,7 +673,33 @@
 
   const SHOWCASES = DATA.showcases || [];
   const THEMES = DATA.themes || [];
-  const CATEGORIES = DATA.categories || [];
+  const CATEGORIES = [...(DATA.categories || [])];
+
+  // Ensure a single "Shiny Dex" option exists in the radial dial
+  const hasDexCat = CATEGORIES.some(c => {
+    const id = String(c.id || '').toLowerCase();
+    const label = String(c.label || '').toLowerCase();
+    return id === 'shiny-dex' || id === 'shinydex' || label === 'shiny dex';
+  });
+  if (!hasDexCat) {
+    CATEGORIES.push({ id: 'shiny-dex', label: 'Shiny Dex' });
+  }
+
+  // Map owned shinies by dex number -> unique list of member names + species name
+  const OWNED_BY_DEX = new Map();
+  const DEX_KNOWN_NAME = new Map();
+  SHOWCASES.forEach(s => {
+    (s.shinies || []).forEach(mon => {
+      const dex = Number(mon.dex);
+      if (!dex) return;
+      if (mon.name && !DEX_KNOWN_NAME.has(dex)) {
+        DEX_KNOWN_NAME.set(dex, mon.name);
+      }
+      if (!OWNED_BY_DEX.has(dex)) OWNED_BY_DEX.set(dex, new Set());
+      OWNED_BY_DEX.get(dex).add(s.member);
+    });
+  });
+
     const G5_PALETTE = [
       { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.95)' },
       { color: '#8be0ff', glow: 'rgba(110, 215, 255, 0.95)' },
@@ -138,6 +724,14 @@
     `;
 
     const track = document.getElementById('track');
+    const dexStage = document.getElementById('dexStage');
+    const dexHeroHead = document.getElementById('dexHeroHead');
+    const dexGrid = document.getElementById('dexGrid');
+    const dexEmptyMsg = document.getElementById('dexEmptyMsg');
+    const dexOwnerTooltip = document.getElementById('dexOwnerTooltip');
+    const dexVertCount = document.getElementById('dexVertCount');
+    const dexVertPct = document.getElementById('dexVertPct');
+    const dexProgressFill = document.getElementById('dexProgressFill');
     const modal = document.getElementById('modal');
     const modalCard = document.getElementById('modalCard');
     const sparkleFx = document.getElementById('gen5SparkleFx');
@@ -154,7 +748,7 @@
       </button>
     `).join('');
 
-    // Hydrate Radial Dial Categories from data.js
+    // Hydrate Radial Dial Categories
     wheelEl.innerHTML = CATEGORIES.map(cat => `
       <button class="wheel-item${cat.default ? ' active' : ''}" data-cat="${escapeAttr(cat.id)}">
         ${escapeAttr(cat.label)}
@@ -204,6 +798,528 @@
       }
     }, true);
 
+    /* =====================================================================
+       SHINY DEX (SPECIES DEX · LINE DEX · UNCLAIMED · CLAIMED)
+       ===================================================================== */
+    let dexEntries = [];
+    let dexBuilt = false;
+    let dexNamesLoaded = false;
+    let lineDataLoaded = false;
+    let activeDexFilter = 'species'; // 'species' | 'line' | 'unclaimed' | 'claimed'
+    const LINE_OWNERS_BY_DEX = new Map();
+
+    function extractDexFromUrl(url) {
+      const m = String(url || '').match(/\/pokemon-species\/(\d+)\/?$/);
+      return m ? Number(m[1]) : 0;
+    }
+
+    function collectChainDexIds(chainNode, outSet) {
+      if (!chainNode) return;
+      const id = extractDexFromUrl(chainNode.species?.url);
+      if (id > 0) outSet.add(id);
+      (chainNode.evolves_to || []).forEach(child => collectChainDexIds(child, outSet));
+    }
+
+    function recomputeLineOwners() {
+      LINE_OWNERS_BY_DEX.clear();
+      OWNED_BY_DEX.forEach((ownersSet, dex) => {
+        if (!LINE_OWNERS_BY_DEX.has(dex)) LINE_OWNERS_BY_DEX.set(dex, new Set());
+        ownersSet.forEach(o => LINE_OWNERS_BY_DEX.get(dex).add(o));
+      });
+    }
+
+    function getActiveStatusForEntry(entry) {
+      if (activeDexFilter === 'line') {
+        const lineOwners = LINE_OWNERS_BY_DEX.get(entry.dex);
+        const owners = lineOwners ? Array.from(lineOwners) : entry.owners;
+        return { caught: owners.length > 0, owners };
+      }
+      const caught = entry.owners.length > 0;
+      return { caught, owners: entry.owners };
+    }
+
+    const DEX_TYPES = [
+      { id: 'species', label: 'Species Dex' },
+      { id: 'line', label: 'Line Dex' },
+      { id: 'unclaimed', label: 'Unclaimed' },
+      { id: 'claimed', label: 'Claimed' }
+    ];
+
+    function getSpeciesCaughtCount() {
+      let c = 0;
+      for (let i = 0; i < dexEntries.length; i++) {
+        if (dexEntries[i].owners.length > 0) c++;
+      }
+      return c;
+    }
+
+    function updateDexProgressUI() {
+      const total = TOTAL_DEX;
+      let caughtCount = 0;
+
+      if (activeDexFilter === 'line') {
+        caughtCount = dexEntries.filter(e => getActiveStatusForEntry(e).caught).length;
+      } else {
+        // Species Dex, Unclaimed, and Claimed all follow the Species Dex progress count
+        caughtCount = getSpeciesCaughtCount();
+      }
+
+      const pct = total > 0 ? ((caughtCount / total) * 100).toFixed(1) : '0.0';
+      dexVertCount.textContent = `${caughtCount} / ${total} CAUGHT`;
+      dexVertPct.textContent = `${pct}% DONE`;
+      requestAnimationFrame(() => {
+        dexProgressFill.style.height = `${Math.min(100, Number(pct))}%`;
+      });
+    }
+
+    let dexAnimCleanupTimer = null;
+
+    function clearDexCardAnims() {
+      clearTimeout(dexAnimCleanupTimer);
+      for (let i = 0; i < dexEntries.length; i++) {
+        const el = dexEntries[i].el;
+        el.classList.remove('anim-pop-out', 'anim-pop-back', 'anim-caught-pop', 'anim-silhouette-in');
+        el.style.transition = '';
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.style.removeProperty('--stagger');
+      }
+    }
+
+    function spawnVanishGhosts(vanishingItems) {
+      if (prefersReducedMotion || !vanishingItems.length) return;
+      const frag = document.createDocumentFragment();
+      const ghosts = [];
+
+      vanishingItems.forEach(({ rect, dex, isCaught }, idx) => {
+        if (rect.bottom < -40 || rect.top > window.innerHeight + 40) return;
+        const ghost = document.createElement('div');
+        ghost.className = `dex-vanish-ghost ${isCaught ? 'caught' : 'uncaught'}`;
+        ghost.style.left = `${rect.left.toFixed(1)}px`;
+        ghost.style.top = `${rect.top.toFixed(1)}px`;
+        ghost.style.width = `${rect.width.toFixed(1)}px`;
+        ghost.style.height = `${rect.height.toFixed(1)}px`;
+        ghost.style.opacity = '1';
+        ghost.style.transform = 'scale(1)';
+
+        const img = document.createElement('img');
+        img.src = `${GEN5_ANIM}${dex}.gif`;
+        img.alt = '';
+        ghost.appendChild(img);
+        frag.appendChild(ghost);
+        ghosts.push({ ghost, delay: Math.min((idx % 24) * 8, 140) });
+      });
+
+      if (!ghosts.length) return;
+      document.body.appendChild(frag);
+
+      requestAnimationFrame(() => {
+        ghosts.forEach(({ ghost, delay }) => {
+          ghost.style.transitionDelay = `${delay}ms`;
+          ghost.style.transform = 'scale(0.25) translateY(6px)';
+          ghost.style.opacity = '0';
+        });
+      });
+
+      setTimeout(() => {
+        ghosts.forEach(({ ghost }) => ghost.remove());
+      }, 520);
+    }
+
+    function playSpeciesLineAnim(prevFilter, nextFilter) {
+      if (prefersReducedMotion || !dexBuilt) return;
+      const isSpeciesToLine = prevFilter === 'species' && nextFilter === 'line';
+      const isLineToSpecies = prevFilter === 'line' && nextFilter === 'species';
+      if (!isSpeciesToLine && !isLineToSpecies) return;
+
+      let staggerIndex = 0;
+      for (let i = 0; i < dexEntries.length; i++) {
+        const entry = dexEntries[i];
+        const lineOwners = LINE_OWNERS_BY_DEX.get(entry.dex);
+        const isLineOnlyMember = entry.owners.length === 0 && lineOwners && lineOwners.size > 0;
+        if (!isLineOnlyMember) continue;
+
+        const el = entry.el;
+        el.classList.remove('anim-pop-out', 'anim-pop-back');
+        el.style.setProperty('--stagger', `${Math.min(staggerIndex * 18, 340)}ms`);
+        void el.offsetWidth;
+        el.classList.add(isSpeciesToLine ? 'anim-pop-out' : 'anim-pop-back');
+        staggerIndex++;
+
+        el.addEventListener('animationend', () => {
+          el.classList.remove('anim-pop-out', 'anim-pop-back');
+          el.style.removeProperty('--stagger');
+        }, { once: true });
+      }
+    }
+
+    function refreshDexCardsVisuals(prevFilter = activeDexFilter) {
+      if (!dexBuilt) return;
+      const isFilterChange = prevFilter !== activeDexFilter;
+
+      // Capture FIRST state before layout change if switching Dex modes
+      const firstVisible = new Map();
+      const vanishingItems = [];
+
+      if (isFilterChange && !prefersReducedMotion) {
+        clearDexCardAnims();
+        for (let i = 0; i < dexEntries.length; i++) {
+          const entry = dexEntries[i];
+          if (entry.el.style.display !== 'none') {
+            const rect = entry.el.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              firstVisible.set(entry.dex, {
+                rect,
+                wasCaught: entry.el.classList.contains('caught')
+              });
+            }
+          }
+        }
+      }
+
+      let shownCount = 0;
+      const nowShownEntries = [];
+
+      for (let i = 0; i < dexEntries.length; i++) {
+        const entry = dexEntries[i];
+        const status = getActiveStatusForEntry(entry);
+
+        let matchesFilter = true;
+        if (activeDexFilter === 'unclaimed') {
+          matchesFilter = !entry.owners.length;
+        } else if (activeDexFilter === 'claimed') {
+          matchesFilter = entry.owners.length > 0;
+        }
+
+        const isCaughtVisual = activeDexFilter === 'unclaimed'
+          ? false
+          : activeDexFilter === 'claimed'
+            ? true
+            : status.caught;
+
+        entry.el.classList.toggle('caught', isCaughtVisual);
+        entry.el.classList.toggle('uncaught', !isCaughtVisual);
+
+        const searchOk = !query || entry.searchText.includes(query);
+        const show = matchesFilter && searchOk;
+        entry.el.style.display = show ? 'flex' : 'none';
+
+        if (show) {
+          shownCount++;
+          nowShownEntries.push({ entry, isCaughtVisual });
+        } else if (firstVisible.has(entry.dex)) {
+          const prevInfo = firstVisible.get(entry.dex);
+          vanishingItems.push({
+            rect: prevInfo.rect,
+            dex: entry.dex,
+            isCaught: prevInfo.wasCaught
+          });
+        }
+      }
+
+      dexEmptyMsg.classList.toggle('show', shownCount === 0);
+      updateDexProgressUI();
+
+      if (!isFilterChange || prefersReducedMotion) return;
+
+      // 1) Species <-> Line: pop-out / pop-back on evolution line members
+      if ((prevFilter === 'species' && activeDexFilter === 'line') ||
+          (prevFilter === 'line' && activeDexFilter === 'species')) {
+        playSpeciesLineAnim(prevFilter, activeDexFilter);
+        return;
+      }
+
+      // 2) Spawn vanishing ghost clones for cards that just disappeared (e.g. Claimed disappearing when switching to Unclaimed)
+      if (vanishingItems.length) {
+        spawnVanishGhosts(vanishingItems);
+      }
+
+      // 3) FLIP-arrange surviving cards into their new positions, then pop in newly revealed cards
+      const glideCards = [];
+      let popStagger = 0;
+      const comingFromSubset = prevFilter === 'unclaimed' || prevFilter === 'claimed';
+      const goingToFullDex = activeDexFilter === 'species' || activeDexFilter === 'line';
+      // When going from Unclaimed/Claimed -> Species/Line, let existing sprites glide into their true Dex slots FIRST, then pop out newly revealed ones
+      const baseRevealDelay = (comingFromSubset && goingToFullDex) ? 340 : 60;
+
+      nowShownEntries.forEach(({ entry, isCaughtVisual }) => {
+        const el = entry.el;
+        const prevInfo = firstVisible.get(entry.dex);
+
+        if (prevInfo) {
+          const last = el.getBoundingClientRect();
+          const dx = prevInfo.rect.left - last.left;
+          const dy = prevInfo.rect.top - last.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.style.transition = 'none';
+            el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+            glideCards.push(el);
+          }
+        } else {
+          // Newly appearing card (e.g., caught ones popping out after unclaimed arrange in Species Dex, or claimed appearing in Claimed)
+          const delay = baseRevealDelay + Math.min(popStagger * 14, 380);
+          popStagger++;
+          el.style.setProperty('--stagger', `${delay}ms`);
+          void el.offsetWidth;
+          el.classList.add(isCaughtVisual ? 'anim-caught-pop' : 'anim-silhouette-in');
+        }
+      });
+
+      if (glideCards.length) {
+        void dexGrid.offsetWidth;
+        glideCards.forEach((el, idx) => {
+          const stagger = Math.min((idx % 20) * 6, 90);
+          el.style.transition = `transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) ${stagger}ms`;
+          el.style.transform = 'translate3d(0, 0, 0)';
+        });
+      }
+
+      dexAnimCleanupTimer = setTimeout(() => {
+        clearDexCardAnims();
+      }, baseRevealDelay + 920);
+    }
+
+    async function loadEvolutionLineMap() {
+      if (lineDataLoaded) return;
+      lineDataLoaded = true;
+      recomputeLineOwners();
+
+      const caughtDexIds = Array.from(OWNED_BY_DEX.keys()).filter(d => d >= 1 && d <= TOTAL_DEX);
+      if (!caughtDexIds.length) return;
+
+      try {
+        const speciesResponses = await Promise.all(
+          caughtDexIds.map(async dex => {
+            try {
+              const r = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${dex}`);
+              return r.ok ? await r.json() : null;
+            } catch (_) {
+              return null;
+            }
+          })
+        );
+
+        const chainUrls = Array.from(
+          new Set(speciesResponses.map(sp => sp?.evolution_chain?.url).filter(Boolean))
+        );
+
+        const chains = await Promise.all(
+          chainUrls.map(async url => {
+            try {
+              const r = await fetch(url);
+              return r.ok ? await r.json() : null;
+            } catch (_) {
+              return null;
+            }
+          })
+        );
+
+        const chainMembersByUrl = new Map();
+        chains.forEach((ch, idx) => {
+          if (!ch?.chain) return;
+          const ids = new Set();
+          collectChainDexIds(ch.chain, ids);
+          chainMembersByUrl.set(chainUrls[idx], ids);
+        });
+
+        speciesResponses.forEach(sp => {
+          const baseDex = Number(sp?.id);
+          const chainUrl = sp?.evolution_chain?.url;
+          if (!baseDex || !chainUrl) return;
+          const baseOwners = OWNED_BY_DEX.get(baseDex);
+          const lineIds = chainMembersByUrl.get(chainUrl);
+          if (!baseOwners || !lineIds) return;
+
+          lineIds.forEach(memberDex => {
+            if (!LINE_OWNERS_BY_DEX.has(memberDex)) {
+              LINE_OWNERS_BY_DEX.set(memberDex, new Set());
+            }
+            baseOwners.forEach(owner => LINE_OWNERS_BY_DEX.get(memberDex).add(owner));
+          });
+        });
+
+        if (activeDexFilter === 'line' && isDexMode) {
+          refreshDexCardsVisuals('species');
+        }
+      } catch (_) {}
+    }
+
+    function buildDexSprites() {
+      if (dexBuilt) {
+        refreshDexCardsVisuals();
+        return;
+      }
+      dexBuilt = true;
+      recomputeLineOwners();
+
+      const frag = document.createDocumentFragment();
+      dexEntries = [];
+
+      for (let dex = 1; dex <= TOTAL_DEX; dex++) {
+        const ownersSet = OWNED_BY_DEX.get(dex);
+        const owners = ownersSet ? Array.from(ownersSet) : [];
+        const isCaught = owners.length > 0;
+        const initialName = DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`;
+
+        const card = document.createElement('div');
+        card.className = `dex-sprite-card ${isCaught ? 'caught' : 'uncaught'}`;
+        card.dataset.dex = String(dex);
+        card.innerHTML = `
+          <img
+            src="${GEN5_ANIM}${dex}.gif"
+            data-dex="${dex}"
+            alt="Shiny #${dex}"
+            loading="lazy"
+            decoding="async"
+          />
+        `;
+        frag.appendChild(card);
+        dexEntries.push({
+          dex,
+          name: initialName,
+          owners,
+          el: card,
+          searchText: `${initialName.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}`
+        });
+      }
+
+      dexGrid.appendChild(frag);
+      refreshDexCardsVisuals();
+      loadDexSpeciesNames();
+      loadEvolutionLineMap();
+    }
+
+    async function loadDexSpeciesNames() {
+      if (dexNamesLoaded) return;
+      dexNamesLoaded = true;
+      try {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon-species?limit=${TOTAL_DEX}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        json.results.forEach((item, idx) => {
+          const entry = dexEntries[idx];
+          if (!entry) return;
+          const formatted = item.name
+            .split('-')
+            .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+            .join(' ');
+          entry.name = formatted;
+          entry.searchText = `${formatted.toLowerCase()} ${entry.owners.join(' ').toLowerCase()} ${entry.dex} ${String(entry.dex).padStart(3, '0')}`;
+          const img = entry.el.querySelector('img');
+          if (img) img.alt = `Shiny ${formatted}`;
+        });
+      } catch (_) {}
+    }
+
+    // Dex switcher (left-click cycle, right-click menu) — 1:1 with Theme switcher
+    const dexWrap = document.getElementById('dexWrap');
+    const dexBtn = document.getElementById('dexBtn');
+    const dexName = document.getElementById('dexName');
+    const dexOpts = Array.from(document.querySelectorAll('.dex-opt'));
+    let dexTypeIdx = 0;
+
+    function setDexType(id) {
+      const idx = DEX_TYPES.findIndex(d => d.id === id);
+      if (idx < 0 || idx === dexTypeIdx) return;
+      const prevFilter = activeDexFilter;
+      dexTypeIdx = idx;
+      activeDexFilter = DEX_TYPES[idx].id;
+      dexName.textContent = DEX_TYPES[idx].label;
+      dexOpts.forEach(o => o.classList.toggle('active', o.dataset.d === id));
+      hideOwnerTooltip();
+      clearGen5Sparkles();
+      if (activeDexFilter === 'line') loadEvolutionLineMap();
+      refreshDexCardsVisuals(prevFilter);
+    }
+
+    const closeDexMenu = () => dexWrap.classList.remove('open');
+
+    dexBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      closeDexMenu();
+      setDexType(DEX_TYPES[(dexTypeIdx + 1) % DEX_TYPES.length].id);
+    });
+
+    dexBtn.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeThemeMenu();
+      dexWrap.classList.toggle('open');
+    });
+
+    dexOpts.forEach(o => o.addEventListener('click', () => {
+      setDexType(o.dataset.d);
+      closeDexMenu();
+    }));
+
+    function isShinyDexCategory(catId) {
+      const id = String(catId || '').toLowerCase();
+      return id === 'shiny-dex' || id === 'shinydex';
+    }
+
+    /* 1.5-second hover timer to reveal owners */
+    let ownerHoverTimer = null;
+    let hoveredDexCard = null;
+
+    function hideOwnerTooltip() {
+      clearTimeout(ownerHoverTimer);
+      ownerHoverTimer = null;
+      hoveredDexCard = null;
+      dexOwnerTooltip.classList.remove('show');
+    }
+
+    function showOwnerTooltipForCard(card) {
+      const dex = Number(card.dataset.dex);
+      const entry = dexEntries[dex - 1];
+      if (!entry) return;
+      const lineOwners = activeDexFilter === 'line' ? LINE_OWNERS_BY_DEX.get(dex) : null;
+      const displayOwners = lineOwners ? Array.from(lineOwners) : entry.owners;
+      if (!displayOwners.length) return;
+
+      const isViaLine = activeDexFilter === 'line' && !entry.owners.length;
+      const r = card.getBoundingClientRect();
+      dexOwnerTooltip.innerHTML = displayOwners
+        .map(owner => `<span class="tip-owner-line">${escapeAttr(owner)}${isViaLine ? '<span class="tip-via">(line)</span>' : ''}</span>`)
+        .join('');
+      dexOwnerTooltip.style.left = `${(r.left + r.width * 0.5).toFixed(1)}px`;
+      dexOwnerTooltip.style.top = `${r.top.toFixed(1)}px`;
+      dexOwnerTooltip.classList.add('show');
+    }
+
+    dexGrid.addEventListener('pointerover', e => {
+      const card = e.target.closest('.dex-sprite-card');
+      if (!card || card === hoveredDexCard) return;
+      if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+
+      hideOwnerTooltip();
+      hoveredDexCard = card;
+
+      const dex = Number(card.dataset.dex);
+      const entry = dexEntries[dex - 1];
+      if (!entry) return;
+      const status = getActiveStatusForEntry(entry);
+      if (!status.owners.length) return;
+
+      ownerHoverTimer = setTimeout(() => {
+        if (hoveredDexCard === card && card.isConnected) {
+          showOwnerTooltipForCard(card);
+        }
+      }, 1500);
+    });
+
+    dexGrid.addEventListener('pointerout', e => {
+      if (!hoveredDexCard) return;
+      const card = e.target.closest('.dex-sprite-card');
+      if (card === hoveredDexCard && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+        hideOwnerTooltip();
+      }
+    });
+
+    window.addEventListener('scroll', hideOwnerTooltip, { passive: true });
+
+    /* =====================================================================
+       GEN 5 SHINY SPARKLE HOVER FX (FOR COLORED / CAUGHT SPRITES)
+       ===================================================================== */
     let activeSparkleCell = null;
 
     function clearGen5Sparkles() {
@@ -273,19 +1389,19 @@
     }
 
     document.addEventListener('pointerover', e => {
-      const cell = e.target.closest('.trophy-cell');
+      const cell = e.target.closest('.trophy-cell, .dex-sprite-card.caught');
       if (!cell || cell === activeSparkleCell) return;
       if (e.relatedTarget && cell.contains(e.relatedTarget)) return;
       triggerGen5ShinySparkle(cell);
-    });
+    }, { passive: true });
 
     document.addEventListener('pointerout', e => {
       if (!activeSparkleCell) return;
-      const cell = e.target.closest('.trophy-cell');
+      const cell = e.target.closest('.trophy-cell, .dex-sprite-card.caught');
       if (cell === activeSparkleCell && (!e.relatedTarget || !cell.contains(e.relatedTarget))) {
         clearGen5Sparkles();
       }
-    });
+    }, { passive: true });
 
     const cards = Array.from(track.querySelectorAll('.card'));
     const cardEntries = SHOWCASES.map((s, idx) => ({
@@ -298,19 +1414,25 @@
 
     let currentX = 0;
     let isGrid = false;
+    let isDexMode = false;
     let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
     let query = '';
     let filterTimer = null;
     let lastTime = performance.now();
 
-    // Subtle Ambient Snowfall
+    /* =====================================================================
+       AMBIENT SNOWFALL + SUBTLE DRIP FROM "SHINY DEX" HEADING
+       ===================================================================== */
     const snowCanvas = document.getElementById('snowCanvas');
     const snowCtx = snowCanvas.getContext('2d', { alpha: true });
     let snowW = 0;
     let snowH = 0;
     let snowFlakes = [];
     let snowBursts = [];
+    let titleSnowFlakes = [];
+    let titleDripAccum = 0;
     const MAX_BURST_FLAKES = 450;
+    const MAX_TITLE_FLAKES = 22;
 
     function initSnow() {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -334,6 +1456,51 @@
           alpha: isSoftFlake ? (0.18 + Math.random() * 0.16) : (0.24 + Math.random() * 0.24)
         };
       });
+    }
+
+    function spawnTitleSnowParticle() {
+      if (!isDexMode || prefersReducedMotion || !dexHeroHead) return;
+      const r = dexHeroHead.getBoundingClientRect();
+      if (r.width <= 0 || r.bottom < 0 || r.top > snowH) return;
+
+      const roll = Math.random();
+      let sx, sy, svx, svy;
+      if (roll < 0.34) {
+        // Pop outward from left side of heading
+        sx = r.left - 2;
+        sy = r.top + r.height * (0.25 + Math.random() * 0.65);
+        svx = -(18 + Math.random() * 28);
+        svy = -(4 + Math.random() * 12);
+      } else if (roll < 0.68) {
+        // Pop outward from right side of heading
+        sx = r.right + 2;
+        sy = r.top + r.height * (0.25 + Math.random() * 0.65);
+        svx = 18 + Math.random() * 28;
+        svy = -(4 + Math.random() * 12);
+      } else {
+        // Soft shed along bottom line
+        sx = r.left + 8 + Math.random() * Math.max(12, r.width - 16);
+        sy = r.bottom - 2;
+        svx = -6 + Math.random() * 12;
+        svy = 14 + Math.random() * 16;
+      }
+
+      titleSnowFlakes.push({
+        x: sx,
+        y: sy,
+        vx: svx,
+        vy: svy,
+        r: 1.0 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        sway: 6 + Math.random() * 8,
+        alpha: 0.42 + Math.random() * 0.28,
+        age: 0,
+        maxAge: 2.4 + Math.random() * 1.4
+      });
+
+      if (titleSnowFlakes.length > MAX_TITLE_FLAKES) {
+        titleSnowFlakes.shift();
+      }
     }
 
     function spawnSnowBurst(cx, cy) {
@@ -361,13 +1528,24 @@
     }
 
     document.addEventListener('contextmenu', e => {
-      if (e.target.closest('#themeWrap')) return;
+      if (e.target.closest('#themeWrap, #dexWrap')) return;
       e.preventDefault();
       spawnSnowBurst(e.clientX, e.clientY);
     });
 
     function updateAndDrawSnow(dt, nowSec) {
-      if ((!snowFlakes.length && !snowBursts.length) || document.hidden) return;
+      if (document.hidden) return;
+
+      // Gentle occasional snow particles shedding from the "Shiny Dex" title
+      if (isDexMode && !prefersReducedMotion) {
+        titleDripAccum += dt;
+        if (titleDripAccum >= 0.34) {
+          titleDripAccum = 0;
+          if (Math.random() < 0.72) spawnTitleSnowParticle();
+        }
+      }
+
+      if (!snowFlakes.length && !snowBursts.length && !titleSnowFlakes.length) return;
       snowCtx.clearRect(0, 0, snowW, snowH);
 
       for (let i = 0; i < snowFlakes.length; i++) {
@@ -388,6 +1566,27 @@
         snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         snowCtx.fillStyle = `rgba(236, 247, 255, ${f.alpha.toFixed(3)})`;
         snowCtx.fill();
+      }
+
+      if (titleSnowFlakes.length) {
+        for (let i = titleSnowFlakes.length - 1; i >= 0; i--) {
+          const t = titleSnowFlakes[i];
+          t.age += dt;
+          if (t.age >= t.maxAge || t.y > snowH + 10) {
+            titleSnowFlakes.splice(i, 1);
+            continue;
+          }
+          t.y += t.vy * dt;
+          t.x += (t.vx + Math.sin(nowSec * 1.4 + t.phase) * (t.sway * 0.35)) * dt;
+          const lifeRatio = 1 - t.age / t.maxAge;
+          const fadeIn = Math.min(1, t.age / 0.25);
+          const a = t.alpha * fadeIn * lifeRatio;
+
+          snowCtx.beginPath();
+          snowCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(232, 248, 255, ${a.toFixed(3)})`;
+          snowCtx.fill();
+        }
       }
 
       if (snowBursts.length) {
@@ -420,7 +1619,7 @@
 
     function resize() {
       initSnow();
-      if (isGrid) {
+      if (isGrid || isDexMode) {
         document.body.style.height = 'auto';
         return;
       }
@@ -432,7 +1631,7 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (!isGrid) {
+      if (!isGrid && !isDexMode) {
         const targetScroll = window.scrollY;
         const delta = targetScroll - currentX;
 
@@ -462,33 +1661,52 @@
     function applyFilter(smooth = true) {
       clearTimeout(filterTimer);
       clearGen5Sparkles();
+      hideOwnerTooltip();
+      const targetIsDex = isShinyDexCategory(activeCat);
+
       const run = () => {
-        let shown = 0;
-        for (let i = 0; i < cardEntries.length; i++) {
-          const entry = cardEntries[i];
-          const catOk = activeCat === 'all' || entry.data.cats.includes(activeCat);
-          const qOk = !query || entry.searchText.includes(query);
-          const ok = catOk && qOk;
-          entry.el.style.display = ok ? 'flex' : 'none';
-          if (ok) shown++;
+        isDexMode = targetIsDex;
+        document.body.classList.toggle('dex-mode', isDexMode);
+
+        if (isDexMode) {
+          buildDexSprites();
+          refreshDexCardsVisuals();
+        } else {
+          let shown = 0;
+          for (let i = 0; i < cardEntries.length; i++) {
+            const entry = cardEntries[i];
+            const catOk = activeCat === 'all' || entry.data.cats.includes(activeCat);
+            const qOk = !query || entry.searchText.includes(query);
+            const ok = catOk && qOk;
+            entry.el.style.display = ok ? 'flex' : 'none';
+            if (ok) shown++;
+          }
+          emptyMsg.classList.toggle('show', shown === 0);
         }
-        emptyMsg.classList.toggle('show', shown === 0);
+
         window.scrollTo({ top: 0, behavior: 'instant' });
         currentX = 0;
         track.style.transform = 'translate3d(0, 0, 0)';
         resize();
-        if (smooth) requestAnimationFrame(() => track.classList.remove('fading'));
+
+        if (smooth) {
+          requestAnimationFrame(() => {
+            track.classList.remove('fading');
+            dexStage.classList.remove('fading');
+          });
+        }
       };
 
       if (smooth) {
         track.classList.add('fading');
+        dexStage.classList.add('fading');
         filterTimer = setTimeout(run, 240);
       } else {
         run();
       }
     }
 
-    // Bounded Linear Radial Dial Navigation (no wrap-around loop: selecting top pushes the 4 below downward)
+    // Bounded Linear Radial Dial Navigation
     const radialNav = document.getElementById('radialNav');
     const imMark = document.getElementById('imMark');
     const wheelItems = Array.from(document.querySelectorAll('.wheel-item'));
@@ -500,15 +1718,7 @@
     function clampWheelIdx(idx) {
       return Math.max(0, Math.min(totalWheelItems - 1, idx));
     }
-    wheelItems.forEach((btn, idx) => {
-      btn.addEventListener('click', () => selectWheelIndex(idx, true));
 
-      btn.addEventListener('contextmenu', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      selectWheelIndex(idx, true);
-    });
-  });
     function layoutWheel(targetIdx, animate = true) {
       if (!totalWheelItems) return;
       const clampedTarget = clampWheelIdx(targetIdx);
@@ -524,7 +1734,6 @@
       }
 
       wheelItems.forEach((item, i) => {
-        // Linear offset: items above active are negative (up), items below are positive (down)
         const offset = i - activeWheelIdx;
         const angle = offset * STEP_DEG;
         const absOffset = Math.abs(offset);
@@ -562,55 +1771,69 @@
     }
 
     layoutWheel(activeWheelIdx, false);
+    if (wheelItems[activeWheelIdx]) {
+      activeCat = wheelItems[activeWheelIdx].dataset.cat;
+      applyFilter(false);
+    }
 
-    // Click & Drag-to-Scrub on the Radial Dial
+    // Click & Drag-to-Scrub on the Radial Dial (works reliably across Reel, Stack, and Shiny Dex)
     let dragStartY = 0;
     let dragStartIdx = 0;
-    let isDraggingDial = false;
-    let suppressNextClick = false;
+    let isDialPointerDown = false;
+    let didDialDrag = false;
+    let activeDialPointerId = null;
 
     radialNav.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
-      isDraggingDial = true;
-      suppressNextClick = false;
+      e.preventDefault();
+      isDialPointerDown = true;
+      didDialDrag = false;
       dragStartY = e.clientY;
       dragStartIdx = activeWheelIdx;
-      radialNav.classList.add('dragging');
-      radialNav.setPointerCapture(e.pointerId);
+      activeDialPointerId = e.pointerId;
     });
 
-    radialNav.addEventListener('pointermove', e => {
-      if (!isDraggingDial) return;
+    const onDialPointerMove = e => {
+      if (!isDialPointerDown || e.pointerId !== activeDialPointerId) return;
       const dy = e.clientY - dragStartY;
-      if (Math.abs(dy) > 10) suppressNextClick = true;
-      const stepShift = Math.round(dy / 34);
-      if (stepShift !== 0) {
+      if (!didDialDrag && Math.abs(dy) >= 8) {
+        didDialDrag = true;
+        radialNav.classList.add('dragging');
+        try { radialNav.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (didDialDrag) {
+        const stepShift = Math.round(dy / 30);
         selectWheelIndex(dragStartIdx + stepShift, true);
-      }
-    });
-
-    const endDialDrag = e => {
-      if (!isDraggingDial) return;
-      isDraggingDial = false;
-      radialNav.classList.remove('dragging');
-      if (radialNav.hasPointerCapture(e.pointerId)) {
-        radialNav.releasePointerCapture(e.pointerId);
-      }
-      if (suppressNextClick) {
-        setTimeout(() => { suppressNextClick = false; }, 0);
       }
     };
 
-    radialNav.addEventListener('pointerup', endDialDrag);
-    radialNav.addEventListener('pointercancel', endDialDrag);
+    const onDialPointerUp = e => {
+      if (!isDialPointerDown || e.pointerId !== activeDialPointerId) return;
+      const wasDrag = didDialDrag;
+      isDialPointerDown = false;
+      activeDialPointerId = null;
+      radialNav.classList.remove('dragging');
+      if (radialNav.hasPointerCapture && radialNav.hasPointerCapture(e.pointerId)) {
+        try { radialNav.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (!wasDrag) {
+        const btn = e.target.closest('.wheel-item');
+        if (btn) {
+          const idx = wheelItems.indexOf(btn);
+          if (idx >= 0) selectWheelIndex(idx, true);
+        }
+      }
+      didDialDrag = false;
+    };
+
+    window.addEventListener('pointermove', onDialPointerMove, { passive: true });
+    window.addEventListener('pointerup', onDialPointerUp);
+    window.addEventListener('pointercancel', onDialPointerUp);
 
     wheelItems.forEach((btn, idx) => {
-      btn.addEventListener('click', e => {
+      btn.addEventListener('contextmenu', e => {
+        e.preventDefault();
         e.stopPropagation();
-        if (suppressNextClick) {
-          suppressNextClick = false;
-          return;
-        }
         selectWheelIndex(idx, true);
       });
     });
@@ -663,6 +1886,7 @@
     themeBtn.addEventListener('contextmenu', e => {
       e.preventDefault();
       e.stopPropagation();
+      closeDexMenu();
       themeWrap.classList.toggle('open');
     });
 
@@ -686,7 +1910,7 @@
     let viewSwitching = false;
 
     function switchViewMode(targetGrid) {
-      if (isGrid === targetGrid || viewSwitching) return;
+      if (isDexMode || isGrid === targetGrid || viewSwitching) return;
       viewSwitching = true;
       clearGen5Sparkles();
 
@@ -837,11 +2061,13 @@
 
     document.addEventListener('click', e => {
       if (!themeWrap.contains(e.target)) closeThemeMenu();
+      if (!dexWrap.contains(e.target)) closeDexMenu();
     });
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         closeThemeMenu();
+        closeDexMenu();
         closeModal();
         if (document.activeElement === searchInput) {
           searchInput.value = '';
@@ -857,7 +2083,7 @@
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
           selectWheelIndex(activeWheelIdx - 1, true);
-        } else if (!isGrid) {
+        } else if (!isGrid && !isDexMode) {
           if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
           if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
         }
