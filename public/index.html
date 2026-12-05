@@ -145,7 +145,7 @@
     }
 
     /* =====================================================================
-       HUNT LOCATIONS — SEAMLESS BACKGROUND-BLENDED THEME (matches styles.css)
+       HUNT LOCATIONS — MINIMAL, CLEAN & SEAMLESS BACKGROUND-BLENDED THEME
        ===================================================================== */
     body.hunt-mode .search-box {
       display: none !important;
@@ -154,12 +154,11 @@
     .hunt-toolbar {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin-bottom: 28px;
-      padding: 12px 4px 16px;
+      gap: 12px;
+      margin-bottom: 32px;
+      padding: 6px 2px 14px;
       background: transparent;
-      border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+      border: none;
     }
 
     .hunt-toolbar-top {
@@ -175,7 +174,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px 24px;
+      gap: 10px 24px;
     }
 
     .hunt-search-wrap {
@@ -187,14 +186,14 @@
       max-width: 340px;
       flex: 1 1 240px;
       padding: 5px 4px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
       color: var(--muted);
       transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
     }
 
     .hunt-search-wrap:hover,
     .hunt-search-wrap:focus-within {
-      border-bottom-color: color-mix(in srgb, var(--ink) 45%, transparent);
+      border-bottom-color: color-mix(in srgb, var(--ink) 40%, transparent);
       color: var(--ink);
     }
 
@@ -276,11 +275,6 @@
       color: var(--ink);
     }
 
-    .hunt-pill.fav-pill.active {
-      background: var(--surface-hi);
-      color: var(--ink);
-    }
-
     .hunt-summary-stat {
       font-family: var(--font-small);
       font-size: 9.5px;
@@ -292,11 +286,11 @@
     .hunt-routes-list {
       display: flex;
       flex-direction: column;
-      gap: 34px;
+      gap: 38px;
       contain: layout style;
     }
 
-    /* Seamless Route Section — blends directly into background like .card */
+    /* Ultra-clean Route Block — blends seamlessly into background */
     .hunt-route-card {
       background: transparent;
       border: none;
@@ -306,18 +300,10 @@
 
     .hunt-route-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 0 4px 10px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-    }
-
-    .hunt-route-title-group {
-      display: flex;
       align-items: baseline;
       gap: 12px;
+      padding: 0 2px 8px;
+      border: none;
     }
 
     .hunt-route-name {
@@ -342,20 +328,6 @@
       color: var(--muted);
     }
 
-    .hunt-route-badges {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hunt-count-chip {
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
     .hunt-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -366,9 +338,11 @@
       display: none;
     }
 
+    /* Clean borderless rows — no horizontal row lines */
     .hunt-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0 3px;
       text-align: left;
       font-size: 12.5px;
     }
@@ -380,59 +354,38 @@
       text-transform: uppercase;
       letter-spacing: 0.14em;
       color: var(--muted);
-      padding: 11px 12px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      padding: 6px 12px 8px;
+      border: none;
       background: transparent;
       white-space: nowrap;
     }
 
     .hunt-table td {
-      padding: 9px 12px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 5%, transparent);
+      padding: 8px 12px;
+      border: none;
       color: var(--ink);
       vertical-align: middle;
+      background: transparent;
       transition: background-color 0.2s var(--ease);
     }
 
-    .hunt-table tbody tr:last-child td {
-      border-bottom: none;
+    .hunt-table tbody tr td:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .hunt-table tbody tr td:last-child {
+      border-radius: 0 4px 4px 0;
     }
 
     .hunt-table tbody tr:hover td {
-      background-color: color-mix(in srgb, var(--ink) 3%, transparent);
-    }
-
-    .hunt-table tbody tr.is-fav-row td {
-      background-color: color-mix(in srgb, var(--surface) 38%, transparent);
-    }
-
-    .hunt-fav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 3px;
-      transition: color 0.2s ease, transform 0.2s var(--ease);
-    }
-
-    .hunt-fav-btn:hover {
-      color: var(--ink);
-      transform: scale(1.16);
-    }
-
-    .hunt-fav-btn.active {
-      color: #ffe878;
-      filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.55));
+      background-color: color-mix(in srgb, var(--ink) 3.5%, transparent);
     }
 
     .hunt-mon-cell {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
-      min-width: 155px;
+      min-width: 165px;
     }
 
     .hunt-mon-sprite {
@@ -442,22 +395,41 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
+      flex-shrink: 0;
     }
 
     .hunt-mon-name {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       letter-spacing: 0.01em;
       color: var(--ink);
     }
 
-    .hunt-mon-dex {
-      display: block;
-      font-family: var(--font-small);
-      font-size: 9px;
-      letter-spacing: 0.06em;
+    /* Minimal star toggle right beside Pokémon icon */
+    .hunt-star-btn {
+      background: none;
+      border: none;
       color: var(--muted);
+      opacity: 0.45;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 3px;
+      transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s var(--ease);
+      flex-shrink: 0;
+    }
+
+    .hunt-star-btn:hover {
+      opacity: 1;
+      color: var(--ink);
+      transform: scale(1.16);
+    }
+
+    .hunt-star-btn.active {
+      opacity: 1;
+      color: #ffe878;
+      filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.55));
     }
 
     .hunt-badge {
@@ -512,33 +484,22 @@
 
     .hunt-rate-cell {
       font-family: var(--font-small);
-      font-size: 10px;
+      font-size: 10.5px;
       letter-spacing: 0.04em;
       white-space: nowrap;
-    }
-
-    .hunt-rate-cell.active-time {
       color: var(--ink);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
     }
 
-    .hunt-rate-dim {
-      color: var(--muted);
-      opacity: 0.45;
-    }
-
-    /* Pagination Bar — minimal, seamless */
+    /* Pagination Bar — clean, borderless */
     .hunt-pagination {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-top: 32px;
-      padding-top: 18px;
-      border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+      margin-top: 34px;
+      padding-top: 14px;
+      border: none;
     }
 
     .hunt-pagination.hidden {
@@ -1076,13 +1037,21 @@
         </label>
 
         <div class="hunt-filter-group">
-          <button type="button" class="hunt-pill fav-pill" id="huntFavFilterBtn" title="Show favourite hunt spots only">★ Favourites (<span id="huntFavCount">0</span>)</button>
+          <button type="button" class="hunt-pill" id="huntFavFilterBtn" title="Show starred hunt spots only">★ Starred (<span id="huntFavCount">0</span>)</button>
         </div>
 
         <div class="hunt-summary-stat" id="huntSummaryStat">Ready</div>
       </div>
 
       <div class="hunt-toolbar-filters">
+        <div class="hunt-filter-group" id="huntTypePills">
+          <span class="hunt-filter-label">Type</span>
+          <button type="button" class="hunt-pill active" data-type="all">All</button>
+          <button type="button" class="hunt-pill" data-type="5x">5x Horde</button>
+          <button type="button" class="hunt-pill" data-type="3x">3x Horde</button>
+          <button type="button" class="hunt-pill" data-type="single">Singles</button>
+        </div>
+
         <div class="hunt-filter-group" id="huntSeasonPills">
           <span class="hunt-filter-label">Season</span>
           <button type="button" class="hunt-pill active" data-season="all">All</button>
@@ -1094,7 +1063,7 @@
 
         <div class="hunt-filter-group" id="huntTimePills">
           <span class="hunt-filter-label">Time</span>
-          <button type="button" class="hunt-pill active" data-time="all">All Time</button>
+          <button type="button" class="hunt-pill active" data-time="all">All</button>
           <button type="button" class="hunt-pill" data-time="morning">Morning</button>
           <button type="button" class="hunt-pill" data-time="day">Day</button>
           <button type="button" class="hunt-pill" data-time="night">Night</button>
@@ -1312,19 +1281,21 @@
 
       /* =====================================================================
          ULTRA-FAST HUNT LOCATIONS ENGINE
-         - Chunked non-blocking parsing & indexing (60fps smooth)
-         - Static sprite URLs in tables (zero GIF decoder stutter)
-         - Season + Time + Deduplicated Seasons + Favourites + 10/page
+         - Horde encounter % multiplied by 20 (capped at 100%, formatted cleanly)
+         - Single Time column ("All day" when available morning/day/night, or specific times)
+         - Hunt Type filter pills (All / 5x Horde / 3x Horde / Singles)
+         - Clean star toggle directly beside Pokémon icon (no row highlight tint)
+         - Clean borderless table layout, no Dex # or route hunt count clutter
          ===================================================================== */
       let huntDataPromise = null;
       let allHuntRows = [];
+      let activeHuntType = 'all';
       let activeHuntSeason = 'all';
       let activeHuntTime = 'all';
       let onlyFavHunts = false;
       let currentHuntPage = 1;
       let huntSearchDebounce = null;
 
-      const SEASON_ORDER = ['Spring', 'Summer', 'Autumn', 'Winter'];
       const SEASON_BIT = { Spring: 1, Summer: 2, Autumn: 4, Winter: 8 };
       const SEASON_CAP = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
 
@@ -1354,9 +1325,42 @@
         return id === 'hunt-locations' || id === 'huntlocations' || id === 'bounties';
       }
 
-      function hasValidRate(val) {
-        const v = String(val || '').trim();
-        return v !== '' && v !== '--' && v !== '-' && v !== '0' && v !== '0%';
+      function parseNumericRate(val) {
+        const s = String(val || '').trim();
+        if (!s || s === '--' || s === '-') return null;
+        const num = parseFloat(s.replace('%', ''));
+        return Number.isFinite(num) && num > 0 ? num : null;
+      }
+
+      function formatPct(num) {
+        if (num == null || num <= 0) return '--';
+        const rounded = Math.round(num * 100) / 100;
+        return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1).replace(/\.0$/, '')}%`;
+      }
+
+      function formatTimeAvailability(hasM, hasD, hasN) {
+        if (hasM && hasD && hasN) return 'All day';
+        const parts = [];
+        if (hasM) parts.push('Morning');
+        if (hasD) parts.push('Day');
+        if (hasN) parts.push('Night');
+        return parts.length ? parts.join(' / ') : 'All day';
+      }
+
+      function computeDisplayRate(mNum, dNum, nNum, isHorde, timeFilter) {
+        const mult = isHorde ? 20 : 1;
+        const pickVal = raw => (raw != null ? Math.min(100, raw * mult) : null);
+
+        if (timeFilter === 'morning') return formatPct(pickVal(mNum));
+        if (timeFilter === 'day') return formatPct(pickVal(dNum));
+        if (timeFilter === 'night') return formatPct(pickVal(nNum));
+
+        const vals = [pickVal(mNum), pickVal(dNum), pickVal(nNum)].filter(v => v != null);
+        if (!vals.length) return '--';
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        if (Math.abs(maxV - minV) < 0.01) return formatPct(maxV);
+        return `${formatPct(minV)}–${formatPct(maxV)}`;
       }
 
       const nextIdleFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
@@ -1397,21 +1401,28 @@
                   const region = loc.region_name || 'Unknown';
                   const routeName = loc.location_name_full || loc.location_name || 'Unknown Route';
                   const kindKey = loc.is_horde_5x ? '5x' : (loc.is_horde_3x ? '3x' : 'single');
+                  const isHorde = kindKey === '5x' || kindKey === '3x';
                   const encType = loc.type || 'Grass';
                   const minLv = loc.min_level ?? '';
                   const maxLv = loc.max_level ?? '';
-                  const mRate = loc.rarity_morning || '--';
-                  const dRate = loc.rarity_day || '--';
-                  const nRate = loc.rarity_night || '--';
+                  const mRaw = loc.rarity_morning || '--';
+                  const dRaw = loc.rarity_day || '--';
+                  const nRaw = loc.rarity_night || '--';
 
-                  const spotSignature = `${region}|${routeName}|${monId}|${kindKey}|${encType}|${minLv}-${maxLv}|${mRate}|${dRate}|${nRate}`;
+                  const spotSignature = `${region}|${routeName}|${monId}|${kindKey}|${encType}|${minLv}-${maxLv}|${mRaw}|${dRaw}|${nRaw}`;
 
                   let entry = dedupMap.get(spotSignature);
                   if (!entry) {
-                    const kindLabel = kindKey === '5x' ? '5x Horde' : (kindKey === '3x' ? '3x Horde' : 'Single');
+                    const kindLabel = kindKey === '5x' ? '5x Horde' : (kindKey === '3x' ? '3x Horde' : 'Singles');
                     const kindCls = kindKey === '5x' ? 'horde-5x' : (kindKey === '3x' ? 'horde-3x' : 'single');
                     const kindOrder = kindKey === '5x' ? 0 : (kindKey === '3x' ? 1 : 2);
                     const levelStr = minLv === maxLv ? `Lv. ${minLv}` : `Lv. ${minLv}–${maxLv}`;
+                    const mNum = parseNumericRate(mRaw);
+                    const dNum = parseNumericRate(dRaw);
+                    const nNum = parseNumericRate(nRaw);
+                    const hasMorning = mNum != null;
+                    const hasDay = dNum != null;
+                    const hasNight = nNum != null;
 
                     entry = {
                       id: spotSignature,
@@ -1421,17 +1432,20 @@
                       routeName,
                       routeKey: `${region}::${routeName}`,
                       kindKey,
+                      isHorde,
                       kindLabel,
                       kindCls,
                       kindOrder,
                       encType,
                       levelStr,
-                      morning: mRate,
-                      day: dRate,
-                      night: nRate,
-                      hasMorning: hasValidRate(mRate),
-                      hasDay: hasValidRate(dRate),
-                      hasNight: hasValidRate(nRate),
+                      mNum,
+                      dNum,
+                      nNum,
+                      hasMorning,
+                      hasDay,
+                      hasNight,
+                      timeLabel: formatTimeAvailability(hasMorning, hasDay, hasNight),
+                      defaultRateStr: computeDisplayRate(mNum, dNum, nNum, isHorde, 'all'),
                       seasonMask: 0,
                       isAllSeasons: false
                     };
@@ -1466,7 +1480,7 @@
               entry.isAllSeasons = isAll;
               entry.orderedSeasons = orderedSeasons;
               entry.primarySeason = isAll ? 'All Seasons' : orderedSeasons[0];
-              entry.searchText = `${entry.name} #${entry.dex} ${entry.routeName} ${entry.region} ${entry.kindLabel} ${entry.encType} ${orderedSeasons.join(' ')}`.toLowerCase();
+              entry.searchText = `${entry.name} ${entry.routeName} ${entry.region} ${entry.kindLabel} ${entry.encType} ${entry.timeLabel} ${orderedSeasons.join(' ')}`.toLowerCase();
               rows[idx++] = entry;
             });
 
@@ -1488,14 +1502,6 @@
         })();
 
         return huntDataPromise;
-      }
-
-      function renderRateCell(val, highlight) {
-        const v = String(val || '--');
-        if (v === '--') return `<span class="hunt-rate-dim">--</span>`;
-        return highlight
-          ? `<span class="hunt-rate-cell active-time">${escapeAttr(v)}</span>`
-          : `<span>${escapeAttr(v)}</span>`;
       }
 
       function renderHuntPagination(totalPages) {
@@ -1537,6 +1543,7 @@
         for (let i = 0; i < rows.length; i++) {
           const row = rows[i];
           if (onlyFavHunts && !favoriteHuntIds.has(row.id)) continue;
+          if (activeHuntType !== 'all' && row.kindKey !== activeHuntType) continue;
           if (targetSeasonBit && !row.isAllSeasons && (row.seasonMask & targetSeasonBit) === 0) continue;
           if (activeHuntTime === 'morning' && !row.hasMorning) continue;
           if (activeHuntTime === 'day' && !row.hasDay) continue;
@@ -1554,7 +1561,7 @@
         const pageRows = filtered.slice(startIdx, startIdx + HUNTS_PER_PAGE);
 
         huntSummaryStat.textContent = totalHunts
-          ? `Showing ${startIdx + 1}–${startIdx + pageRows.length} of ${totalHunts} hunts · Page ${currentHuntPage}/${totalPages}`
+          ? `Showing ${startIdx + 1}–${startIdx + pageRows.length} of ${totalHunts} · Page ${currentHuntPage}/${totalPages}`
           : '0 hunts found';
 
         huntEmptyMsg.classList.toggle('show', totalHunts === 0);
@@ -1565,7 +1572,6 @@
           return;
         }
 
-        // Group only the current page's 10 hunts by route (DOM stays tiny & instant)
         const pageRouteGroups = [];
         const groupLookup = new Map();
 
@@ -1587,27 +1593,20 @@
         huntRoutesList.innerHTML = pageRouteGroups.map(r => `
           <article class="hunt-route-card">
             <header class="hunt-route-header">
-              <div class="hunt-route-title-group">
-                <span class="hunt-region-tag">${escapeAttr(r.region)}</span>
-                <h2 class="hunt-route-name">${escapeAttr(r.routeName)}</h2>
-              </div>
-              <div class="hunt-route-badges">
-                <span class="hunt-count-chip">${r.rows.length} Hunt${r.rows.length > 1 ? 's' : ''}</span>
-              </div>
+              <span class="hunt-region-tag">${escapeAttr(r.region)}</span>
+              <h2 class="hunt-route-name">${escapeAttr(r.routeName)}</h2>
             </header>
             <div class="hunt-table-wrap">
               <table class="hunt-table">
                 <thead>
                   <tr>
-                    <th style="width:42px">Fav</th>
                     <th>Pokémon</th>
                     <th>Hunt Type</th>
                     <th>Method</th>
+                    <th>Time</th>
                     <th>Season</th>
                     <th>Level</th>
-                    <th>Morning %</th>
-                    <th>Day %</th>
-                    <th>Night %</th>
+                    <th>Rate %</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1622,25 +1621,24 @@
                     const repeatNote = otherList.length
                       ? `Also in ${otherList.join(', ')} season${otherList.length > 1 ? 's' : ''}`
                       : '';
+                    const rateStr = activeHuntTime === 'all'
+                      ? row.defaultRateStr
+                      : computeDisplayRate(row.mNum, row.dNum, row.nNum, row.isHorde, activeHuntTime);
 
                     return `
-                      <tr class="${isFav ? 'is-fav-row' : ''}">
-                        <td>
-                          <button type="button" class="hunt-fav-btn ${isFav ? 'active' : ''}" data-fav-id="${escapeAttr(row.id)}" title="${isFav ? 'Remove from favourites' : 'Favourite this hunt spot'}" aria-label="Favourite hunt spot">
-                            ${isFav ? '★' : '☆'}
-                          </button>
-                        </td>
+                      <tr>
                         <td>
                           <div class="hunt-mon-cell">
                             <img class="hunt-mon-sprite" src="${GEN5_STATIC}${row.dex}.png" data-dex="${row.dex}" data-fallback="1" alt="${escapeAttr(row.name)}" loading="lazy" decoding="async" />
-                            <div>
-                              <span class="hunt-mon-name">${escapeAttr(row.name)}</span>
-                              <span class="hunt-mon-dex">#${String(row.dex).padStart(3, '0')}</span>
-                            </div>
+                            <button type="button" class="hunt-star-btn ${isFav ? 'active' : ''}" data-fav-id="${escapeAttr(row.id)}" title="${isFav ? 'Unstar hunt' : 'Star hunt'}" aria-label="Star hunt">
+                              ${isFav ? '★' : '☆'}
+                            </button>
+                            <span class="hunt-mon-name">${escapeAttr(row.name)}</span>
                           </div>
                         </td>
                         <td><span class="hunt-badge ${row.kindCls}">${escapeAttr(row.kindLabel)}</span></td>
                         <td class="hunt-mono">${escapeAttr(row.encType)}</td>
+                        <td class="hunt-mono">${escapeAttr(row.timeLabel)}</td>
                         <td>
                           <div class="hunt-season-cell">
                             <span class="hunt-mono">${escapeAttr(displayedSeason)}</span>
@@ -1648,9 +1646,7 @@
                           </div>
                         </td>
                         <td class="hunt-mono">${escapeAttr(row.levelStr)}</td>
-                        <td class="hunt-rate-cell">${renderRateCell(row.morning, activeHuntTime === 'morning')}</td>
-                        <td class="hunt-rate-cell">${renderRateCell(row.day, activeHuntTime === 'day')}</td>
-                        <td class="hunt-rate-cell">${renderRateCell(row.night, activeHuntTime === 'night')}</td>
+                        <td class="hunt-rate-cell">${escapeAttr(rateStr)}</td>
                       </tr>
                     `;
                   }).join('')}
@@ -1660,6 +1656,19 @@
           </article>
         `).join('');
       }
+
+      $('huntTypePills').addEventListener('click', e => {
+        const pill = e.target.closest('.hunt-pill');
+        if (!pill) return;
+        const nextType = pill.dataset.type;
+        if (!nextType || nextType === activeHuntType) return;
+        activeHuntType = nextType;
+        currentHuntPage = 1;
+        document.querySelectorAll('#huntTypePills .hunt-pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        renderHuntLocations();
+      });
 
       $('huntSeasonPills').addEventListener('click', e => {
         const pill = e.target.closest('.hunt-pill');
@@ -1713,7 +1722,7 @@
       });
 
       huntRoutesList.addEventListener('click', e => {
-        const favBtn = e.target.closest('.hunt-fav-btn');
+        const favBtn = e.target.closest('.hunt-star-btn');
         if (!favBtn) return;
         const favId = favBtn.dataset.favId;
         if (!favId) return;
