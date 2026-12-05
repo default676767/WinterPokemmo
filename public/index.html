@@ -178,11 +178,16 @@
     }
 
     .hunt-toolbar-top {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) auto minmax(180px, 1fr);
       align-items: center;
-      justify-content: space-between;
       gap: 12px 18px;
+    }
+
+    .hunt-top-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     .hunt-toolbar-filters {
@@ -197,11 +202,10 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-width: 240px;
-      max-width: 340px;
-      flex: 1 1 240px;
-      padding: 5px 4px;
+      gap: 6px;
+      width: 155px;
+      max-width: 175px;
+      padding: 4px 2px;
       border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
       color: var(--muted);
       transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
@@ -294,20 +298,59 @@
     .hunt-live-clock-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 4px 4px;
+      justify-content: flex-end;
+      gap: 24px;
+      padding: 4px 0 4px 16px;
       border-radius: 0;
       background: transparent;
       color: var(--muted);
       font-family: var(--font-small);
-      font-size: 10px;
-      letter-spacing: 0.05em;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       user-select: none;
     }
 
-    .hunt-live-clock-pill .ig-digits {
-      font-size: 13px;
+    .hunt-time-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transform: translateX(8px);
+    }
+
+    .hunt-time-label {
       color: var(--muted);
+      opacity: 0.72;
+    }
+
+    .hunt-season-shift {
+      transform: translateX(14px);
+      display: inline-block;
+    }
+
+    #gmtClock,
+    .hunt-live-clock-pill .ig-digits,
+    .hunt-live-clock-pill #igPeriodBadge,
+    .hunt-live-clock-pill #igSeasonBadge {
+      font-family: var(--font-small) !important;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hunt-fav-filter-btn {
+      font-family: var(--font-small);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      opacity: 0.65;
+    }
+
+    .hunt-fav-filter-btn:hover,
+    .hunt-fav-filter-btn.active {
+      opacity: 1;
+      color: #ffffff;
     }
 
     .hunt-summary-stat {
@@ -345,7 +388,7 @@
     /* Cinzel font strictly for route / location header titles */
     .hunt-route-name {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(23px, 2.5vw, 31px);
+      font-size: clamp(19px, 2vw, 25px);
       font-weight: 600;
       letter-spacing: 0.05em;
       line-height: 1.05;
@@ -487,8 +530,8 @@
 
     .hunt-star-btn.active {
       opacity: 1;
-      color: #ffe878;
-      filter: drop-shadow(0 0 6px rgba(255, 224, 102, 0.55));
+      color: #ffffff;
+      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.85));
     }
 
     /* GREEN box: IM Fell Double Pica for hunt type & entry text */
@@ -532,7 +575,6 @@
     .hunt-num,
     .hunt-level-trigger,
     .hunt-rate-cell,
-    .hunt-stage .ig-digits,
     .hunt-stage .hunt-summary-stat,
     .hunt-stage .hunt-page-btn,
     .hunt-stage .hunt-page-ellipsis,
@@ -1110,6 +1152,8 @@
           </button>
         </div>
 
+        <button type="button" class="hunt-pill hunt-fav-filter-btn" id="huntFavFilterBtn" title="Show starred favorite hunts">★ Fav</button>
+
         <label class="search-box" id="searchBox" aria-label="Search">
           <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="7" cy="7" r="5.2"></circle><line x1="11" y1="11" x2="14.5" y2="14.5"></line>
@@ -1129,7 +1173,7 @@
         </div>
 
         <div class="clock tabular-nums">
-          <span id="auClock">AU 01:13:03 PM</span>
+          <span id="gmtClock">GMT 00:00:00</span>
           <span class="live-dot"></span>
         </div>
       </div>
@@ -1172,23 +1216,25 @@
 
     <div class="hunt-toolbar">
       <div class="hunt-toolbar-top">
-        <label class="hunt-search-wrap" aria-label="Search Pokémon or route">
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+        <label class="hunt-search-wrap" aria-label="Search">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="7" cy="7" r="5.2"></circle><line x1="11" y1="11" x2="14.5" y2="14.5"></line>
           </svg>
-          <input type="text" class="hunt-search-input" id="huntPokemonSearch" placeholder="Search Pokémon or route..." autocomplete="off" spellcheck="false" />
+          <input type="text" class="hunt-search-input" id="huntPokemonSearch" placeholder="Search" autocomplete="off" spellcheck="false" />
           <button type="button" class="hunt-search-clear" id="huntSearchClear" title="Clear search" aria-label="Clear search">&times;</button>
         </label>
 
-        <!-- Live Global PokéMMO Clock + Shuffle -->
-        <div class="hunt-filter-group">
-          <div class="hunt-live-clock-pill" id="huntLiveClock">
-            <span id="igSeasonBadge">Winter</span>
-            <span>·</span>
-            <span id="igPeriodBadge">Day</span>
-            <span class="ig-digits" id="igClockDigits">12:00 IG</span>
-          </div>
+        <div class="hunt-top-center">
           <button type="button" class="hunt-pill" id="huntShuffleBtn" title="Shuffle random routes from active filters">↻ Shuffle</button>
+        </div>
+
+        <div class="hunt-live-clock-pill" id="huntLiveClock">
+          <span class="hunt-time-group">
+            <span class="hunt-time-label">Time</span>
+            <span id="igPeriodBadge">Day</span>
+            <span class="ig-digits" id="igClockDigits">12:00</span>
+          </span>
+          <span class="hunt-season-shift" id="igSeasonBadge">Winter</span>
         </div>
       </div>
 
@@ -1527,7 +1573,7 @@
         const state = getGlobalPokeMMOState();
         $('igSeasonBadge').textContent = state.seasonLabel;
         $('igPeriodBadge').textContent = state.timeLabel;
-        $('igClockDigits').textContent = `${state.igClock} IG`;
+        $('igClockDigits').textContent = state.igClock;
       }
 
       syncHuntFilterPillsUI();
@@ -1865,12 +1911,12 @@
                 </colgroup>
                 <thead>
                   <tr>
-                    <th>Pokémon</th>
+                    <th aria-label="Sprite and Name"></th>
                     <th>Hunt Type</th>
                     <th>Method</th>
                     <th>Time</th>
                     <th>Level</th>
-                    <th>Rate %</th>
+                    <th>RATE</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3746,13 +3792,30 @@
         }
       });
 
-      const clockEl = $('auClock');
-      const auFmt = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Australia/Sydney', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      const huntFavFilterBtn = $('huntFavFilterBtn');
+      if (huntFavFilterBtn) {
+        huntFavFilterBtn.addEventListener('click', () => {
+          onlyFavHunts = !onlyFavHunts;
+          huntFavFilterBtn.classList.toggle('active', onlyFavHunts);
+          currentHuntPage = 1;
+          if (!isHuntMode) {
+            activeCat = 'hunt-locations';
+            const huntIdx = wheelItems.findIndex(b => b.dataset.cat === 'hunt-locations');
+            if (huntIdx >= 0) layoutWheel(huntIdx, true);
+            applyFilter(true);
+          } else {
+            renderHuntLocations();
+          }
+        });
+      }
+
+      const clockEl = $('gmtClock');
+      const gmtFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
       });
       let lastClockText = '';
       const updateClock = () => {
-        const nextText = `AU ${auFmt.format(new Date())}`;
+        const nextText = `GMT ${gmtFmt.format(new Date())}`;
         if (nextText !== lastClockText) {
           lastClockText = nextText;
           clockEl.textContent = nextText;
