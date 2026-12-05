@@ -26,36 +26,27 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
   <style>
-    /* Anchor sparkle burst container directly to viewport origin */
-    #gen5SparkleFx {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 0;
-      height: 0;
-      pointer-events: none;
-      z-index: 80;
-      transform-origin: 0 0;
-      will-change: transform;
-    }
-
-    /* Inline Shiny Dex Mode (triggered via radial dial) */
-    body.dex-mode {
+    /* Inline Shiny Dex & Hunt Locations Mode (triggered via radial dial) */
+    body.dex-mode,
+    body.hunt-mode {
       overflow-y: auto !important;
       height: auto !important;
       min-height: 100vh;
     }
 
-    body.dex-mode .stage {
+    body.dex-mode .stage,
+    body.hunt-mode .stage {
       display: none !important;
     }
 
-    body.dex-mode .view-switch {
+    body.dex-mode .view-switch,
+    body.hunt-mode .view-switch {
       opacity: 0;
       pointer-events: none;
     }
 
-    .dex-stage {
+    .dex-stage,
+    .hunt-stage {
       display: none;
       max-width: 1480px;
       margin: 0 auto;
@@ -65,15 +56,17 @@
       transition: opacity 0.24s var(--ease);
     }
 
-    body.dex-mode .dex-stage {
+    body.dex-mode .dex-stage,
+    body.hunt-mode .hunt-stage {
       display: block;
     }
 
-    .dex-stage.fading {
+    .dex-stage.fading,
+    .hunt-stage.fading {
       opacity: 0;
     }
 
-    /* Editorial Top Title inside Shiny Dex */
+    /* Editorial Top Title inside Shiny Dex & Hunt Locations */
     .dex-hero-head {
       position: relative;
       display: flex;
@@ -143,6 +136,257 @@
         transparent
       );
       animation: dexLineSemiGlow 6.4s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       HUNT LOCATIONS ROUTE TABLES (monsters.json)
+       ===================================================================== */
+    .hunt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--surface) 78%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(10px);
+    }
+
+    .hunt-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hunt-pill {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      font-family: var(--font-small);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .hunt-pill:hover {
+      color: var(--ink);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .hunt-pill.active {
+      color: var(--ink);
+      background: rgba(139, 224, 255, 0.14);
+      border-color: rgba(139, 224, 255, 0.42);
+      box-shadow: 0 0 12px rgba(139, 224, 255, 0.15);
+    }
+
+    .hunt-summary-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .hunt-routes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hunt-route-card {
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .hunt-route-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .hunt-route-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .hunt-route-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .hunt-region-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8be0ff;
+      background: rgba(139, 224, 255, 0.1);
+      border: 1px solid rgba(139, 224, 255, 0.24);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    .hunt-route-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+    }
+
+    .hunt-count-chip {
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hunt-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .hunt-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    .hunt-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+    }
+
+    .hunt-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    .hunt-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hunt-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .hunt-mon-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 155px;
+    }
+
+    .hunt-mon-sprite {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    .hunt-mon-name {
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .hunt-mon-dex {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .hunt-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .hunt-badge.horde-5x {
+      background: rgba(255, 214, 102, 0.14);
+      color: #ffe28a;
+      border: 1px solid rgba(255, 214, 102, 0.38);
+    }
+
+    .hunt-badge.horde-3x {
+      background: rgba(139, 224, 255, 0.14);
+      color: #9be7ff;
+      border: 1px solid rgba(139, 224, 255, 0.38);
+    }
+
+    .hunt-badge.single {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hunt-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .hunt-rate-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .hunt-rate-dim {
+      color: var(--muted);
+      opacity: 0.55;
+    }
+
+    .hunt-loading {
+      text-align: center;
+      padding: 48px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
     }
 
     /* Dex Mode Switcher — exact 1:1 match to .theme-wrap / .theme-trigger / .theme-menu in styles.css */
@@ -304,7 +548,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
       gap: 10px 8px;
-      contain: style;
+      contain: layout style;
     }
 
     .radial-nav {
@@ -323,7 +567,9 @@
       cursor: pointer;
       user-select: none;
       overflow: visible;
-      contain: style;
+      contain: layout style;
+      content-visibility: auto;
+      contain-intrinsic-size: 84px 84px;
       transition: transform 0.22s var(--ease);
     }
 
@@ -525,7 +771,8 @@
     }
 
     @media (max-width: 960px) {
-      .dex-stage {
+      .dex-stage,
+      .hunt-stage {
         padding: 84px 48px 96px 18px;
       }
       .dex-sprite-grid {
@@ -637,6 +884,29 @@
     <p class="empty-msg font-sans tracking-[0.02em]" id="dexEmptyMsg">No matching Pokémon found.</p>
   </section>
 
+  <!-- Hunt Locations Section (Route-by-route Single, 3x Horde & 5x Horde tables from monsters.json) -->
+  <section class="hunt-stage" id="huntStage" aria-label="Hunt Locations">
+    <header class="dex-hero-head" id="huntHeroHead">
+      <h1 class="dex-hero-title">Hunt Locations</h1>
+      <div class="dex-hero-line"></div>
+    </header>
+
+    <div class="hunt-toolbar">
+      <div class="hunt-filter-pills" id="huntFilterPills">
+        <button class="hunt-pill active" data-hunt-type="all">All Encounters</button>
+        <button class="hunt-pill" data-hunt-type="5x">5x Horde</button>
+        <button class="hunt-pill" data-hunt-type="3x">3x Horde</button>
+        <button class="hunt-pill" data-hunt-type="single">Single</button>
+      </div>
+      <div class="hunt-summary-stat" id="huntSummaryStat">Loading routes...</div>
+    </div>
+
+    <div class="hunt-routes-list" id="huntRoutesList">
+      <div class="hunt-loading">Loading encounter tables from monsters.json...</div>
+    </div>
+    <p class="empty-msg font-sans tracking-[0.02em]" id="huntEmptyMsg">No matching hunt locations or Pokémon found.</p>
+  </section>
+
   <div class="modal" id="modal">
     <div class="modal-card" id="modalCard"></div>
   </div>
@@ -662,7 +932,25 @@
 
       const SHOWCASES = Array.isArray(DATA.showcases) ? DATA.showcases : [];
       const THEMES = Array.isArray(DATA.themes) ? DATA.themes : [];
-      const CATEGORIES = Array.isArray(DATA.categories) ? [...DATA.categories] : [];
+      const CATEGORIES = Array.isArray(DATA.categories)
+        ? DATA.categories.map(c => {
+            const id = String(c.id || '').toLowerCase();
+            const label = String(c.label || '').toLowerCase();
+            if (id === 'bounties' || label === 'bounties') {
+              return { ...c, id: 'hunt-locations', label: 'Hunt Locations' };
+            }
+            return { ...c };
+          })
+        : [];
+
+      const hasHuntCat = CATEGORIES.some(c => {
+        const id = String(c.id || '').toLowerCase();
+        const label = String(c.label || '').toLowerCase();
+        return id === 'hunt-locations' || id === 'huntlocations' || label === 'hunt locations';
+      });
+      if (!hasHuntCat) {
+        CATEGORIES.push({ id: 'hunt-locations', label: 'Hunt Locations' });
+      }
 
       const hasDexCat = CATEGORIES.some(c => {
         const id = String(c.id || '').toLowerCase();
@@ -758,6 +1046,11 @@
       const dexVertCount = $('dexVertCount');
       const dexVertPct = $('dexVertPct');
       const dexProgressFill = $('dexProgressFill');
+      const huntStage = $('huntStage');
+      const huntHeroHead = $('huntHeroHead');
+      const huntRoutesList = $('huntRoutesList');
+      const huntSummaryStat = $('huntSummaryStat');
+      const huntEmptyMsg = $('huntEmptyMsg');
       const modal = $('modal');
       const modalCard = $('modalCard');
       const sparkleFx = $('gen5SparkleFx');
@@ -815,6 +1108,213 @@
           img.src = `${FALLBACK_SPRITE}${dex}.png`;
         }
       }, true);
+
+      /* =====================================================================
+         HUNT LOCATIONS ENGINE (monsters.json -> Route-by-Route Tables)
+         ===================================================================== */
+      let huntDataPromise = null;
+      let huntRoutesGrouped = [];
+      let activeHuntFilter = 'all';
+
+      function isHuntLocationsCategory(catId) {
+        const id = String(catId || '').toLowerCase();
+        return id === 'hunt-locations' || id === 'huntlocations' || id === 'bounties';
+      }
+
+      function getHuntKind(loc) {
+        if (loc.is_horde_5x) return { key: '5x', label: '5x Horde', cls: 'horde-5x', order: 0 };
+        if (loc.is_horde_3x) return { key: '3x', label: '3x Horde', cls: 'horde-3x', order: 1 };
+        return { key: 'single', label: 'Single', cls: 'single', order: 2 };
+      }
+
+      async function ensureHuntDataLoaded() {
+        if (huntRoutesGrouped.length) return huntRoutesGrouped;
+        if (huntDataPromise) return huntDataPromise;
+
+        huntDataPromise = (async () => {
+          try {
+            const res = await fetch('./monsters.json');
+            if (!res.ok) throw new Error('Failed to load monsters.json');
+            const monsters = await res.json();
+            const routeMap = new Map();
+
+            for (let i = 0; i < monsters.length; i++) {
+              const mon = monsters[i];
+              const locs = Array.isArray(mon.locations) ? mon.locations : [];
+              for (let j = 0; j < locs.length; j++) {
+                const loc = locs[j];
+                const region = loc.region_name || 'Unknown';
+                const routeName = loc.location_name_full || loc.location_name || 'Unknown Route';
+                const routeKey = `${region}::${routeName}`;
+
+                let group = routeMap.get(routeKey);
+                if (!group) {
+                  group = {
+                    key: routeKey,
+                    region,
+                    routeName,
+                    rows: []
+                  };
+                  routeMap.set(routeKey, group);
+                }
+
+                const kind = getHuntKind(loc);
+                const minLv = loc.min_level ?? '';
+                const maxLv = loc.max_level ?? '';
+                const levelStr = minLv === maxLv ? `Lv. ${minLv}` : `Lv. ${minLv}–${maxLv}`;
+                const mRate = loc.rarity_morning || '--';
+                const dRate = loc.rarity_day || '--';
+                const nRate = loc.rarity_night || '--';
+
+                group.rows.push({
+                  dex: mon.id,
+                  name: mon.name,
+                  kindKey: kind.key,
+                  kindLabel: kind.label,
+                  kindCls: kind.cls,
+                  kindOrder: kind.order,
+                  encType: loc.type || 'Grass',
+                  season: loc.season || 'Any',
+                  levelStr,
+                  morning: mRate,
+                  day: dRate,
+                  night: nRate,
+                  searchText: `${mon.name} ${routeName} ${region} ${kind.label} ${loc.type || ''} ${loc.season || ''}`.toLowerCase()
+                });
+              }
+            }
+
+            const grouped = Array.from(routeMap.values());
+            grouped.sort((a, b) => a.region.localeCompare(b.region) || a.routeName.localeCompare(b.routeName));
+
+            for (let i = 0; i < grouped.length; i++) {
+              grouped[i].rows.sort((a, b) =>
+                a.kindOrder - b.kindOrder ||
+                a.dex - b.dex ||
+                a.season.localeCompare(b.season)
+              );
+            }
+
+            huntRoutesGrouped = grouped;
+            return grouped;
+          } catch (err) {
+            huntRoutesList.innerHTML = `<div class="hunt-loading">Unable to load monsters.json (${escapeAttr(err.message)}).</div>`;
+            huntSummaryStat.textContent = '0 routes';
+            return [];
+          }
+        })();
+
+        return huntDataPromise;
+      }
+
+      function renderRateCell(val) {
+        const v = String(val || '--');
+        return v === '--'
+          ? `<span class="hunt-rate-dim">--</span>`
+          : `<span>${escapeAttr(v)}</span>`;
+      }
+
+      async function renderHuntLocations() {
+        const routes = await ensureHuntDataLoaded();
+        if (!routes.length) return;
+
+        let visibleRouteCount = 0;
+        let visibleEntryCount = 0;
+        const htmlParts = [];
+
+        for (let i = 0; i < routes.length; i++) {
+          const r = routes[i];
+          const routeMatchesQuery = query && (
+            r.routeName.toLowerCase().includes(query) ||
+            r.region.toLowerCase().includes(query)
+          );
+
+          const filteredRows = r.rows.filter(row => {
+            const typeOk = activeHuntFilter === 'all' || row.kindKey === activeHuntFilter;
+            const qOk = !query || routeMatchesQuery || row.searchText.includes(query);
+            return typeOk && qOk;
+          });
+
+          if (!filteredRows.length) continue;
+
+          visibleRouteCount++;
+          visibleEntryCount += filteredRows.length;
+
+          const count5x = filteredRows.filter(x => x.kindKey === '5x').length;
+          const count3x = filteredRows.filter(x => x.kindKey === '3x').length;
+          const countSingle = filteredRows.filter(x => x.kindKey === 'single').length;
+
+          htmlParts.push(`
+            <article class="hunt-route-card">
+              <header class="hunt-route-header">
+                <div class="hunt-route-title-group">
+                  <span class="hunt-region-tag">${escapeAttr(r.region)}</span>
+                  <h2 class="hunt-route-name">${escapeAttr(r.routeName)}</h2>
+                </div>
+                <div class="hunt-route-badges">
+                  ${count5x ? `<span class="hunt-count-chip">5x Horde: ${count5x}</span>` : ''}
+                  ${count3x ? `<span class="hunt-count-chip">3x Horde: ${count3x}</span>` : ''}
+                  ${countSingle ? `<span class="hunt-count-chip">Single: ${countSingle}</span>` : ''}
+                </div>
+              </header>
+              <div class="hunt-table-wrap">
+                <table class="hunt-table">
+                  <thead>
+                    <tr>
+                      <th>Pokémon</th>
+                      <th>Hunt Type</th>
+                      <th>Method</th>
+                      <th>Season</th>
+                      <th>Level</th>
+                      <th>Morning %</th>
+                      <th>Day %</th>
+                      <th>Night %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filteredRows.map(row => `
+                      <tr>
+                        <td>
+                          <div class="hunt-mon-cell">
+                            <img class="hunt-mon-sprite" src="${GEN5_ANIM}${row.dex}.gif" data-dex="${row.dex}" alt="${escapeAttr(row.name)}" loading="lazy" decoding="async" />
+                            <div>
+                              <span class="hunt-mon-name">${escapeAttr(row.name)}</span>
+                              <span class="hunt-mon-dex">#${String(row.dex).padStart(3, '0')}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span class="hunt-badge ${row.kindCls}">${escapeAttr(row.kindLabel)}</span></td>
+                        <td class="hunt-mono">${escapeAttr(row.encType)}</td>
+                        <td class="hunt-mono">${escapeAttr(row.season)}</td>
+                        <td class="hunt-mono">${escapeAttr(row.levelStr)}</td>
+                        <td class="hunt-rate-cell">${renderRateCell(row.morning)}</td>
+                        <td class="hunt-rate-cell">${renderRateCell(row.day)}</td>
+                        <td class="hunt-rate-cell">${renderRateCell(row.night)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          `);
+        }
+
+        huntRoutesList.innerHTML = htmlParts.join('');
+        huntSummaryStat.textContent = `${visibleRouteCount} Routes · ${visibleEntryCount} Encounters`;
+        huntEmptyMsg.classList.toggle('show', visibleRouteCount === 0);
+      }
+
+      $('huntFilterPills').addEventListener('click', e => {
+        const pill = e.target.closest('.hunt-pill');
+        if (!pill) return;
+        const nextType = pill.dataset.huntType;
+        if (!nextType || nextType === activeHuntFilter) return;
+        activeHuntFilter = nextType;
+        document.querySelectorAll('.hunt-pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+        renderHuntLocations();
+      });
 
       /* =====================================================================
          PERSISTENT STORAGE + CONCURRENCY-LIMITED FETCH HELPERS
@@ -1584,11 +2084,9 @@
          GEN 5 SHINY SPARKLE HOVER FX
          ===================================================================== */
       let activeSparkleCell = null;
-      let hoveredSparkleEl = null;
 
       function clearGen5Sparkles() {
         activeSparkleCell = null;
-        hoveredSparkleEl = null;
         sparkleFx.replaceChildren();
       }
 
@@ -1607,15 +2105,6 @@
         if (!card || !card.classList.contains('dex-sprite-card')) return false;
         if (card.classList.contains('caught')) return true;
         return dexGrid.classList.contains('line-mode') && card.classList.contains('line-only');
-      }
-
-      function getHoverSparkleTarget(target) {
-        if (!target || typeof target.closest !== 'function') return null;
-        const trophy = target.closest('.trophy-cell');
-        if (trophy) return trophy;
-        const dexCard = target.closest('.dex-sprite-card');
-        if (dexCard && isSparkleEligibleDexCard(dexCard)) return dexCard;
-        return null;
       }
 
       function triggerGen5ShinySparkle(cell) {
@@ -1671,23 +2160,22 @@
         sparkleFx.replaceChildren(frag);
       }
 
-      document.addEventListener('pointermove', e => {
-        const nextCell = getHoverSparkleTarget(e.target);
-        if (nextCell === hoveredSparkleEl) {
-          if (hoveredSparkleEl) updateSparkleAnchor();
-          return;
-        }
-        hoveredSparkleEl = nextCell;
-        if (nextCell) {
-          triggerGen5ShinySparkle(nextCell);
-        } else {
+      document.addEventListener('pointerover', e => {
+        const trophy = e.target.closest('.trophy-cell');
+        const dexCard = trophy ? null : e.target.closest('.dex-sprite-card');
+        const cell = trophy || (isSparkleEligibleDexCard(dexCard) ? dexCard : null);
+        if (!cell || cell === activeSparkleCell) return;
+        if (e.relatedTarget && cell.contains(e.relatedTarget)) return;
+        triggerGen5ShinySparkle(cell);
+      }, { passive: true });
+
+      document.addEventListener('pointerout', e => {
+        if (!activeSparkleCell) return;
+        if (!activeSparkleCell.contains(e.target)) return;
+        if (!e.relatedTarget || !activeSparkleCell.contains(e.relatedTarget)) {
           clearGen5Sparkles();
         }
       }, { passive: true });
-
-      window.addEventListener('pointerleave', () => {
-        clearGen5Sparkles();
-      });
 
       const cards = Array.from(track.querySelectorAll('.card'));
       const cardEntries = SHOWCASES.map((s, idx) => ({
@@ -1703,13 +2191,14 @@
       let currentX = 0;
       let isGrid = false;
       let isDexMode = false;
+      let isHuntMode = false;
       let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
       let query = '';
       let filterTimer = null;
       let lastTime = performance.now();
 
       function cacheCardHorizontalPositions() {
-        if (isGrid || isDexMode) return;
+        if (isGrid || isDexMode || isHuntMode) return;
         for (let i = 0; i < cardEntries.length; i++) {
           const entry = cardEntries[i];
           if (!entry.visible) continue;
@@ -1718,7 +2207,7 @@
       }
 
       /* =====================================================================
-         AMBIENT SNOWFALL + SUBTLE DRIP FROM "SHINY DEX" HEADING
+         AMBIENT SNOWFALL + SUBTLE DRIP FROM ACTIVE PAGE HEADING
          ===================================================================== */
       const snowCanvas = $('snowCanvas');
       const snowCtx = snowCanvas.getContext('2d', { alpha: true });
@@ -1757,8 +2246,9 @@
       }
 
       function spawnTitleSnowParticle() {
-        if (!isDexMode || prefersReducedMotion || !dexHeroHead) return;
-        const r = dexHeroHead.getBoundingClientRect();
+        const activeHead = isDexMode ? dexHeroHead : (isHuntMode ? huntHeroHead : null);
+        if (!activeHead || prefersReducedMotion) return;
+        const r = activeHead.getBoundingClientRect();
         if (r.width <= 0 || r.bottom < 0 || r.top > snowH) return;
 
         const roll = Math.random();
@@ -1829,7 +2319,7 @@
       });
 
       function updateAndDrawSnow(dt, nowSec) {
-        if (isDexMode && !prefersReducedMotion) {
+        if ((isDexMode || isHuntMode) && !prefersReducedMotion) {
           titleDripAccum += dt;
           if (titleDripAccum >= 0.34) {
             titleDripAccum = 0;
@@ -1911,7 +2401,7 @@
 
       function resize() {
         initSnow();
-        if (isGrid || isDexMode) {
+        if (isGrid || isDexMode || isHuntMode) {
           document.body.style.height = 'auto';
           return;
         }
@@ -1927,7 +2417,7 @@
         if (!document.hidden) {
           const nowSec = now * 0.001;
 
-          if (!isGrid && !isDexMode) {
+          if (!isGrid && !isDexMode && !isHuntMode) {
             const targetScroll = window.scrollY;
             const delta = targetScroll - currentX;
 
@@ -1966,14 +2456,19 @@
         clearGen5Sparkles();
         hideOwnerTooltip();
         const targetIsDex = isShinyDexCategory(activeCat);
+        const targetIsHunt = isHuntLocationsCategory(activeCat);
 
         const run = () => {
           isDexMode = targetIsDex;
+          isHuntMode = targetIsHunt;
           document.body.classList.toggle('dex-mode', isDexMode);
+          document.body.classList.toggle('hunt-mode', isHuntMode);
 
           if (isDexMode) {
             buildDexSprites();
             applyDexModeView();
+          } else if (isHuntMode) {
+            renderHuntLocations();
           } else {
             let shown = 0;
             for (let i = 0; i < cardEntries.length; i++) {
@@ -1998,6 +2493,7 @@
             requestAnimationFrame(() => {
               track.classList.remove('fading');
               dexStage.classList.remove('fading');
+              huntStage.classList.remove('fading');
             });
           }
         };
@@ -2005,6 +2501,7 @@
         if (smooth) {
           track.classList.add('fading');
           dexStage.classList.add('fading');
+          huntStage.classList.add('fading');
           filterTimer = setTimeout(run, 180);
         } else {
           run();
@@ -2209,7 +2706,7 @@
       let viewSwitching = false;
 
       function switchViewMode(targetGrid) {
-        if (isDexMode || isGrid === targetGrid || viewSwitching) return;
+        if (isDexMode || isHuntMode || isGrid === targetGrid || viewSwitching) return;
         viewSwitching = true;
         clearGen5Sparkles();
 
@@ -2294,7 +2791,7 @@
       }
 
       $('openInfo').addEventListener('click', () => openModal(
-        `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, live hunts, and team bounties.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
+        `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, live hunts, and route encounter tables.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
       ));
 
       cards.forEach((c, i) => c.addEventListener('click', () => {
@@ -2386,7 +2883,7 @@
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
             selectWheelIndex(activeWheelIdx - 1, true);
-          } else if (!isGrid && !isDexMode) {
+          } else if (!isGrid && !isDexMode && !isHuntMode) {
             if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
             if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
           }
