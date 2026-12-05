@@ -10,6 +10,7 @@
   --modal-glow: rgba(34, 34, 34, 0.42);
   --modal-mid: rgba(16, 16, 16, 0.82);
   --modal-edge: rgba(9, 9, 9, 0.93);
+  --font-small: 'Lower_case', 'JetBrains Mono', 'Plus Jakarta Sans', sans-serif;
 }
 
 body[data-theme="frost"] {
@@ -162,7 +163,9 @@ body {
   border: none;
   padding: 6px 18px;
   border-radius: 3px;
-  font-size: 12px;
+  font-family: var(--font-small);
+  font-size: 11px;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition: background-color 0.25s ease, color var(--t-theme) var(--ease);
 }
@@ -228,10 +231,10 @@ body {
   border: none;
   outline: none;
   color: var(--muted);
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
+  font-family: var(--font-small);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   padding: 5px 12px;
   border-radius: 4px;
   cursor: pointer;
@@ -278,7 +281,9 @@ body {
   background: none;
   border: none;
   color: var(--muted);
-  font-size: 11px;
+  font-family: var(--font-small);
+  font-size: 10px;
+  letter-spacing: 0.04em;
   cursor: pointer;
   padding: 3px 7px;
   border-radius: 3px;
@@ -313,8 +318,9 @@ body {
   background: none;
   border: none;
   color: var(--muted);
-  font-family: inherit;
-  font-size: 10px;
+  font-family: var(--font-small);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -372,8 +378,9 @@ body[data-theme="black-ice"] .theme-dot { background: #6a7887; }
   background: none;
   border: none;
   color: var(--muted);
-  font-family: inherit;
-  font-size: 10.5px;
+  font-family: var(--font-small);
+  font-size: 10px;
+  letter-spacing: 0.04em;
   padding: 5px 8px;
   border-radius: 2px;
   cursor: pointer;
@@ -417,18 +424,19 @@ body[data-theme="black-ice"] .theme-dot { background: #6a7887; }
   border: none;
   outline: none;
   color: var(--ink);
-  font-family: inherit;
-  font-size: 11px;
+  font-family: var(--font-small);
+  font-size: 10px;
+  letter-spacing: 0.04em;
   width: 100%;
 }
 
 .search-box input::placeholder { color: var(--muted); }
 
 .clock {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-small);
   color: var(--muted);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
+  font-size: 10px;
+  letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
@@ -526,10 +534,10 @@ body[data-theme="black-ice"] .theme-dot { background: #6a7887; }
 }
 
 .showcase-count {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-family: var(--font-small);
+  font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -604,9 +612,9 @@ body[data-theme="black-ice"] .theme-dot { background: #6a7887; }
   bottom: -10px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 9.5px;
-  font-weight: 500;
+  font-family: var(--font-small);
+  font-size: 9px;
+  font-weight: 400;
   letter-spacing: 0.05em;
   color: var(--ink);
   background: rgba(10, 13, 18, 0.88);
@@ -695,7 +703,9 @@ body[data-theme="black-ice"] .theme-dot { background: #6a7887; }
 .empty-msg {
   display: none;
   color: var(--muted);
-  font-size: 12.5px;
+  font-family: var(--font-small);
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }
 
 .empty-msg.show { display: block; }
@@ -786,7 +796,7 @@ body.grid-mode .trophy-cell img { max-width: 72px; max-height: 72px; }
   justify-content: center;
   overflow-y: auto;
   scrollbar-width: none;
-  padding: clamp(44px, 7vh, 76px) clamp(24px, 5vw, 64px);
+  padding: clamp(44px, 7vh, 76px) clamp(24px, 5vw, 64px) 0;
   background:
     radial-gradient(circle at 78% 18%, var(--modal-glow) 0%, transparent 58%),
     radial-gradient(circle at 22% 84%, var(--modal-glow) 0%, transparent 52%),
@@ -818,7 +828,8 @@ body.modal-open .hud {
   z-index: 2;
   max-width: 1040px;
   width: 100%;
-  margin: auto;
+  min-height: 100%;
+  margin: 0 auto;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -826,8 +837,8 @@ body.modal-open .hud {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 12px 16px 28px;
+  justify-content: flex-start;
+  padding: 12px 16px 0;
   line-height: 1.6;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.82);
@@ -862,10 +873,10 @@ body.modal-open .hud {
 }
 
 .modal-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-family: var(--font-small);
+  font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -899,10 +910,10 @@ body.modal-open .hud {
 }
 
 .profile-stat-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9.5px;
+  font-family: var(--font-small);
+  font-size: 9px;
   font-weight: 400;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -932,10 +943,10 @@ body.modal-open .hud {
 }
 
 .modal-section-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-family: var(--font-small);
+  font-size: 9.5px;
   font-weight: 400;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 18px;
@@ -998,10 +1009,10 @@ body.modal-open .hud {
   border-bottom: 1px solid color-mix(in srgb, var(--muted) 42%, transparent);
   border-radius: 0;
   padding: 6px 4px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
+  font-family: var(--font-small);
+  font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
   transition:
@@ -1015,7 +1026,7 @@ body.modal-open .hud {
   background: transparent;
   color: var(--ink);
   border-bottom-color: color-mix(in srgb, var(--ink) 65%, transparent);
-  letter-spacing: 0.3em;
+  letter-spacing: 0.22em;
   transform: translateY(-1px);
 }
 
@@ -1056,4 +1067,195 @@ body.modal-open .hud {
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+}
+
+@font-face {
+  font-family: "Lower_case";
+  src: url("/font/Michroma.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.dex-owner-tooltip {
+  position: fixed;
+  z-index: 160;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px)) scale(0.95);
+  opacity: 0;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: var(--modal-mid);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  font-family: var(--font-small);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.dex-owner-tooltip.show {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 12px)) scale(1);
+}
+
+.dex-owner-tooltip .tip-owner-line {
+  line-height: 1.25;
+}
+
+.dex-owner-tooltip .tip-via {
+  font-size: 9px;
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+/* Roaming Follower Strip at Bottom of Trainer Profile Page */
+.modal-follower-wrap {
+  width: 100vw;
+  max-width: 100vw;
+  margin-top: auto;
+  padding-top: 26px;
+}
+
+.modal-follower-stage {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 0;
+  /* Fine crystalline snow grain + subtle frost drift */
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle at 14% 88%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 31% 78%, rgba(214, 244, 255, 0.18) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 57% 84%, rgba(255, 255, 255, 0.24) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 79% 76%, rgba(205, 240, 255, 0.18) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 92% 90%, rgba(255, 255, 255, 0.20) 0 1px, transparent 1.6px),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in srgb, var(--ink) 4%, transparent) 62%,
+      rgba(220, 243, 255, 0.14) 86%,
+      rgba(236, 250, 255, 0.28) 100%
+    );
+  background-size: 96px 48px, 128px 54px, 112px 46px, 144px 52px, 84px 44px, 100% 100%;
+  user-select: none;
+}
+
+/* Layered snow drift bank with packed snow grain & ice facet highlights */
+.modal-follower-stage::before {
+  content: '';
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 0;
+  height: 22px;
+  background:
+    /* Fine packed snow stipple & ice sparkle texture */
+    radial-gradient(circle at 12% 38%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 28% 72%, rgba(190, 232, 255, 0.36) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 46% 30%, rgba(255, 255, 255, 0.50) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 67% 65%, rgba(255, 255, 255, 0.44) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 85% 42%, rgba(210, 242, 255, 0.48) 0 1.1px, transparent 1.8px),
+    /* Soft undulating snow drifts */
+    radial-gradient(60% 100% at 18% 100%, rgba(240, 250, 255, 0.34) 0%, rgba(220, 242, 255, 0.14) 62%, transparent 100%),
+    radial-gradient(55% 100% at 52% 100%, rgba(245, 252, 255, 0.38) 0%, rgba(220, 242, 255, 0.16) 65%, transparent 100%),
+    radial-gradient(60% 100% at 84% 100%, rgba(240, 250, 255, 0.34) 0%, rgba(220, 242, 255, 0.14) 62%, transparent 100%),
+    linear-gradient(180deg, rgba(226, 245, 255, 0.10) 0%, rgba(242, 251, 255, 0.32) 100%);
+  background-size: 24px 14px, 32px 16px, 28px 14px, 36px 18px, 30px 15px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  border-top: 1px solid rgba(235, 248, 255, 0.28);
+  box-shadow:
+    0 -4px 18px rgba(185, 232, 255, 0.16),
+    inset 0 2px 8px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Textured snowy ground crust line */
+.modal-follower-stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  height: 2px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.62) 0 6px,
+      rgba(215, 244, 255, 0.34) 6px 11px,
+      rgba(245, 252, 255, 0.54) 11px 19px,
+      rgba(195, 235, 255, 0.28) 19px 25px
+    );
+  box-shadow: 0 0 10px rgba(210, 242, 255, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.follower-walker {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  will-change: transform;
+  z-index: 2;
+}
+
+.follower-walker .best-star-badge {
+  top: -2px;
+  right: 2px;
+  width: 13px;
+  height: 13px;
+}
+
+.follower-sprite {
+  width: 52px;
+  height: 52px;
+  display: block;
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+  background-position: 0% 0%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.58));
+  transition: transform 0.16s ease-out, filter 0.22s ease;
+}
+
+/* Fallback single-frame image if a Dex ID isn't present in ./followersprites/ */
+.follower-walker.is-fallback img {
+  max-width: 48px;
+  max-height: 48px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.58));
+  transition: transform 0.16s ease-out, filter 0.22s ease;
+}
+
+.follower-walker:hover {
+  z-index: 6;
+}
+
+.follower-walker:hover .follower-sprite,
+.follower-walker.is-fallback:hover img {
+  filter:
+    brightness(1.15)
+    drop-shadow(0 0 10px rgba(185, 235, 255, 0.5))
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
 }
