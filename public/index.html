@@ -6,6 +6,7 @@
   <title>Winter — Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -149,8 +150,9 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-family: inherit;
-      font-size: 10px;
+      font-family: var(--font-small);
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
       display: flex;
       align-items: center;
       gap: 5px;
@@ -211,8 +213,9 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-family: inherit;
-      font-size: 10.5px;
+      font-family: var(--font-small);
+      font-size: 10px;
+      letter-spacing: 0.04em;
       padding: 5px 8px;
       border-radius: 2px;
       cursor: pointer;
@@ -308,6 +311,8 @@
       user-select: none;
       overflow: visible;
       contain: layout style;
+      content-visibility: auto;
+      contain-intrinsic-size: 84px 84px;
       transition: transform 0.22s var(--ease);
     }
 
@@ -378,48 +383,6 @@
         drop-shadow(0 8px 18px rgba(139, 224, 255, 0.42));
     }
 
-    /* 1.5s Delayed Owner Tooltip (vertical stacked owners, no Pokémon name) */
-    .dex-owner-tooltip {
-      position: fixed;
-      z-index: 160;
-      pointer-events: none;
-      transform: translate(-50%, calc(-100% - 8px)) scale(0.95);
-      opacity: 0;
-      padding: 6px 11px;
-      border-radius: 10px;
-      background: var(--modal-bg);
-      border: 1px solid var(--line-hi);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.015em;
-      color: var(--ink);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      white-space: nowrap;
-      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
-    }
-
-    .dex-owner-tooltip.show {
-      opacity: 1;
-      transform: translate(-50%, calc(-100% - 12px)) scale(1);
-    }
-
-    .dex-owner-tooltip .tip-owner-line {
-      line-height: 1.25;
-    }
-
-    .dex-owner-tooltip .tip-via {
-      font-size: 9.5px;
-      color: var(--muted);
-      margin-left: 3px;
-    }
-
     /* Right-Side Subtle Progress Bar with Vertical Text */
     .dex-progress-rail {
       position: fixed;
@@ -442,9 +405,9 @@
     .dex-vert-label {
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-family: var(--font-small);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
       opacity: 0.85;
@@ -470,6 +433,84 @@
       background: linear-gradient(180deg, #b8f2ff 0%, #8be0ff 60%, color-mix(in srgb, var(--ink) 55%, #8be0ff) 100%);
       box-shadow: 0 0 10px rgba(139, 224, 255, 0.55);
       transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =====================================================================
+       CLEAN LAYERED ARCTIC SNOWGROUND ON TRAINER CARD MODAL
+       ===================================================================== */
+    .modal-follower-stage {
+      position: relative;
+      height: 118px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .snowground-terrain {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 54px;
+      display: block;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .follower-actors-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .follower-walker {
+      position: absolute;
+      left: 0;
+      bottom: 16px;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    /* Soft snow indentation & contact shadow beneath each walker */
+    .follower-walker::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(22, 46, 74, 0.44) 0%,
+        rgba(46, 86, 126, 0.22) 55%,
+        transparent 78%
+      );
+      z-index: 0;
+      pointer-events: none;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .follower-walker:hover::after {
+      transform: translateX(-50%) scale(1.14);
+      opacity: 0.95;
+    }
+
+    .follower-walker .follower-sprite,
+    .follower-walker img {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 3px 6px rgba(10, 24, 42, 0.35));
     }
 
     @media (max-width: 960px) {
@@ -591,24 +632,26 @@
 
   <script>
     (async function initWinterShowcase() {
+      'use strict';
+
       const GEN5_ANIM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/shiny/';
       const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
       const FALLBACK_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/';
+      const FOLLOWER_SPRITES_DIRS = ['./followersprites/', './followersprites2/'];
       const TOTAL_DEX = 649;
+      const CACHE_PREFIX = 'winter_pokeapi_v1_';
 
       let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [] };
       try {
         const res = await fetch('/api/data', { cache: 'no-store' });
-        if (res.ok) {
-          DATA = await res.json();
-        }
+        if (res.ok) DATA = await res.json();
       } catch (_) {
         // Fallback to window.WINTER_DATA
       }
 
-      const SHOWCASES = DATA.showcases || [];
-      const THEMES = DATA.themes || [];
-      const CATEGORIES = [...(DATA.categories || [])];
+      const SHOWCASES = Array.isArray(DATA.showcases) ? DATA.showcases : [];
+      const THEMES = Array.isArray(DATA.themes) ? DATA.themes : [];
+      const CATEGORIES = Array.isArray(DATA.categories) ? [...DATA.categories] : [];
 
       const hasDexCat = CATEGORIES.some(c => {
         const id = String(c.id || '').toLowerCase();
@@ -621,17 +664,24 @@
 
       const OWNED_BY_DEX = new Map();
       const DEX_KNOWN_NAME = new Map();
-      SHOWCASES.forEach(s => {
-        (s.shinies || []).forEach(mon => {
+      for (let i = 0; i < SHOWCASES.length; i++) {
+        const s = SHOWCASES[i];
+        const shinies = s.shinies || [];
+        for (let j = 0; j < shinies.length; j++) {
+          const mon = shinies[j];
           const dex = Number(mon.dex);
-          if (!dex) return;
+          if (!dex) continue;
           if (mon.name && !DEX_KNOWN_NAME.has(dex)) {
             DEX_KNOWN_NAME.set(dex, mon.name);
           }
-          if (!OWNED_BY_DEX.has(dex)) OWNED_BY_DEX.set(dex, new Set());
-          OWNED_BY_DEX.get(dex).add(s.member);
-        });
-      });
+          let set = OWNED_BY_DEX.get(dex);
+          if (!set) {
+            set = new Set();
+            OWNED_BY_DEX.set(dex, set);
+          }
+          set.add(s.member);
+        }
+      }
 
       const G5_PALETTE = [
         { color: '#ffffff', glow: 'rgba(255, 255, 255, 0.95)' },
@@ -647,32 +697,67 @@
         { x:  24, y:  20, sz: 12, del: 0.90, dur: 1.05 }
       ];
 
-      const BEST_STAR_BADGE = `
-        <span class="best-star-badge" title="Best Shiny" aria-label="Best Shiny">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/>
-            <path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/>
-          </svg>
-        </span>
+      const BEST_STAR_BADGE = `<span class="best-star-badge" title="Best Shiny" aria-label="Best Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
+
+      const SNOWGROUND_SVG = `
+        <svg class="snowground-terrain" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="snowFarGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8bb8db" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#487196" stop-opacity="0.16"/>
+            </linearGradient>
+            <linearGradient id="snowMidGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d8f0ff" stop-opacity="0.88"/>
+              <stop offset="48%" stop-color="#a8cde8" stop-opacity="0.84"/>
+              <stop offset="100%" stop-color="#6c96bd" stop-opacity="0.88"/>
+            </linearGradient>
+            <linearGradient id="snowFrontGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f5fbff" stop-opacity="0.98"/>
+              <stop offset="32%" stop-color="#dff2ff" stop-opacity="0.96"/>
+              <stop offset="78%" stop-color="#b4d5ee" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#87b0d4" stop-opacity="0.96"/>
+            </linearGradient>
+            <linearGradient id="snowCrestHighlight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25"/>
+              <stop offset="28%" stop-color="#ffffff" stop-opacity="0.92"/>
+              <stop offset="52%" stop-color="#bdeaff" stop-opacity="0.72"/>
+              <stop offset="80%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.3"/>
+            </linearGradient>
+          </defs>
+          <!-- Distant frosted drift -->
+          <path d="M0,44 C95,28 190,46 295,34 C410,21 515,43 630,30 C705,22 760,34 800,38 L800,90 L0,90 Z" fill="url(#snowFarGrad)"/>
+          <!-- Midground snowbank -->
+          <path d="M0,54 C115,40 225,58 345,45 C465,33 585,55 700,43 C745,39 778,45 800,48 L800,90 L0,90 Z" fill="url(#snowMidGrad)"/>
+          <!-- Soft shadow contour under foreground drift -->
+          <path d="M0,63 C130,52 255,67 390,56 C525,45 660,64 800,54 L800,90 L0,90 Z" fill="rgba(54, 90, 126, 0.26)"/>
+          <!-- Main foreground snowground where followers walk -->
+          <path d="M0,65 C135,55 260,69 395,58 C530,48 665,66 800,57 L800,90 L0,90 Z" fill="url(#snowFrontGrad)"/>
+          <!-- Crisp icy crest rim -->
+          <path d="M0,65 C135,55 260,69 395,58 C530,48 665,66 800,57" fill="none" stroke="url(#snowCrestHighlight)" stroke-width="2.1"/>
+        </svg>
       `;
 
-      const track = document.getElementById('track');
-      const dexStage = document.getElementById('dexStage');
-      const dexHeroHead = document.getElementById('dexHeroHead');
-      const dexGrid = document.getElementById('dexGrid');
-      const dexEmptyMsg = document.getElementById('dexEmptyMsg');
-      const dexOwnerTooltip = document.getElementById('dexOwnerTooltip');
-      const dexVertCount = document.getElementById('dexVertCount');
-      const dexVertPct = document.getElementById('dexVertPct');
-      const dexProgressFill = document.getElementById('dexProgressFill');
-      const modal = document.getElementById('modal');
-      const modalCard = document.getElementById('modalCard');
-      const sparkleFx = document.getElementById('gen5SparkleFx');
-      const wheelEl = document.getElementById('wheel');
-      const themeMenu = document.getElementById('themeMenu');
+      const $ = id => document.getElementById(id);
+      const track = $('track');
+      const dexStage = $('dexStage');
+      const dexHeroHead = $('dexHeroHead');
+      const dexGrid = $('dexGrid');
+      const dexOwnerTooltip = $('dexOwnerTooltip');
+      const dexVertCount = $('dexVertCount');
+      const dexVertPct = $('dexVertPct');
+      const dexProgressFill = $('dexProgressFill');
+      const modal = $('modal');
+      const modalCard = $('modalCard');
+      const sparkleFx = $('gen5SparkleFx');
+      const wheelEl = $('wheel');
+      const themeMenu = $('themeMenu');
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const escapeAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const escapeAttr = s => (s == null ? '' : String(s))
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;');
 
       themeMenu.innerHTML = THEMES.map((t, i) => `
         <button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}">
@@ -686,26 +771,17 @@
         </button>
       `).join('');
 
-      const renderSpriteImg = mon => `
-        ${mon.best ? BEST_STAR_BADGE : ''}
-        <img
-          src="${GEN5_ANIM}${mon.dex}.gif"
-          data-dex="${mon.dex}"
-          alt="Shiny ${escapeAttr(mon.name)}"
-          loading="lazy"
-          decoding="async"
-        />
-      `;
+      const renderSpriteImg = mon => `${mon.best ? BEST_STAR_BADGE : ''}<img src="${GEN5_ANIM}${mon.dex}.gif" data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />`;
 
       track.innerHTML =
         SHOWCASES.map((s, idx) => `
           <article class="card group" data-idx="${escapeAttr(s.idx || String(idx + 1).padStart(2, '0'))}">
             <header class="showcase-head">
               <h2 class="showcase-name font-display">${escapeAttr(s.member)}</h2>
-              <span class="showcase-count font-mono">${s.shinies.length} Shinies</span>
+              <span class="showcase-count font-mono">${(s.shinies || []).length} Shinies</span>
             </header>
             <div class="trophy-grid">
-              ${s.shinies.map(mon => `
+              ${(s.shinies || []).map(mon => `
                 <div class="trophy-cell" title="${escapeAttr(mon.name)}">
                   ${renderSpriteImg(mon)}
                   <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
@@ -717,7 +793,7 @@
 
       document.addEventListener('error', e => {
         const img = e.target;
-        if (img.tagName !== 'IMG' || !img.dataset.dex) return;
+        if (!img || img.tagName !== 'IMG' || !img.dataset.dex) return;
         const dex = img.dataset.dex;
         const step = Number(img.dataset.fallback || 0);
         if (step === 0) {
@@ -728,6 +804,37 @@
           img.src = `${FALLBACK_SPRITE}${dex}.png`;
         }
       }, true);
+
+      /* =====================================================================
+         PERSISTENT STORAGE + CONCURRENCY-LIMITED FETCH HELPERS
+         ===================================================================== */
+      function readLocalCache(key) {
+        try {
+          const raw = localStorage.getItem(CACHE_PREFIX + key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function writeLocalCache(key, value) {
+        try {
+          localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(value));
+        } catch (_) {}
+      }
+
+      async function mapWithConcurrency(items, limit, worker) {
+        const results = new Array(items.length);
+        let cursor = 0;
+        const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+          while (cursor < items.length) {
+            const idx = cursor++;
+            results[idx] = await worker(items[idx], idx);
+          }
+        });
+        await Promise.all(runners);
+        return results;
+      }
 
       /* =====================================================================
          OPTIMIZED SHINY DEX (SPECIES DEX · LINE DEX ONLY)
@@ -741,7 +848,7 @@
       let dexBuilt = false;
       let dexNamesLoaded = false;
       let lineDataLoaded = false;
-      let activeDexFilter = 'species'; // 'species' | 'line'
+      let activeDexFilter = 'species';
       let speciesCaughtCount = 0;
       let lineCaughtCount = 0;
       let returnAnimTimer = null;
@@ -803,12 +910,20 @@
         updateDexProgressUI();
       }
 
-      async function fetchJsonCached(url, cacheMap) {
+      async function fetchJsonCached(url, cacheMap, storageKey) {
         if (cacheMap.has(url)) return cacheMap.get(url);
+        if (storageKey) {
+          const stored = readLocalCache(storageKey);
+          if (stored) {
+            cacheMap.set(url, stored);
+            return stored;
+          }
+        }
         try {
           const r = await fetch(url);
           const data = r.ok ? await r.json() : null;
           cacheMap.set(url, data);
+          if (data && storageKey) writeLocalCache(storageKey, data);
           return data;
         } catch (_) {
           cacheMap.set(url, null);
@@ -828,43 +943,52 @@
           return;
         }
 
-        const speciesList = await Promise.all(
-          caughtDexIds.map(dex =>
-            fetchJsonCached(`https://pokeapi.co/api/v2/pokemon-species/${dex}`, speciesCache)
-          )
-        );
+        const speciesChainUrls = await mapWithConcurrency(caughtDexIds, 12, async dex => {
+          const sp = await fetchJsonCached(
+            `https://pokeapi.co/api/v2/pokemon-species/${dex}`,
+            speciesCache,
+            `sp_chain_${dex}`
+          );
+          if (!sp) return null;
+          const compact = { id: sp.id, evolution_chain: { url: sp.evolution_chain?.url || '' } };
+          writeLocalCache(`sp_chain_${dex}`, compact);
+          return { dex, chainUrl: compact.evolution_chain.url };
+        });
 
         const uniqueChainUrls = Array.from(
-          new Set(speciesList.map(sp => sp?.evolution_chain?.url).filter(Boolean))
-        );
-
-        const chainsList = await Promise.all(
-          uniqueChainUrls.map(url => fetchJsonCached(url, chainCache))
+          new Set(speciesChainUrls.map(item => item?.chainUrl).filter(Boolean))
         );
 
         const membersByChainUrl = new Map();
-        for (let i = 0; i < uniqueChainUrls.length; i++) {
-          const chainData = chainsList[i];
-          if (!chainData?.chain) continue;
+        await mapWithConcurrency(uniqueChainUrls, 10, async url => {
+          const chainIdMatch = url.match(/\/evolution-chain\/(\d+)\/?$/);
+          const chainKey = chainIdMatch ? `chain_ids_${chainIdMatch[1]}` : null;
+          const cachedIds = chainKey ? readLocalCache(chainKey) : null;
+          if (Array.isArray(cachedIds)) {
+            membersByChainUrl.set(url, new Set(cachedIds));
+            return;
+          }
+          const chainData = await fetchJsonCached(url, chainCache, null);
+          if (!chainData?.chain) return;
           const ids = new Set();
           collectChainDexIds(chainData.chain, ids);
-          membersByChainUrl.set(uniqueChainUrls[i], ids);
-        }
+          membersByChainUrl.set(url, ids);
+          if (chainKey) writeLocalCache(chainKey, Array.from(ids));
+        });
 
-        for (let i = 0; i < speciesList.length; i++) {
-          const sp = speciesList[i];
-          const baseDex = Number(sp?.id);
-          const chainUrl = sp?.evolution_chain?.url;
-          if (!baseDex || !chainUrl) continue;
-          const baseOwners = OWNED_BY_DEX.get(baseDex);
-          const lineIds = membersByChainUrl.get(chainUrl);
+        for (let i = 0; i < speciesChainUrls.length; i++) {
+          const item = speciesChainUrls[i];
+          if (!item || !item.chainUrl) continue;
+          const baseOwners = OWNED_BY_DEX.get(item.dex);
+          const lineIds = membersByChainUrl.get(item.chainUrl);
           if (!baseOwners || !lineIds) continue;
 
           lineIds.forEach(memberDex => {
-            if (!LINE_OWNERS_BY_DEX.has(memberDex)) {
-              LINE_OWNERS_BY_DEX.set(memberDex, new Set());
+            let targetSet = LINE_OWNERS_BY_DEX.get(memberDex);
+            if (!targetSet) {
+              targetSet = new Set();
+              LINE_OWNERS_BY_DEX.set(memberDex, targetSet);
             }
-            const targetSet = LINE_OWNERS_BY_DEX.get(memberDex);
             baseOwners.forEach(owner => targetSet.add(owner));
           });
         }
@@ -873,11 +997,9 @@
         for (let i = 0; i < dexEntries.length; i++) {
           const entry = dexEntries[i];
           const lineOwners = LINE_OWNERS_BY_DEX.get(entry.dex);
-          const hasLine = Boolean(lineOwners && lineOwners.size > 0);
-          if (hasLine) {
+          if (lineOwners && lineOwners.size > 0) {
             newLineCount++;
             if (!entry.el.classList.contains('caught')) {
-              // Keep 'uncaught' so Species Dex stays silhouette; '.line-mode .line-only' overrides it in Line Dex
               entry.el.classList.add('line-only');
             }
           }
@@ -937,32 +1059,42 @@
         loadEvolutionLineMap();
       }
 
+      function applySpeciesNamesList(names) {
+        for (let idx = 0; idx < names.length && idx < dexEntries.length; idx++) {
+          const formatted = names[idx];
+          if (!formatted) continue;
+          const entry = dexEntries[idx];
+          entry.name = formatted;
+          entry.searchText = `${formatted.toLowerCase()} ${entry.owners.join(' ').toLowerCase()} ${entry.dex} ${String(entry.dex).padStart(3, '0')}`;
+          const img = entry.el.firstElementChild;
+          if (img) img.alt = `Shiny ${formatted}`;
+        }
+      }
+
       async function loadDexSpeciesNames() {
         if (dexNamesLoaded) return;
         dexNamesLoaded = true;
+        const cachedNames = readLocalCache('species_names_649');
+        if (Array.isArray(cachedNames) && cachedNames.length >= TOTAL_DEX) {
+          applySpeciesNamesList(cachedNames);
+          return;
+        }
         try {
           const res = await fetch(`https://pokeapi.co/api/v2/pokemon-species?limit=${TOTAL_DEX}`);
           if (!res.ok) return;
           const json = await res.json();
           const results = json.results || [];
-          for (let idx = 0; idx < results.length && idx < dexEntries.length; idx++) {
-            const entry = dexEntries[idx];
-            const formatted = results[idx].name
-              .split('-')
-              .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-              .join(' ');
-            entry.name = formatted;
-            entry.searchText = `${formatted.toLowerCase()} ${entry.owners.join(' ').toLowerCase()} ${entry.dex} ${String(entry.dex).padStart(3, '0')}`;
-            const img = entry.el.firstElementChild;
-            if (img) img.alt = `Shiny ${formatted}`;
-          }
+          const formattedList = results.slice(0, TOTAL_DEX).map(r =>
+            r.name.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ')
+          );
+          writeLocalCache('species_names_649', formattedList);
+          applySpeciesNamesList(formattedList);
         } catch (_) {}
       }
 
-      // Dex switcher (left-click cycle, right-click menu) — Species Dex <-> Line Dex
-      const dexWrap = document.getElementById('dexWrap');
-      const dexBtn = document.getElementById('dexBtn');
-      const dexName = document.getElementById('dexName');
+      const dexWrap = $('dexWrap');
+      const dexBtn = $('dexBtn');
+      const dexName = $('dexName');
       const dexOpts = Array.from(document.querySelectorAll('.dex-opt'));
       let dexTypeIdx = 0;
 
@@ -1018,7 +1150,6 @@
         return { owners: entry.owners, viaLine: false };
       }
 
-      /* 1.5-second hover timer to reveal owners */
       let ownerHoverTimer = null;
       let hoveredDexCard = null;
 
@@ -1073,7 +1204,373 @@
       window.addEventListener('scroll', hideOwnerTooltip, { passive: true });
 
       /* =====================================================================
-         GEN 5 SHINY SPARKLE HOVER FX (FOR COLORED / CAUGHT SPRITES)
+         BOTTOM FOLLOWER ROAMING STRIP (./followersprites/ & ./followersprites2/)
+         Driven by the unified master RAF loop for zero timer drift
+         ===================================================================== */
+      const SHEET_STEPS = ['0%', '33.3333%', '66.6667%', '100%'];
+      const DIR_ROW_Y = {
+        down: '0%',
+        left: '33.3333%',
+        right: '66.6667%',
+        up: '100%'
+      };
+      const FOLLOWER_GRAVITY = 360;
+
+      let followerActors = [];
+      let followerResizeObserver = null;
+      const missingSheetDexSet = new Set();
+      const verifiedSheetDexSet = new Set();
+      const resolvedSheetUrlByDex = new Map();
+      const inflightProbeByDex = new Map();
+
+      function stopFollowerRoam() {
+        followerActors = [];
+        if (followerResizeObserver) {
+          followerResizeObserver.disconnect();
+          followerResizeObserver = null;
+        }
+      }
+
+      function syncFollowerBounds(stageEl) {
+        if (!stageEl || !followerActors.length) return;
+        const stageW = stageEl.clientWidth || 720;
+        const pad = 14;
+        for (let i = 0; i < followerActors.length; i++) {
+          const a = followerActors[i];
+          const maxX = Math.max(pad, stageW - a.width - pad);
+          a.minX = pad;
+          a.maxX = maxX;
+          if (a.x < a.minX) a.x = a.minX;
+          if (a.x > a.maxX) a.x = a.maxX;
+        }
+      }
+
+      function applyActorSheetFrame(a) {
+        if (a.isFallback && a.fallbackImg) {
+          const flipX = a.dir === 'left' ? -1 : 1;
+          const liftY = a.hovered ? -2 : 0;
+          a.fallbackImg.style.transform = `scaleX(${flipX}) translateY(${liftY}px)`;
+          return;
+        }
+        const colX = SHEET_STEPS[a.frame & 3];
+        const rowY = DIR_ROW_Y[a.dir] || DIR_ROW_Y.down;
+        a.spriteEl.style.backgroundPosition = `${colX} ${rowY}`;
+        a.spriteEl.style.transform = a.hovered ? 'translateY(-2px)' : 'translateY(0px)';
+      }
+
+      function pickNextFollowerState(a) {
+        const roll = Math.random();
+        if (roll < 0.26) {
+          a.mode = 'pause';
+          a.speed = 0;
+          a.dir = Math.random() < 0.72 ? 'down' : (Math.random() < 0.5 ? 'left' : 'right');
+          a.stateTimer = 0.9 + Math.random() * 1.8;
+        } else if (roll < 0.72) {
+          a.mode = 'snow-walk';
+          if (Math.random() < 0.55) a.dir = Math.random() < 0.5 ? 'right' : 'left';
+          a.speed = 11 + Math.random() * 8;
+          a.stateTimer = 2.0 + Math.random() * 3.2;
+        } else if (roll < 0.90) {
+          a.mode = 'fast-walk';
+          if (Math.random() < 0.6) a.dir = Math.random() < 0.5 ? 'right' : 'left';
+          a.speed = 28 + Math.random() * 12;
+          a.stateTimer = 1.1 + Math.random() * 1.6;
+        } else {
+          a.mode = 'jump';
+          if (a.dir === 'down' || a.dir === 'up') {
+            a.dir = Math.random() < 0.5 ? 'right' : 'left';
+          }
+          a.speed = Math.random() < 0.4 ? 0 : (16 + Math.random() * 14);
+          a.jumpVy = -(105 + Math.random() * 35);
+          a.jumpY = 0;
+          a.hopsLeft = Math.random() < 0.35 ? 2 : 1;
+          a.stateTimer = 1.2;
+        }
+      }
+
+      function updateFollowerActors(dt, nowSec) {
+        if (prefersReducedMotion || !followerActors.length || !modal.classList.contains('open')) return;
+
+        for (let i = 0; i < followerActors.length; i++) {
+          const a = followerActors[i];
+
+          let frameInterval = a.idleFrameDur;
+          if (!a.hovered) {
+            if (a.mode === 'fast-walk') frameInterval = a.walkFrameDur * 0.68;
+            else if (a.mode === 'snow-walk' || a.mode === 'jump') frameInterval = a.walkFrameDur * 1.15;
+          }
+
+          a.frameAccum += dt;
+          if (a.frameAccum >= frameInterval) {
+            a.frameAccum %= frameInterval;
+            a.frame = (a.frame + 1) & 3;
+          }
+
+          if (a.hovered) {
+            a.dir = 'down';
+            a.jumpY = 0;
+            a.jumpVy = 0;
+            applyActorSheetFrame(a);
+            a.el.style.transform = `translate3d(${a.x.toFixed(1)}px, 0px, 0)`;
+            continue;
+          }
+
+          if (a.mode === 'jump') {
+            a.jumpY += a.jumpVy * dt;
+            a.jumpVy += FOLLOWER_GRAVITY * dt;
+
+            if (a.speed > 0) {
+              const vx = a.dir === 'left' ? -a.speed : a.speed;
+              a.x += vx * dt;
+              if (a.x <= a.minX) { a.x = a.minX; a.dir = 'right'; }
+              else if (a.x >= a.maxX) { a.x = a.maxX; a.dir = 'left'; }
+            }
+
+            if (a.jumpY >= 0) {
+              a.jumpY = 0;
+              a.hopsLeft -= 1;
+              if (a.hopsLeft > 0) {
+                a.jumpVy = -(90 + Math.random() * 25);
+              } else {
+                a.jumpVy = 0;
+                pickNextFollowerState(a);
+              }
+            }
+          } else {
+            a.stateTimer -= dt;
+            if (a.stateTimer <= 0) {
+              pickNextFollowerState(a);
+            }
+
+            if (a.mode === 'snow-walk' || a.mode === 'fast-walk') {
+              const paceFactor = a.mode === 'snow-walk'
+                ? (0.85 + 0.25 * Math.sin(nowSec * 4 + i))
+                : 1;
+              const vx = (a.dir === 'left' ? -a.speed : a.speed) * paceFactor;
+              a.x += vx * dt;
+
+              if (a.x <= a.minX) {
+                a.x = a.minX;
+                a.dir = 'right';
+              } else if (a.x >= a.maxX) {
+                a.x = a.maxX;
+                a.dir = 'left';
+              }
+            }
+          }
+
+          applyActorSheetFrame(a);
+          a.el.style.transform = `translate3d(${a.x.toFixed(1)}px, ${a.jumpY.toFixed(1)}px, 0)`;
+        }
+      }
+
+      function setActorSheetUrl(actor, sheetUrl) {
+        if (!actor || actor.isFallback || !actor.spriteEl) return;
+        actor.spriteEl.style.backgroundImage = `url('${sheetUrl}')`;
+      }
+
+      function switchActorToFallback(actor, mon) {
+        if (!actor.el.isConnected || actor.isFallback) return;
+        actor.isFallback = true;
+        actor.el.classList.add('is-fallback');
+        if (actor.spriteEl) actor.spriteEl.remove();
+        const img = document.createElement('img');
+        img.src = `${GEN5_ANIM}${mon.dex}.gif`;
+        img.dataset.dex = String(mon.dex);
+        img.alt = `Shiny ${mon.name} follower`;
+        actor.el.appendChild(img);
+        actor.fallbackImg = img;
+        applyActorSheetFrame(actor);
+      }
+
+      function resolveFollowerSheetCandidates(dex) {
+        const d = String(dex);
+        const suffixes = [
+          '-b-s.png',
+          '_1-b-s.png',
+          '_2-b-s.png',
+          '-m-s.png',
+          '-f-s.png',
+          '-b-n.png',
+          '_1-b-n.png',
+          '_2-b-n.png',
+          '-m-n.png',
+          '-f-n.png'
+        ];
+        const urls = [];
+        for (let s = 0; s < suffixes.length; s++) {
+          for (let f = 0; f < FOLLOWER_SPRITES_DIRS.length; f++) {
+            const dir = FOLLOWER_SPRITES_DIRS[f].replace(/\/?$/, '/');
+            urls.push(`${dir}${d}${suffixes[s]}`);
+          }
+        }
+        return urls;
+      }
+
+      function probeFollowerSheetChain(dexKey, entries) {
+        if (resolvedSheetUrlByDex.has(dexKey)) {
+          const cachedUrl = resolvedSheetUrlByDex.get(dexKey);
+          for (let i = 0; i < entries.length; i++) {
+            setActorSheetUrl(entries[i].actor, cachedUrl);
+          }
+          return;
+        }
+
+        if (missingSheetDexSet.has(dexKey)) {
+          for (let i = 0; i < entries.length; i++) {
+            switchActorToFallback(entries[i].actor, entries[i].mon);
+          }
+          return;
+        }
+
+        let waiters = inflightProbeByDex.get(dexKey);
+        if (waiters) {
+          for (let i = 0; i < entries.length; i++) waiters.push(entries[i]);
+          return;
+        }
+
+        waiters = [...entries];
+        inflightProbeByDex.set(dexKey, waiters);
+
+        const candidates = resolveFollowerSheetCandidates(dexKey);
+        let attempt = 0;
+
+        function finishWithUrl(foundUrl) {
+          inflightProbeByDex.delete(dexKey);
+          if (foundUrl) {
+            verifiedSheetDexSet.add(dexKey);
+            resolvedSheetUrlByDex.set(dexKey, foundUrl);
+            for (let i = 0; i < waiters.length; i++) {
+              setActorSheetUrl(waiters[i].actor, foundUrl);
+            }
+          } else {
+            missingSheetDexSet.add(dexKey);
+            for (let i = 0; i < waiters.length; i++) {
+              switchActorToFallback(waiters[i].actor, waiters[i].mon);
+            }
+          }
+        }
+
+        function tryNext() {
+          if (attempt >= candidates.length) {
+            finishWithUrl(null);
+            return;
+          }
+          const url = candidates[attempt++];
+          const probe = new Image();
+          probe.onload = () => finishWithUrl(url);
+          probe.onerror = tryNext;
+          probe.src = url;
+        }
+
+        tryNext();
+      }
+
+      function initFollowerRoam(shinies) {
+        stopFollowerRoam();
+        const stageEl = $('modalFollowerStage');
+        if (!stageEl || !Array.isArray(shinies) || !shinies.length) return;
+
+        const primaryDir = FOLLOWER_SPRITES_DIRS[0].replace(/\/?$/, '/');
+
+        stageEl.innerHTML = `
+          ${SNOWGROUND_SVG}
+          <div class="follower-actors-layer">
+            ${shinies.map((mon, idx) => {
+              const initialUrl = resolvedSheetUrlByDex.get(String(mon.dex)) || `${primaryDir}${mon.dex}-b-s.png`;
+              return `
+                <div class="follower-walker" data-walker-idx="${idx}" title="${escapeAttr(mon.name)}">
+                  ${mon.best ? BEST_STAR_BADGE : ''}
+                  <span
+                    class="follower-sprite"
+                    style="background-image: url('${initialUrl}');"
+                    role="img"
+                    aria-label="Shiny ${escapeAttr(mon.name)} follower"
+                  ></span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const stageW = stageEl.clientWidth || 720;
+        const walkerEls = Array.from(stageEl.querySelectorAll('.follower-walker'));
+        const actorsByDex = new Map();
+
+        followerActors = walkerEls.map((el, idx) => {
+          const mon = shinies[idx];
+          const dexKey = String(mon.dex);
+          const spriteEl = el.querySelector('.follower-sprite');
+          const width = 56;
+          const minX = 14;
+          const maxX = Math.max(minX, stageW - width - 14);
+          const span = Math.max(1, maxX - minX);
+          const startX = minX + ((idx * 89 + Math.random() * 56) % span);
+          const startDir = Math.random() < 0.5 ? 'right' : 'left';
+
+          const actor = {
+            el,
+            spriteEl,
+            fallbackImg: null,
+            isFallback: false,
+            x: startX,
+            minX,
+            maxX,
+            width,
+            dir: startDir,
+            speed: 13 + Math.random() * 7,
+            frame: idx & 3,
+            frameAccum: Math.random() * 0.16,
+            walkFrameDur: 0.18 + Math.random() * 0.04,
+            idleFrameDur: 0.28 + Math.random() * 0.06,
+            mode: Math.random() < 0.75 ? 'snow-walk' : 'pause',
+            stateTimer: 1.4 + Math.random() * 2.6,
+            jumpY: 0,
+            jumpVy: 0,
+            hopsLeft: 0,
+            hovered: false
+          };
+
+          if (resolvedSheetUrlByDex.has(dexKey)) {
+            setActorSheetUrl(actor, resolvedSheetUrlByDex.get(dexKey));
+          } else if (missingSheetDexSet.has(dexKey)) {
+            switchActorToFallback(actor, mon);
+          } else {
+            let list = actorsByDex.get(dexKey);
+            if (!list) {
+              list = [];
+              actorsByDex.set(dexKey, list);
+            }
+            list.push({ actor, mon });
+          }
+
+          el.addEventListener('pointerenter', () => {
+            actor.hovered = true;
+            applyActorSheetFrame(actor);
+          });
+          el.addEventListener('pointerleave', () => {
+            actor.hovered = false;
+            actor.dir = Math.random() < 0.5 ? 'right' : 'left';
+            actor.stateTimer = 0.7 + Math.random() * 1.4;
+          });
+
+          actor.el.style.transform = `translate3d(${actor.x.toFixed(1)}px, 0, 0)`;
+          applyActorSheetFrame(actor);
+          return actor;
+        });
+
+        actorsByDex.forEach((entries, dexKey) => {
+          probeFollowerSheetChain(dexKey, entries);
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+          followerResizeObserver = new ResizeObserver(() => syncFollowerBounds(stageEl));
+          followerResizeObserver.observe(stageEl);
+        }
+      }
+
+      /* =====================================================================
+         GEN 5 SHINY SPARKLE HOVER FX
          ===================================================================== */
       let activeSparkleCell = null;
 
@@ -1110,18 +1607,20 @@
           const star = document.createElement('span');
           star.className = 'g5-star ring-burst';
           const angle = (Math.PI * 2 * i) / ringCount - Math.PI / 2;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
           const midR = 24;
-          const peakR = 36 + (i % 2) * 5;
-          const endR = 42 + (i % 2) * 5;
-          const tint = G5_PALETTE[i % G5_PALETTE.length];
-          const size = i % 2 === 0 ? 15 : 11;
+          const peakR = 36 + (i & 1) * 5;
+          const endR = 42 + (i & 1) * 5;
+          const tint = G5_PALETTE[i & 3];
+          const size = (i & 1) === 0 ? 15 : 11;
 
-          star.style.setProperty('--mx', `${(Math.cos(angle) * midR).toFixed(1)}px`);
-          star.style.setProperty('--my', `${(Math.sin(angle) * midR).toFixed(1)}px`);
-          star.style.setProperty('--tx', `${(Math.cos(angle) * peakR).toFixed(1)}px`);
-          star.style.setProperty('--ty', `${(Math.sin(angle) * peakR).toFixed(1)}px`);
-          star.style.setProperty('--ex', `${(Math.cos(angle) * endR).toFixed(1)}px`);
-          star.style.setProperty('--ey', `${(Math.sin(angle) * endR).toFixed(1)}px`);
+          star.style.setProperty('--mx', `${(cos * midR).toFixed(1)}px`);
+          star.style.setProperty('--my', `${(sin * midR).toFixed(1)}px`);
+          star.style.setProperty('--tx', `${(cos * peakR).toFixed(1)}px`);
+          star.style.setProperty('--ty', `${(sin * peakR).toFixed(1)}px`);
+          star.style.setProperty('--ex', `${(cos * endR).toFixed(1)}px`);
+          star.style.setProperty('--ey', `${(sin * endR).toFixed(1)}px`);
           star.style.setProperty('--sz', `${size}px`);
           star.style.setProperty('--sc', tint.color);
           star.style.setProperty('--glow', tint.glow);
@@ -1132,9 +1631,10 @@
           frag.appendChild(star);
         }
 
-        AMBIENT_SPARKLE_COORDS.forEach((pt, idx) => {
+        for (let idx = 0; idx < AMBIENT_SPARKLE_COORDS.length; idx++) {
+          const pt = AMBIENT_SPARKLE_COORDS[idx];
           const orb = document.createElement('span');
-          const tint = G5_PALETTE[(idx + 1) % G5_PALETTE.length];
+          const tint = G5_PALETTE[(idx + 1) & 3];
           orb.className = 'g5-star orbit-loop';
           orb.style.setProperty('--ox', `${pt.x}px`);
           orb.style.setProperty('--oy', `${pt.y}px`);
@@ -1144,7 +1644,7 @@
           orb.style.setProperty('--del', `${pt.del}s`);
           orb.style.setProperty('--dur', `${pt.dur}s`);
           frag.appendChild(orb);
-        });
+        }
 
         sparkleFx.replaceChildren(frag);
       }
@@ -1171,9 +1671,11 @@
         data: s,
         el: cards[idx],
         head: cards[idx].querySelector('.showcase-head'),
-        searchText: `${s.member} ${s.profile?.rank || ''} ${s.shinies.map(m => m.name).join(' ')}`.toLowerCase()
+        visible: true,
+        baseMidX: 0,
+        searchText: `${s.member} ${s.profile?.rank || ''} ${(s.shinies || []).map(m => m.name).join(' ')}`.toLowerCase()
       }));
-      const emptyMsg = document.getElementById('emptyMsg');
+      const emptyMsg = $('emptyMsg');
 
       let currentX = 0;
       let isGrid = false;
@@ -1183,10 +1685,19 @@
       let filterTimer = null;
       let lastTime = performance.now();
 
+      function cacheCardHorizontalPositions() {
+        if (isGrid || isDexMode) return;
+        for (let i = 0; i < cardEntries.length; i++) {
+          const entry = cardEntries[i];
+          if (!entry.visible) continue;
+          entry.baseMidX = entry.el.offsetLeft + entry.el.offsetWidth * 0.5;
+        }
+      }
+
       /* =====================================================================
          AMBIENT SNOWFALL + SUBTLE DRIP FROM "SHINY DEX" HEADING
          ===================================================================== */
-      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCanvas = $('snowCanvas');
       const snowCtx = snowCanvas.getContext('2d', { alpha: true });
       let snowW = 0;
       let snowH = 0;
@@ -1196,6 +1707,7 @@
       let titleDripAccum = 0;
       const MAX_BURST_FLAKES = 450;
       const MAX_TITLE_FLAKES = 22;
+      const TWO_PI = Math.PI * 2;
 
       function initSnow() {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -1207,14 +1719,14 @@
 
         const count = prefersReducedMotion ? 0 : Math.min(88, Math.max(44, Math.round((snowW * snowH) / 24000)));
         snowFlakes = Array.from({ length: count }, (_, idx) => {
-          const isSoftFlake = idx % 4 === 0;
+          const isSoftFlake = (idx & 3) === 0;
           return {
             x: Math.random() * snowW,
             y: Math.random() * snowH,
             r: isSoftFlake ? (1.8 + Math.random() * 1.4) : (0.9 + Math.random() * 1.4),
             vy: isSoftFlake ? (14 + Math.random() * 14) : (18 + Math.random() * 22),
             vx: -6 + Math.random() * 12,
-            phase: Math.random() * Math.PI * 2,
+            phase: Math.random() * TWO_PI,
             sway: 10 + Math.random() * 14,
             alpha: isSoftFlake ? (0.18 + Math.random() * 0.16) : (0.24 + Math.random() * 0.24)
           };
@@ -1251,7 +1763,7 @@
           vx: svx,
           vy: svy,
           r: 1.0 + Math.random() * 1.4,
-          phase: Math.random() * Math.PI * 2,
+          phase: Math.random() * TWO_PI,
           sway: 6 + Math.random() * 8,
           alpha: 0.42 + Math.random() * 0.28,
           age: 0,
@@ -1267,7 +1779,7 @@
         if (prefersReducedMotion) return;
         const count = 26;
         for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const angle = (TWO_PI * i) / count + (Math.random() - 0.5) * 0.45;
           const speed = 55 + Math.random() * 195;
           snowBursts.push({
             x: cx + (Math.random() - 0.5) * 6,
@@ -1276,7 +1788,7 @@
             vy: Math.sin(angle) * speed - (16 + Math.random() * 22),
             fallSpeed: 18 + Math.random() * 24,
             r: 1.1 + Math.random() * 2.1,
-            phase: Math.random() * Math.PI * 2,
+            phase: Math.random() * TWO_PI,
             sway: 12 + Math.random() * 16,
             alpha: 0.38 + Math.random() * 0.42,
             age: 0
@@ -1294,8 +1806,6 @@
       });
 
       function updateAndDrawSnow(dt, nowSec) {
-        if (document.hidden) return;
-
         if (isDexMode && !prefersReducedMotion) {
           titleDripAccum += dt;
           if (titleDripAccum >= 0.34) {
@@ -1322,7 +1832,7 @@
           }
 
           snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.arc(f.x, f.y, f.r, 0, TWO_PI);
           snowCtx.fillStyle = `rgba(236, 247, 255, ${f.alpha.toFixed(3)})`;
           snowCtx.fill();
         }
@@ -1342,7 +1852,7 @@
             const a = t.alpha * fadeIn * lifeRatio;
 
             snowCtx.beginPath();
-            snowCtx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+            snowCtx.arc(t.x, t.y, t.r, 0, TWO_PI);
             snowCtx.fillStyle = `rgba(232, 248, 255, ${a.toFixed(3)})`;
             snowCtx.fill();
           }
@@ -1367,7 +1877,7 @@
             const a = b.alpha * fadeIn;
 
             snowCtx.beginPath();
-            snowCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            snowCtx.arc(b.x, b.y, b.r, 0, TWO_PI);
             snowCtx.fillStyle = `rgba(240, 249, 255, ${a.toFixed(3)})`;
             snowCtx.fill();
           }
@@ -1382,40 +1892,51 @@
           document.body.style.height = 'auto';
           return;
         }
+        cacheCardHorizontalPositions();
         const maxScroll = Math.max(0, track.scrollWidth - window.innerWidth);
         document.body.style.height = `${maxScroll + window.innerHeight}px`;
       }
 
       function tick(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
         lastTime = now;
 
-        if (!isGrid && !isDexMode) {
-          const targetScroll = window.scrollY;
-          const delta = targetScroll - currentX;
+        if (!document.hidden) {
+          const nowSec = now * 0.001;
 
-          if (Math.abs(delta) > 0.05) {
-            const factor = 1 - Math.exp(-7.5 * dt);
-            currentX += delta * factor;
-            if (Math.abs(targetScroll - currentX) < 0.05) currentX = targetScroll;
+          if (!isGrid && !isDexMode) {
+            const targetScroll = window.scrollY;
+            const delta = targetScroll - currentX;
 
-            track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
+            if (Math.abs(delta) > 0.05) {
+              const factor = 1 - Math.exp(-7.5 * dt);
+              currentX += delta * factor;
+              if (Math.abs(targetScroll - currentX) < 0.05) currentX = targetScroll;
 
-            const mid = window.innerWidth * 0.52;
-            for (let i = 0; i < cardEntries.length; i++) {
-              const entry = cardEntries[i];
-              if (entry.el.style.display === 'none') continue;
-              const r = entry.el.getBoundingClientRect();
-              const shift = Math.max(-14, Math.min(14, (mid - (r.left + r.width * 0.5)) * 0.02));
-              entry.head.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+              track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
+
+              const mid = snowW * 0.52;
+              for (let i = 0; i < cardEntries.length; i++) {
+                const entry = cardEntries[i];
+                if (!entry.visible) continue;
+                const screenMidX = entry.baseMidX - currentX;
+                const shift = Math.max(-14, Math.min(14, (mid - screenMidX) * 0.02));
+                entry.head.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+              }
             }
           }
+
+          if (activeSparkleCell) updateSparkleAnchor();
+          updateFollowerActors(dt, nowSec);
+          updateAndDrawSnow(dt, nowSec);
         }
 
-        if (activeSparkleCell) updateSparkleAnchor();
-        updateAndDrawSnow(dt, now * 0.001);
         requestAnimationFrame(tick);
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) lastTime = performance.now();
+      });
 
       function applyFilter(smooth = true) {
         clearTimeout(filterTimer);
@@ -1434,9 +1955,11 @@
             let shown = 0;
             for (let i = 0; i < cardEntries.length; i++) {
               const entry = cardEntries[i];
-              const catOk = activeCat === 'all' || entry.data.cats.includes(activeCat);
+              const cats = entry.data.cats || [];
+              const catOk = activeCat === 'all' || cats.includes(activeCat);
               const qOk = !query || entry.searchText.includes(query);
               const ok = catOk && qOk;
+              entry.visible = ok;
               entry.el.style.display = ok ? 'flex' : 'none';
               if (ok) shown++;
             }
@@ -1465,18 +1988,15 @@
         }
       }
 
-      // Bounded Linear Radial Dial Navigation
-      const radialNav = document.getElementById('radialNav');
-      const imMark = document.getElementById('imMark');
+      const radialNav = $('radialNav');
+      const imMark = $('imMark');
       const wheelItems = Array.from(document.querySelectorAll('.wheel-item'));
       const totalWheelItems = wheelItems.length;
       const STEP_DEG = 17;
       let activeWheelIdx = Math.max(0, wheelItems.findIndex(b => b.classList.contains('active')));
       let wheelScrollCooldown = 0;
 
-      function clampWheelIdx(idx) {
-        return Math.max(0, Math.min(totalWheelItems - 1, idx));
-      }
+      const clampWheelIdx = idx => Math.max(0, Math.min(totalWheelItems - 1, idx));
 
       function layoutWheel(targetIdx, animate = true) {
         if (!totalWheelItems) return;
@@ -1492,7 +2012,8 @@
           }, 260);
         }
 
-        wheelItems.forEach((item, i) => {
+        for (let i = 0; i < wheelItems.length; i++) {
+          const item = wheelItems[i];
           const offset = i - activeWheelIdx;
           const angle = offset * STEP_DEG;
           const absOffset = Math.abs(offset);
@@ -1511,11 +2032,9 @@
 
           item.classList.toggle('active', isActive);
           item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-
-          const opacity = isActive ? 1 : Math.max(0.3, 0.78 - absOffset * 0.16);
-          item.style.opacity = opacity.toFixed(2);
+          item.style.opacity = (isActive ? 1 : Math.max(0.3, 0.78 - absOffset * 0.16)).toFixed(2);
           item.style.zIndex = String(10 - absOffset);
-        });
+        }
       }
 
       function selectWheelIndex(nextIdx, triggerFilter = true) {
@@ -1535,7 +2054,6 @@
         applyFilter(false);
       }
 
-      // Click & Drag-to-Scrub on the Radial Dial
       let dragStartY = 0;
       let dragStartIdx = 0;
       let isDialPointerDown = false;
@@ -1607,12 +2125,11 @@
         selectWheelIndex(activeWheelIdx + (e.deltaY > 0 ? 1 : -1), true);
       }, { passive: false });
 
-      // Theme cross-fader (left-click cycle, right-click menu)
-      const bgA = document.getElementById('bgA');
-      const bgB = document.getElementById('bgB');
-      const themeWrap = document.getElementById('themeWrap');
-      const themeBtn = document.getElementById('themeBtn');
-      const themeName = document.getElementById('themeName');
+      const bgA = $('bgA');
+      const bgB = $('bgB');
+      const themeWrap = $('themeWrap');
+      const themeBtn = $('themeBtn');
+      const themeName = $('themeName');
       const themeOpts = Array.from(document.querySelectorAll('.theme-opt'));
       let themeIdx = 0;
       let useA = true;
@@ -1631,7 +2148,9 @@
         useA = !useA;
         document.body.dataset.theme = id;
         themeName.textContent = t.label;
-        themeOpts.forEach(o => o.classList.toggle('active', o.dataset.t === id));
+        for (let i = 0; i < themeOpts.length; i++) {
+          themeOpts[i].classList.toggle('active', themeOpts[i].dataset.t === id);
+        }
       }
 
       const closeThemeMenu = () => themeWrap.classList.remove('open');
@@ -1639,7 +2158,7 @@
       themeBtn.addEventListener('click', e => {
         e.stopPropagation();
         closeThemeMenu();
-        setTheme(THEMES[(themeIdx + 1) % THEMES.length].id);
+        if (THEMES.length) setTheme(THEMES[(themeIdx + 1) % THEMES.length].id);
       });
 
       themeBtn.addEventListener('contextmenu', e => {
@@ -1654,18 +2173,16 @@
         closeThemeMenu();
       }));
 
-      // Subtle search
-      const searchInput = document.getElementById('searchInput');
-      const searchBox = document.getElementById('searchBox');
+      const searchInput = $('searchInput');
+      const searchBox = $('searchBox');
       searchInput.addEventListener('input', e => {
         query = e.target.value.trim().toLowerCase();
         searchBox.classList.toggle('active', query.length > 0);
         applyFilter(true);
       });
 
-      // View mode switch with smooth FLIP layout morph animation
-      const viewReel = document.getElementById('viewReel');
-      const viewGrid = document.getElementById('viewGrid');
+      const viewReel = $('viewReel');
+      const viewGrid = $('viewGrid');
       let viewSwitching = false;
 
       function switchViewMode(targetGrid) {
@@ -1685,9 +2202,9 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
         currentX = 0;
         track.style.transform = 'translate3d(0, 0, 0)';
-        cardEntries.forEach(entry => {
-          entry.head.style.transform = 'translate3d(0, 0, 0)';
-        });
+        for (let i = 0; i < cardEntries.length; i++) {
+          cardEntries[i].head.style.transform = 'translate3d(0, 0, 0)';
+        }
         resize();
 
         const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -1732,16 +2249,15 @@
       viewReel.addEventListener('click', () => switchViewMode(false));
       viewGrid.addEventListener('click', () => switchViewMode(true));
 
-      // Delegated lang buttons
       const langBtns = Array.from(document.querySelectorAll('.lang-btn'));
-      document.getElementById('langBox').addEventListener('click', e => {
+      $('langBox').addEventListener('click', e => {
         const btn = e.target.closest('.lang-btn');
         if (!btn) return;
         langBtns.forEach(x => x.classList.toggle('active', x === btn));
       });
 
-      // Modals (Info + Card Preview)
       function closeModal() {
+        stopFollowerRoam();
         clearGen5Sparkles();
         modal.classList.remove('open');
         document.body.classList.remove('modal-open');
@@ -1749,21 +2265,21 @@
 
       function openModal(html) {
         clearGen5Sparkles();
-        modalCard.innerHTML = html + '<button class="pill-btn modal-close" id="closeModal">Close</button>';
+        modalCard.innerHTML = html;
         modal.classList.add('open');
         document.body.classList.add('modal-open');
-        document.getElementById('closeModal').addEventListener('click', closeModal);
       }
 
-      document.getElementById('openInfo').addEventListener('click', () => openModal(
+      $('openInfo').addEventListener('click', () => openModal(
         `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, live hunts, and team bounties.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
       ));
 
       cards.forEach((c, i) => c.addEventListener('click', () => {
         const s = SHOWCASES[i];
+        const shinies = s.shinies || [];
         const p = s.profile || {};
-        const bestMon = s.shinies.find(m => m.best);
-        const favShiny = p.favShiny || (bestMon ? bestMon.name : s.shinies[0]?.name || '—');
+        const bestMon = shinies.find(m => m.best);
+        const favShiny = p.favShiny || (bestMon ? bestMon.name : shinies[0]?.name || '—');
         const outfitOrRegion = p.outfit || p.Outfit || p.region || '—';
         const discordHref = p.discord ? (p.discord.startsWith('http') ? p.discord : `https://${p.discord}`) : '#';
 
@@ -1784,7 +2300,7 @@
             </div>
             <div class="profile-stat">
               <span class="profile-stat-label font-mono">Total Shinies</span>
-              <span class="profile-stat-val font-sans tabular-nums">${s.shinies.length}</span>
+              <span class="profile-stat-val font-sans tabular-nums">${shinies.length}</span>
             </div>
             <div class="profile-stat">
               <span class="profile-stat-label font-mono">Fav Shiny</span>
@@ -1805,13 +2321,18 @@
 
           <div class="modal-section-label font-mono">Shiny Showcase</div>
           <div class="modal-trophy-grid">
-            ${s.shinies.map(mon => `
+            ${shinies.map(mon => `
               <div class="modal-trophy-item trophy-cell" title="${escapeAttr(mon.name)}">
                 ${renderSpriteImg(mon)}
               </div>
             `).join('')}
           </div>
+
+          <div class="modal-follower-wrap">
+            <div class="modal-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Followers"></div>
+          </div>
         `);
+        initFollowerRoam(shinies);
       }));
 
       modal.addEventListener('click', e => {
@@ -1849,12 +2370,18 @@
         }
       });
 
-      // Australia clock
-      const clockEl = document.getElementById('auClock');
+      const clockEl = $('auClock');
       const auFmt = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Australia/Sydney', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
       });
-      const updateClock = () => { clockEl.textContent = `AU ${auFmt.format(new Date())}`; };
+      let lastClockText = '';
+      const updateClock = () => {
+        const nextText = `AU ${auFmt.format(new Date())}`;
+        if (nextText !== lastClockText) {
+          lastClockText = nextText;
+          clockEl.textContent = nextText;
+        }
+      };
       setInterval(updateClock, 1000);
       updateClock();
 
