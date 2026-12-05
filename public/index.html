@@ -353,10 +353,9 @@
     }
 
     .hunt-season-shift {
-      transform: translateX(6px);
-      transform-origin: 50% 0%;
+      transform: none;
       display: inline-block;
-      animation: huntSeasonHangSwing 5.6s ease-in-out infinite;
+      animation: none;
       transition: color 0.35s ease, opacity 0.35s ease;
     }
 
@@ -685,7 +684,7 @@
       border-bottom-color: rgba(184, 242, 255, 0.75);
     }
 
-    /* Floating Move Tooltip on Level Hover — sleek & subtle, IM Fell Double Pica */
+    /* Floating Move Tooltip on Level Hover — sleek & subtle */
     .hunt-move-tooltip {
       position: fixed;
       z-index: 120;
@@ -700,7 +699,6 @@
       pointer-events: none;
       opacity: 0;
       transform: translateY(3px);
-      font-family: 'IM Fell Double Pica', Georgia, serif;
       transition: opacity 0.16s ease, transform 0.16s var(--ease);
     }
 
@@ -709,21 +707,26 @@
       transform: translateY(0);
     }
 
+    /* "Moves" header matches SEASON label font */
     .hunt-move-tip-head {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 11px;
-      letter-spacing: 0.04em;
+      font-family: var(--font-small);
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 5px;
       padding-bottom: 3px;
       border-bottom: 1px dashed color-mix(in srgb, var(--ink) 9%, transparent);
     }
 
+    /* "Level X" subhead matches SEASON label font */
     .hunt-move-subhead {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-style: italic;
-      font-size: 10.5px;
-      letter-spacing: 0.03em;
+      font-family: var(--font-small);
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       color: var(--muted);
       opacity: 0.85;
       margin-top: 6px;
@@ -736,19 +739,24 @@
       gap: 2px;
     }
 
+    /* Move names in italic IM Fell Double Pica */
     .hunt-move-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-style: italic;
       font-size: 12px;
       letter-spacing: 0.02em;
       color: color-mix(in srgb, var(--ink) 86%, transparent);
     }
 
+    /* Level badge in italic IM Fell Double Pica */
+    .hunt-stage .hunt-move-lv,
     .hunt-move-lv {
       font-family: 'IM Fell Double Pica', Georgia, serif !important;
+      font-style: italic;
       font-size: 11px;
       color: var(--muted);
       opacity: 0.85;
@@ -2339,21 +2347,25 @@
         const allLvMoves = await getPokemonLevelUpMoves(dex);
         if (reqId !== moveHoverRequestId || hoveredLevelEl !== trigger || !trigger.isConnected) return;
 
-        if (minLv < maxLv) {
-          const lowerMoves = allLvMoves.filter(m => m.level <= minLv).slice(-4);
-          const upperMoves = allLvMoves.filter(m => m.level <= maxLv).slice(-4);
+        const lowerMoves = allLvMoves.filter(m => m.level <= minLv).slice(-4);
+        const upperMoves = allLvMoves.filter(m => m.level <= maxLv).slice(-4);
+        const sameMoveSet =
+          minLv === maxLv ||
+          (lowerMoves.length === upperMoves.length &&
+            lowerMoves.every((m, idx) => m.name === upperMoves[idx].name && m.level === upperMoves[idx].level));
+
+        if (sameMoveSet) {
           huntMoveTooltip.innerHTML = `
             <div class="hunt-move-tip-head">Moves</div>
-            <div class="hunt-move-subhead">Lv. ${minLv}</div>
-            ${renderMoveRowsHtml(lowerMoves)}
-            <div class="hunt-move-subhead">Lv. ${maxLv}</div>
             ${renderMoveRowsHtml(upperMoves)}
           `;
         } else {
-          const lastFour = allLvMoves.filter(m => m.level <= maxLv).slice(-4);
           huntMoveTooltip.innerHTML = `
             <div class="hunt-move-tip-head">Moves</div>
-            ${renderMoveRowsHtml(lastFour)}
+            <div class="hunt-move-subhead">Level ${minLv}</div>
+            ${renderMoveRowsHtml(lowerMoves)}
+            <div class="hunt-move-subhead">Level ${maxLv}</div>
+            ${renderMoveRowsHtml(upperMoves)}
           `;
         }
         positionMoveTooltip(trigger);
