@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -17,7 +17,8 @@
           fontFamily: {
             display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
             sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
+            mono: ['"JetBrains Mono"', 'monospace'],
+            num: ['"Bebas Neue"', 'sans-serif']
           }
         }
       }
@@ -26,6 +27,18 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
   <style>
+    /* Bebas Neue for all numeric counters, rates, clocks & tabular data */
+    .font-num,
+    .showcase-count,
+    .hunt-rate-cell,
+    .tz-time-cell,
+    .ig-digits,
+    .clock span:first-child {
+      font-family: 'Bebas Neue', sans-serif !important;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Inline Shiny Dex & Hunt Locations Mode (triggered via radial dial) */
     body.dex-mode,
     body.hunt-mode {
@@ -49,6 +62,12 @@
     .radial-nav {
       z-index: 85 !important;
       pointer-events: auto !important;
+      touch-action: none;
+    }
+
+    .radial-nav .wheel-item {
+      pointer-events: auto !important;
+      cursor: pointer;
     }
 
     .dex-stage,
@@ -275,6 +294,73 @@
       color: var(--ink);
     }
 
+    .hunt-live-clock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--ink) 4%, transparent);
+      color: var(--ink);
+      font-family: var(--font-small);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      user-select: none;
+    }
+
+    .hunt-live-clock-pill .ig-digits {
+      font-size: 13px;
+      color: #b8f2ff;
+    }
+
+    /* Collapsible Timezone Schedule Drawer */
+    .hunt-tz-drawer {
+      margin-top: 6px;
+      padding: 12px 14px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--surface) 55%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      transition: opacity 0.2s ease;
+    }
+
+    .hunt-tz-drawer.hidden {
+      display: none;
+    }
+
+    .hunt-tz-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-small);
+      font-size: 10.5px;
+      text-align: left;
+    }
+
+    .hunt-tz-table th {
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 9px;
+      padding: 5px 10px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+
+    .hunt-tz-table td {
+      padding: 5px 10px;
+      color: var(--ink);
+      border-bottom: 1px solid color-mix(in srgb, var(--ink) 4%, transparent);
+    }
+
+    .hunt-tz-table tr.is-current-slot td {
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+      color: #b8f2ff;
+    }
+
+    .tz-time-cell {
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
     .hunt-summary-stat {
       font-family: var(--font-small);
       font-size: 9.5px;
@@ -481,9 +567,9 @@
     }
 
     .hunt-rate-cell {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 15px;
-      letter-spacing: 0.02em;
+      font-family: 'Bebas Neue', sans-serif !important;
+      font-size: 17px;
+      letter-spacing: 0.06em;
       white-space: nowrap;
       color: var(--ink);
     }
@@ -508,9 +594,9 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-family: var(--font-small);
-      font-size: 10px;
-      letter-spacing: 0.05em;
+      font-family: 'Bebas Neue', var(--font-small);
+      font-size: 12px;
+      letter-spacing: 0.06em;
       min-width: 30px;
       height: 28px;
       padding: 0 9px;
@@ -798,8 +884,8 @@
     .dex-vert-label {
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      font-family: var(--font-small);
-      font-size: 9.5px;
+      font-family: 'Bebas Neue', var(--font-small);
+      font-size: 11px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
@@ -1034,11 +1120,40 @@
           <button type="button" class="hunt-search-clear" id="huntSearchClear" title="Clear search" aria-label="Clear search">&times;</button>
         </label>
 
+        <!-- Live Global PokéMMO Clock + Timezone Toggle + Shuffle -->
         <div class="hunt-filter-group">
+          <div class="hunt-live-clock-pill" id="huntLiveClock">
+            <span id="igSeasonBadge">Winter</span>
+            <span>·</span>
+            <span id="igPeriodBadge">Day</span>
+            <span class="ig-digits" id="igClockDigits">12:00 IG</span>
+          </div>
+          <button type="button" class="hunt-pill" id="huntShuffleBtn" title="Shuffle random routes from active filters">↻ Shuffle</button>
+          <button type="button" class="hunt-pill" id="huntTzToggleBtn" title="In-Game Time Table by Timezone">Display all timezones</button>
           <button type="button" class="hunt-pill" id="huntFavFilterBtn" title="Show starred hunt spots only">★ Starred (<span id="huntFavCount">0</span>)</button>
         </div>
 
         <div class="hunt-summary-stat" id="huntSummaryStat">Ready</div>
+      </div>
+
+      <!-- Collapsible In-Game Time Table by Timezone -->
+      <div class="hunt-tz-drawer hidden" id="huntTzDrawer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="hunt-filter-label">In-Game Time Table by Timezone</span>
+          <span class="hunt-summary-stat" id="huntTzShowingLabel">Showing: Your Timezone</span>
+        </div>
+        <div class="hunt-table-wrap">
+          <table class="hunt-tz-table">
+            <thead>
+              <tr>
+                <th>In-Game Period</th>
+                <th id="huntUserTzHeader">Your Timezone</th>
+                <th>GMT +0</th>
+              </tr>
+            </thead>
+            <tbody id="huntTzTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="hunt-toolbar-filters">
@@ -1059,7 +1174,7 @@
 
         <div class="hunt-filter-group" id="huntTimePills">
           <span class="hunt-filter-label">Time</span>
-          <button type="button" class="hunt-pill active" data-time="all">All</button>
+          <button type="button" class="hunt-pill" data-time="all">All</button>
           <button type="button" class="hunt-pill" data-time="morning">Morning</button>
           <button type="button" class="hunt-pill" data-time="day">Day</button>
           <button type="button" class="hunt-pill" data-time="night">Night</button>
@@ -1248,7 +1363,7 @@
           <article class="card group" data-idx="${escapeAttr(s.idx || String(idx + 1).padStart(2, '0'))}">
             <header class="showcase-head">
               <h2 class="showcase-name font-display">${escapeAttr(s.member)}</h2>
-              <span class="showcase-count font-mono">${(s.shinies || []).length} Shinies</span>
+              <span class="showcase-count font-num">${(s.shinies || []).length} Shinies</span>
             </header>
             <div class="trophy-grid">
               ${(s.shinies || []).map(mon => `
@@ -1276,20 +1391,133 @@
       }, true);
 
       /* =====================================================================
-         ULTRA-FAST HUNT LOCATIONS ENGINE
-         - Multi-select toggle filters for Type (5x / 3x / Singles) & Season (Spring / Summer / Autumn / Winter)
-         - Cinzel for route/location titles; IM Fell Double Pica for hunt details; original font for filters
-         - No Season column in table (filtered via Season toggles; seasonal notes appear subtly under Time if restricted)
-         - Star toggle spawns snow burst particles at cursor/star
+         GLOBAL POKÉMMO CLOCK, SEASON & RANDOMIZED HUNT POOL ENGINE
+         - Dec = Winter -> Jan = Spring -> Feb = Summer -> Mar = Autumn
+         - Global UTC (GMT +0) synced schedule converted to user's timezone
+         - Defaults to 5x Horde + Current Season + Current IG Time
+         - Randomizes matching routes/hunts from active filter pool
          ===================================================================== */
+      const SEASONS_BY_UTC_MONTH = [
+        'spring', 'summer', 'autumn', 'winter',
+        'spring', 'summer', 'autumn', 'winter',
+        'spring', 'summer', 'autumn', 'winter'
+      ];
+
+      const GMT0_SCHEDULE = [
+        { period: 'Morning', key: 'morning', h: 1,  m: 0  },
+        { period: 'Day',     key: 'day',     h: 2,  m: 45 },
+        { period: 'Night',   key: 'night',   h: 5,  m: 15 },
+        { period: 'Morning', key: 'morning', h: 7,  m: 0  },
+        { period: 'Day',     key: 'day',     h: 8,  m: 45 },
+        { period: 'Night',   key: 'night',   h: 11, m: 9  },
+        { period: 'Morning', key: 'morning', h: 13, m: 0  },
+        { period: 'Day',     key: 'day',     h: 14, m: 45 },
+        { period: 'Night',   key: 'night',   h: 17, m: 9  },
+        { period: 'Morning', key: 'morning', h: 19, m: 0  },
+        { period: 'Day',     key: 'day',     h: 20, m: 45 },
+        { period: 'Night',   key: 'night',   h: 23, m: 9  }
+      ];
+
+      function getGlobalPokeMMOState(now = new Date()) {
+        const utcMins = now.getUTCHours() * 60 + now.getUTCMinutes();
+        let activeSlotIdx = GMT0_SCHEDULE.length - 1;
+        for (let i = 0; i < GMT0_SCHEDULE.length; i++) {
+          const slotMins = GMT0_SCHEDULE[i].h * 60 + GMT0_SCHEDULE[i].m;
+          if (utcMins >= slotMins) activeSlotIdx = i;
+        }
+
+        const slot = GMT0_SCHEDULE[activeSlotIdx];
+        const cycleSecs = ((now.getUTCHours() * 3600) + (now.getUTCMinutes() * 60) + now.getUTCSeconds()) % 21600;
+        const igSecs = (cycleSecs * 4) % 86400;
+        const igH = String(Math.floor(igSecs / 3600)).padStart(2, '0');
+        const igM = String(Math.floor((igSecs % 3600) / 60)).padStart(2, '0');
+        const seasonKey = SEASONS_BY_UTC_MONTH[now.getUTCMonth()];
+
+        return {
+          seasonKey,
+          seasonLabel: seasonKey.charAt(0).toUpperCase() + seasonKey.slice(1),
+          timeKey: slot.key,
+          timeLabel: slot.period,
+          activeSlotIdx,
+          igClock: `${igH}:${igM}`
+        };
+      }
+
+      function renderTimezoneScheduleTable(activeSlotIdx) {
+        const offsetMins = -new Date().getTimezoneOffset();
+        const offsetHours = offsetMins / 60;
+        const sign = offsetHours >= 0 ? '+' : '';
+        const tzHeader = `GMT ${sign}${offsetHours}`;
+
+        $('huntTzShowingLabel').textContent = `Showing: ${tzHeader} (Your Timezone)`;
+        $('huntUserTzHeader').textContent = `${tzHeader} (Your Timezone)`;
+
+        $('huntTzTableBody').innerHTML = GMT0_SCHEDULE.map((slot, idx) => {
+          const utcDate = new Date(Date.UTC(2026, 0, 1, slot.h, slot.m));
+          const gmtStr = utcDate.toLocaleTimeString('en-US', {
+            timeZone: 'UTC', hour: 'numeric', minute: '2-digit', hour12: true
+          }).toLowerCase();
+          const localStr = utcDate.toLocaleTimeString('en-US', {
+            hour: 'numeric', minute: '2-digit', hour12: true
+          }).toLowerCase();
+
+          return `
+            <tr class="${idx === activeSlotIdx ? 'is-current-slot' : ''}">
+              <td>${slot.period}</td>
+              <td class="tz-time-cell">${localStr}</td>
+              <td class="tz-time-cell">${gmtStr}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const initialPokeMMO = getGlobalPokeMMOState();
+
       let huntDataPromise = null;
       let allHuntRows = [];
-      const selectedHuntTypes = new Set();
-      const selectedHuntSeasons = new Set();
-      let activeHuntTime = 'all';
+      let huntRandomSeed = Math.random();
+      const selectedHuntTypes = new Set(['5x']); // Default to 5x Horde
+      const selectedHuntSeasons = new Set([initialPokeMMO.seasonKey]); // Default to live Season
+      let activeHuntTime = initialPokeMMO.timeKey; // Default to live In-Game Time
       let onlyFavHunts = false;
       let currentHuntPage = 1;
       let huntSearchDebounce = null;
+
+      function syncHuntFilterPillsUI() {
+        document.querySelectorAll('#huntTypePills .hunt-pill').forEach(p => {
+          p.classList.toggle('active', selectedHuntTypes.has(p.dataset.type));
+        });
+        document.querySelectorAll('#huntSeasonPills .hunt-pill').forEach(p => {
+          p.classList.toggle('active', selectedHuntSeasons.has(p.dataset.season));
+        });
+        document.querySelectorAll('#huntTimePills .hunt-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.time === activeHuntTime);
+        });
+      }
+
+      function updateLivePokeMMOHud() {
+        const state = getGlobalPokeMMOState();
+        $('igSeasonBadge').textContent = state.seasonLabel;
+        $('igPeriodBadge').textContent = state.timeLabel;
+        $('igClockDigits').textContent = `${state.igClock} IG`;
+        renderTimezoneScheduleTable(state.activeSlotIdx);
+      }
+
+      syncHuntFilterPillsUI();
+      updateLivePokeMMOHud();
+      setInterval(updateLivePokeMMOHud, 15000);
+
+      $('huntTzToggleBtn').addEventListener('click', () => {
+        const drawer = $('huntTzDrawer');
+        const isHidden = drawer.classList.toggle('hidden');
+        $('huntTzToggleBtn').classList.toggle('active', !isHidden);
+      });
+
+      $('huntShuffleBtn').addEventListener('click', () => {
+        huntRandomSeed = Math.random();
+        currentHuntPage = 1;
+        renderHuntLocations();
+      });
 
       const SEASON_BIT = { Spring: 1, Summer: 2, Autumn: 4, Winter: 8 };
       const SEASON_CAP = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
@@ -1479,13 +1707,6 @@
               rows[idx++] = entry;
             });
 
-            rows.sort((a, b) =>
-              a.region.localeCompare(b.region) ||
-              a.routeName.localeCompare(b.routeName) ||
-              a.kindOrder - b.kindOrder ||
-              a.dex - b.dex
-            );
-
             allHuntRows = rows;
             return rows;
           } catch (err) {
@@ -1497,6 +1718,19 @@
         })();
 
         return huntDataPromise;
+      }
+
+      /* Deterministic seeded shuffle so routes pick randomly from active filter pool */
+      function shufflePoolWithSeed(arr, seed) {
+        let s = Math.floor(seed * 2147483646) + 1;
+        for (let i = arr.length - 1; i > 0; i--) {
+          s = (s * 16807) % 2147483647;
+          const j = s % (i + 1);
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
       }
 
       function renderHuntPagination(totalPages) {
@@ -1550,6 +1784,9 @@
           if (activeQ && !row.searchText.includes(activeQ)) continue;
           filtered.push(row);
         }
+
+        // Pick routes/hunts randomly from the matching pool
+        shufflePoolWithSeed(filtered, huntRandomSeed);
 
         const totalHunts = filtered.length;
         const totalPages = Math.max(1, Math.ceil(totalHunts / HUNTS_PER_PAGE));
@@ -2637,7 +2874,7 @@
       }
 
       /* =====================================================================
-         AMBIENT SNOWFALL + SUBTLE DRIP FROM ACTIVE PAGE HEADING + BURSTS
+         AMBIENT SNOWFALL (INCREASED DENSITY) + SUBTLE DRIP + BURSTS
          ===================================================================== */
       const snowCanvas = $('snowCanvas');
       const snowCtx = snowCanvas.getContext('2d', { alpha: true });
@@ -2648,7 +2885,7 @@
       let titleSnowFlakes = [];
       let titleDripAccum = 0;
       const MAX_BURST_FLAKES = 450;
-      const MAX_TITLE_FLAKES = 22;
+      const MAX_TITLE_FLAKES = 26;
       const TWO_PI = Math.PI * 2;
 
       function initSnow() {
@@ -2659,7 +2896,7 @@
         snowCanvas.height = Math.round(snowH * dpr);
         snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = prefersReducedMotion ? 0 : Math.min(88, Math.max(44, Math.round((snowW * snowH) / 24000)));
+        const count = prefersReducedMotion ? 0 : Math.min(130, Math.max(68, Math.round((snowW * snowH) / 15500)));
         snowFlakes = Array.from({ length: count }, (_, idx) => {
           const isSoftFlake = (idx & 3) === 0;
           return {
@@ -3038,6 +3275,8 @@
         }
       };
 
+      let suppressNextDialClick = false;
+
       const onDialPointerUp = e => {
         if (!isDialPointerDown || e.pointerId !== activeDialPointerId) return;
         const wasDrag = didDialDrag;
@@ -3049,10 +3288,13 @@
         }
         if (!wasDrag) {
           const hitEl = document.elementFromPoint(e.clientX, e.clientY);
-          const btn = (hitEl && hitEl.closest('.wheel-item')) || e.target.closest('.wheel-item');
+          const btn = (hitEl && hitEl.closest('.wheel-item')) || (e.target && e.target.closest && e.target.closest('.wheel-item'));
           if (btn) {
             const idx = wheelItems.indexOf(btn);
-            if (idx >= 0) selectWheelIndex(idx, true);
+            if (idx >= 0) {
+              suppressNextDialClick = true;
+              selectWheelIndex(idx, true);
+            }
           }
         }
         didDialDrag = false;
@@ -3065,6 +3307,10 @@
       wheelItems.forEach((btn, idx) => {
         btn.addEventListener('click', e => {
           e.stopPropagation();
+          if (suppressNextDialClick) {
+            suppressNextDialClick = false;
+            return;
+          }
           selectWheelIndex(idx, true);
         });
         btn.addEventListener('contextmenu', e => {
@@ -3251,7 +3497,7 @@
           <div class="member-profile-grid">
             <div class="profile-stat">
               <span class="profile-stat-label font-mono">Joining Date</span>
-              <span class="profile-stat-val font-sans">${escapeAttr(p.joined || '—')}</span>
+              <span class="profile-stat-val font-num">${escapeAttr(p.joined || '—')}</span>
             </div>
             <div class="profile-stat">
               <span class="profile-stat-label font-mono">Team Rank</span>
@@ -3259,7 +3505,7 @@
             </div>
             <div class="profile-stat">
               <span class="profile-stat-label font-mono">Total Shinies</span>
-              <span class="profile-stat-val font-sans tabular-nums">${shinies.length}</span>
+              <span class="profile-stat-val font-num tabular-nums">${shinies.length}</span>
             </div>
             <div class="profile-stat">
               <span class="profile-stat-label font-mono">Fav Shiny</span>
