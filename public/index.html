@@ -36,21 +36,24 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Inline Shiny Dex & Hunt Locations Mode (triggered via radial dial) */
+    /* Inline Shiny Dex, Bounties & Hunt Locations Mode (triggered via radial dial) */
     body.dex-mode,
-    body.hunt-mode {
+    body.hunt-mode,
+    body.bounties-mode {
       overflow-y: auto !important;
       height: auto !important;
       min-height: 100vh;
     }
 
     body.dex-mode .stage,
-    body.hunt-mode .stage {
+    body.hunt-mode .stage,
+    body.bounties-mode .stage {
       display: none !important;
     }
 
     body.dex-mode .view-switch,
-    body.hunt-mode .view-switch {
+    body.hunt-mode .view-switch,
+    body.bounties-mode .view-switch {
       opacity: 0;
       pointer-events: none;
     }
@@ -68,7 +71,8 @@
     }
 
     .dex-stage,
-    .hunt-stage {
+    .hunt-stage,
+    .bounties-stage {
       display: none;
       max-width: 1480px;
       margin: 0 auto;
@@ -79,16 +83,18 @@
     }
 
     body.dex-mode .dex-stage,
-    body.hunt-mode .hunt-stage {
+    body.hunt-mode .hunt-stage,
+    body.bounties-mode .bounties-stage {
       display: block;
     }
 
     .dex-stage.fading,
-    .hunt-stage.fading {
+    .hunt-stage.fading,
+    .bounties-stage.fading {
       opacity: 0;
     }
 
-    /* Editorial Top Title inside Shiny Dex & Hunt Locations */
+    /* Editorial Top Title inside Shiny Dex, Bounties & Hunt Locations */
     .dex-hero-head {
       position: relative;
       display: flex;
@@ -158,6 +164,297 @@
         transparent
       );
       animation: dexLineSemiGlow 6.4s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       BOUNTIES POSTER — SEAMLESS ARCTIC / BLACK-ICE EDITORIAL POSTER
+       ===================================================================== */
+    body.bounties-mode .search-box {
+      display: none !important;
+    }
+
+    .bounty-poster-shell {
+      position: relative;
+      max-width: 960px;
+      margin: 8px auto 0;
+      padding: 36px 40px 34px;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--surface) 44%, transparent) 0%,
+        color-mix(in srgb, var(--bg) 52%, transparent) 100%
+      );
+      border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+      border-radius: 6px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Subtle corner frost ornaments matching the minimalist dark winter theme */
+    .bounty-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: color-mix(in srgb, var(--ink) 28%, rgba(139, 224, 255, 0.45));
+      pointer-events: none;
+    }
+    .bounty-corner.tl { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; }
+    .bounty-corner.tr { top: 10px; right: 10px; border-top: 1px solid; border-right: 1px solid; }
+    .bounty-corner.bl { bottom: 10px; left: 10px; border-bottom: 1px solid; border-left: 1px solid; }
+    .bounty-corner.br { bottom: 10px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; }
+
+    .bounty-poster-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+
+    .bounty-kicker {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .bounty-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-small);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0.88;
+    }
+
+    .bounty-hosted-by {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .bounty-sprite-stage img.bounty-cycle-fade {
+      opacity: 0;
+      transform: scale(0.88);
+    }
+
+    .bounty-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8be0ff;
+      box-shadow: 0 0 10px rgba(139, 224, 255, 0.85);
+    }
+
+    .bounty-poster-banner {
+      text-align: center;
+      padding: 24px 12px 22px;
+      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+
+    .bounty-wanted-heading {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin: 0 0 8px;
+      background: linear-gradient(180deg, var(--ink) 45%, rgba(184, 242, 255, 0.78) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .bounty-wanted-sub {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-style: italic;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin: 0 auto;
+      max-width: 600px;
+    }
+
+    .bounty-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .bounty-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 22px 18px 20px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--surface) 38%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), background-color 0.25s var(--ease);
+    }
+
+    .bounty-card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--ink) 22%, rgba(139, 224, 255, 0.35));
+      background: color-mix(in srgb, var(--surface) 62%, transparent);
+    }
+
+    .bounty-card.featured {
+      border-color: color-mix(in srgb, var(--ink) 18%, rgba(139, 224, 255, 0.35));
+      box-shadow: inset 0 0 28px rgba(139, 224, 255, 0.04);
+    }
+
+    .bounty-tier-tag {
+      font-family: var(--font-small);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .bounty-sprite-stage {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .bounty-sprite-stage::before {
+      content: '';
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(184, 242, 255, 0.16) 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .bounty-sprite-stage img {
+      position: relative;
+      z-index: 2;
+      max-width: 72px;
+      max-height: 72px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+      transition: transform 0.25s var(--ease), filter 0.25s var(--ease);
+    }
+
+    .bounty-card:hover .bounty-sprite-stage img {
+      transform: translateY(-3px) scale(1.1);
+      filter:
+        brightness(1.1)
+        drop-shadow(0 0 12px rgba(184, 242, 255, 0.42))
+        drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
+    }
+
+    .bounty-target-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+
+    .bounty-target-cond {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      margin: 0 0 14px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bounty-reward-divider {
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 18%, transparent), transparent);
+      margin-bottom: 12px;
+    }
+
+    .bounty-reward-label {
+      font-family: var(--font-small);
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .bounty-reward-val {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 17px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-shadow: 0 0 14px rgba(184, 242, 255, 0.28);
+    }
+
+    .bounty-poster-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px dashed color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+
+    .bounty-rules-note {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-style: italic;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .bounty-claim-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bounty-action-btn {
+      background: transparent;
+      border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+      color: var(--ink);
+      font-family: var(--font-small);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .bounty-action-btn:hover {
+      background: var(--surface);
+      border-color: color-mix(in srgb, var(--ink) 32%, rgba(139, 224, 255, 0.45));
     }
 
     /* =====================================================================
@@ -1111,11 +1408,45 @@
       transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Clean Layered Arctic Snowground on Trainer Card Modal */
+    /* Clean Layered Arctic Snowground on Trainer Card Modal & Bounties Footer */
+    body.bounties-mode {
+      position: relative;
+    }
+
+    body.bounties-mode .bounties-stage {
+      padding-bottom: 148px;
+    }
+
+    .bounty-follower-wrap {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      margin: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    body.bounties-mode .bounty-follower-wrap {
+      display: block;
+    }
+
     .modal-follower-stage {
       position: relative;
       height: 118px;
       border-radius: 6px;
+      overflow: hidden;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .bounty-follower-stage {
+      position: relative;
+      width: 100%;
+      height: 118px;
+      border-radius: 0;
       overflow: hidden;
       background: transparent;
       box-shadow: none;
@@ -1188,8 +1519,12 @@
 
     @media (max-width: 960px) {
       .dex-stage,
-      .hunt-stage {
+      .hunt-stage,
+      .bounties-stage {
         padding: 84px 28px 96px 168px;
+      }
+      .bounty-poster-shell {
+        padding: 24px 20px 22px;
       }
       .dex-sprite-grid {
         grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
@@ -1301,6 +1636,47 @@
     <p class="empty-msg font-sans tracking-[0.02em]" id="dexEmptyMsg">No matching Pokémon found.</p>
   </section>
 
+  <!-- Bounties Poster Section (renamed from Updates) -->
+  <section class="bounties-stage" id="bountiesStage" aria-label="Team Bounties">
+    <header class="dex-hero-head" id="bountiesHeroHead">
+      <h1 class="dex-hero-title">Bounties</h1>
+      <div class="dex-hero-line"></div>
+    </header>
+
+    <div class="bounty-poster-shell">
+      <span class="bounty-corner tl" aria-hidden="true"></span>
+      <span class="bounty-corner tr" aria-hidden="true"></span>
+      <span class="bounty-corner bl" aria-hidden="true"></span>
+      <span class="bounty-corner br" aria-hidden="true"></span>
+
+      <div class="bounty-poster-top">
+        <span class="bounty-kicker">Team Winter · Bounty Board</span>
+        <span class="bounty-status-pill">
+          <span class="bounty-status-dot"></span>
+          <span>Current Active Bounties</span>
+        </span>
+      </div>
+
+      <div class="bounty-poster-banner">
+        <h2 class="bounty-wanted-heading">Wanted · Shiny Targets</h2>
+        <p class="bounty-wanted-sub">First Team Winter member to encounter &amp; capture a listed target with OT claims the reward.</p>
+      </div>
+
+      <div class="bounty-cards-grid" id="bountyCardsGrid"></div>
+
+      <div class="bounty-poster-footer">
+        <p class="bounty-rules-note">Must be caught with your own OT while in Team Winter (IM). Post encounter screenshot in Discord #shiny.</p>
+        <div class="bounty-claim-actions">
+          <a href="https://discord.gg/hDJ7RqpC3d" target="_blank" rel="noopener noreferrer" class="bounty-action-btn">Submit Catch</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bounty-follower-wrap">
+    <div class="bounty-follower-stage" id="bountyFollowerStage" aria-label="Roaming Bounty Shiny Followers"></div>
+  </div>
+
   <!-- Hunt Locations Section -->
   <section class="hunt-stage" id="huntStage" aria-label="Hunt Locations">
     <header class="dex-hero-head" id="huntHeroHead">
@@ -1409,7 +1785,7 @@
 
       const DIAL_ITEMS = [
         { id: 'shiny-dex', label: 'Shiny Dex' },
-        { id: 'updates', label: 'Updates' },
+        { id: 'bounties', label: 'Bounties' },
         { id: 'all', label: 'Showcase', default: true },
         { id: 'team', label: 'Team' },
         { id: 'hunt-locations', label: 'Hunt Locations' }
@@ -1421,7 +1797,10 @@
           const id = String(c.id || '').toLowerCase();
           const label = String(c.label || '').toLowerCase();
           if (item.id === 'hunt-locations') {
-            return id === 'hunt-locations' || id === 'huntlocations' || id === 'bounties' || label === 'hunt locations' || label === 'bounties';
+            return id === 'hunt-locations' || id === 'huntlocations' || label === 'hunt locations';
+          }
+          if (item.id === 'bounties') {
+            return id === 'bounties' || id === 'updates' || label === 'bounties' || label === 'updates';
           }
           if (item.id === 'shiny-dex') {
             return id === 'shiny-dex' || id === 'shinydex' || label === 'shiny dex';
@@ -1520,6 +1899,9 @@
       const dexVertCount = $('dexVertCount');
       const dexVertPct = $('dexVertPct');
       const dexProgressFill = $('dexProgressFill');
+      const bountiesStage = $('bountiesStage');
+      const bountiesHeroHead = $('bountiesHeroHead');
+      const bountyCardsGrid = $('bountyCardsGrid');
       const huntStage = $('huntStage');
       const huntHeroHead = $('huntHeroHead');
       const huntRoutesList = $('huntRoutesList');
@@ -1540,6 +1922,155 @@
         .replace(/&/g, '&amp;')
         .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;');
+
+      /* =====================================================================
+         BOUNTIES POSTER DATA & RENDERER
+         ===================================================================== */
+      // All Gen 1-5 Fossil base forms + Emolga, Drilbur, Alomomola, Audino
+      const FOSSIL_PHENO_ROTATION = [
+        { dex: 138, label: 'Omanyte' },
+        { dex: 140, label: 'Kabuto' },
+        { dex: 142, label: 'Aerodactyl' },
+        { dex: 345, label: 'Lileep' },
+        { dex: 347, label: 'Anorith' },
+        { dex: 408, label: 'Cranidos' },
+        { dex: 410, label: 'Shieldon' },
+        { dex: 564, label: 'Tirtouga' },
+        { dex: 566, label: 'Archen' },
+        { dex: 587, label: 'Emolga' },
+        { dex: 529, label: 'Drilbur' },
+        { dex: 594, label: 'Alomomola' },
+        { dex: 531, label: 'Audino' }
+      ];
+
+      // Honey Tree Shinies: Aipom, Heracross, Wurmple, Burmy, Combee, Cherubi, Munchlax
+      const HONEY_TREE_ROTATION = [
+        { dex: 190, label: 'Aipom' },
+        { dex: 214, label: 'Heracross' },
+        { dex: 265, label: 'Wurmple' },
+        { dex: 412, label: 'Burmy' },
+        { dex: 415, label: 'Combee' },
+        { dex: 420, label: 'Cherubi' },
+        { dex: 446, label: 'Munchlax' }
+      ];
+
+      const BOUNTY_TARGETS = [
+        {
+          tier: 'Apex Target · I',
+          dex: 351,
+          name: 'Castform',
+          host: 'Hosted by - Default',
+          reward: '5,000 RP',
+          featured: true
+        },
+        {
+          tier: 'Bounty · II',
+          dex: 455,
+          name: 'Carnivine',
+          host: 'Hosted by - Default',
+          reward: '1,000,000 Pokéyen',
+          featured: false
+        },
+        {
+          tier: 'Bounty · III',
+          dex: 570,
+          name: 'Zorua',
+          host: 'Hosted by - Default',
+          reward: '1,000 RP',
+          featured: false
+        },
+        {
+          tier: 'Bounty · IV',
+          dex: 138,
+          name: 'Fossil / Pheno Pokémon',
+          host: 'Hosted by - Default',
+          reward: '2,000 RP',
+          featured: true,
+          rotation: FOSSIL_PHENO_ROTATION
+        },
+        {
+          tier: 'Bounty · V',
+          dex: 369,
+          name: 'Relicanth',
+          host: 'Hosted by - Default',
+          reward: '1,000 RP',
+          featured: false
+        },
+        {
+          tier: 'Bounty · VI',
+          dex: 131,
+          name: 'Lapras',
+          host: 'Hosted by - Default',
+          reward: '1,000 RP',
+          featured: false
+        },
+        {
+          tier: 'Bounty · VII',
+          dex: 190,
+          name: 'Honey Tree',
+          host: 'Hosted by - Default',
+          reward: '1,000 RP',
+          featured: false,
+          rotation: HONEY_TREE_ROTATION
+        }
+      ];
+
+      let bountyRotationTimer = null;
+      let bountyRotationStep = 0;
+
+      function startBountySpriteLoops() {
+        clearInterval(bountyRotationTimer);
+        const stages = Array.from(bountyCardsGrid.querySelectorAll('.bounty-sprite-stage[data-bounty-idx]'));
+        if (!stages.length) return;
+
+        bountyRotationTimer = setInterval(() => {
+          bountyRotationStep++;
+          stages.forEach(stage => {
+            const bIdx = Number(stage.dataset.bountyIdx);
+            const target = BOUNTY_TARGETS[bIdx];
+            if (!target || !Array.isArray(target.rotation) || !target.rotation.length) return;
+            const item = target.rotation[bountyRotationStep % target.rotation.length];
+            const img = stage.querySelector('img');
+            if (!img) return;
+
+            img.classList.add('bounty-cycle-fade');
+            setTimeout(() => {
+              if (!img.isConnected) return;
+              delete img.dataset.fallback;
+              img.dataset.dex = String(item.dex);
+              img.src = `${GEN5_ANIM}${item.dex}.gif`;
+              img.alt = item.label;
+              stage.title = `${target.name} (${item.label})`;
+              img.classList.remove('bounty-cycle-fade');
+            }, 180);
+          });
+        }, 5000);
+      }
+
+      function renderBountiesPoster() {
+        if (!bountyCardsGrid) return;
+        bountyCardsGrid.innerHTML = BOUNTY_TARGETS.map((b, idx) => {
+          const cleanName = String(b.name || '').replace(/^shiny\s+/i, '').trim();
+          const initialMon = Array.isArray(b.rotation) && b.rotation.length ? b.rotation[0] : { dex: b.dex, label: cleanName };
+          const stageTitle = Array.isArray(b.rotation) && b.rotation.length ? `${cleanName} (${initialMon.label})` : cleanName;
+          return `
+            <article class="bounty-card${b.featured ? ' featured' : ''}">
+              <span class="bounty-tier-tag">${escapeAttr(b.tier || 'Team Bounty')}</span>
+              <div class="bounty-sprite-stage trophy-cell" data-bounty-idx="${idx}" title="${escapeAttr(stageTitle)}">
+                <img src="${GEN5_ANIM}${initialMon.dex}.gif" data-dex="${initialMon.dex}" alt="${escapeAttr(initialMon.label)}" loading="lazy" decoding="async" />
+              </div>
+              <h3 class="bounty-target-name">${escapeAttr(cleanName)}</h3>
+              <p class="bounty-hosted-by">${escapeAttr(b.host || 'Hosted by - Default')}</p>
+              <div class="bounty-reward-divider"></div>
+              <span class="bounty-reward-label">Bounty Reward</span>
+              <span class="bounty-reward-val">${escapeAttr(b.reward)}</span>
+            </article>
+          `;
+        }).join('');
+        startBountySpriteLoops();
+      }
+
+      renderBountiesPoster();
 
       themeMenu.innerHTML = THEMES.map((t, i) => `
         <button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}">
@@ -1640,8 +2171,6 @@
         };
       }
 
-
-
       const initialPokeMMO = getGlobalPokeMMOState();
 
       let huntDataPromise = null;
@@ -1731,12 +2260,16 @@
         try {
           localStorage.setItem(FAV_HUNTS_KEY, JSON.stringify(Array.from(favoriteHuntIds)));
         } catch (_) {}
-        }
+      }
 
-      
       function isHuntLocationsCategory(catId) {
         const id = String(catId || '').toLowerCase();
-        return id === 'hunt-locations' || id === 'huntlocations' || id === 'bounties';
+        return id === 'hunt-locations' || id === 'huntlocations';
+      }
+
+      function isBountiesCategory(catId) {
+        const id = String(catId || '').toLowerCase();
+        return id === 'bounties' || id === 'updates';
       }
 
       function parseNumericRate(val) {
@@ -2139,8 +2672,6 @@
         renderHuntLocations();
       });
 
-
-
       huntPokemonSearch.addEventListener('input', e => {
         const val = e.target.value;
         huntSearchClear.classList.toggle('visible', val.trim().length > 0);
@@ -2380,7 +2911,6 @@
       });
 
       window.addEventListener('scroll', hideMoveTooltip, { passive: true });
-
 
       /* =====================================================================
          PERSISTENT STORAGE + CONCURRENCY-LIMITED FETCH HELPERS
@@ -2777,7 +3307,7 @@
         const card = e.target.closest('.dex-sprite-card');
         if (card === hoveredDexCard && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
           hideOwnerTooltip();
-        if (typeof hideMoveTooltip === 'function') hideMoveTooltip();
+          if (typeof hideMoveTooltip === 'function') hideMoveTooltip();
         }
       });
 
@@ -2868,7 +3398,7 @@
       }
 
       function updateFollowerActors(dt, nowSec) {
-        if (prefersReducedMotion || !followerActors.length || !modal.classList.contains('open')) return;
+        if (prefersReducedMotion || !followerActors.length || (!modal.classList.contains('open') && !isBountiesMode)) return;
 
         for (let i = 0; i < followerActors.length; i++) {
           const a = followerActors[i];
@@ -3045,9 +3575,9 @@
         tryNext();
       }
 
-      function initFollowerRoam(shinies) {
+      function initFollowerRoam(shinies, stageId = 'modalFollowerStage') {
         stopFollowerRoam();
-        const stageEl = $('modalFollowerStage');
+        const stageEl = $(stageId);
         if (!stageEl || !Array.isArray(shinies) || !shinies.length) return;
 
         const primaryDir = FOLLOWER_SPRITES_DIRS[0].replace(/\/?$/, '/');
@@ -3146,6 +3676,31 @@
           followerResizeObserver = new ResizeObserver(() => syncFollowerBounds(stageEl));
           followerResizeObserver.observe(stageEl);
         }
+      }
+
+      function initBountyFollowerRoam() {
+        const seenDex = new Set();
+        const bountyMons = [];
+        for (let i = 0; i < BOUNTY_TARGETS.length; i++) {
+          const b = BOUNTY_TARGETS[i];
+          if (Array.isArray(b.rotation) && b.rotation.length) {
+            for (let j = 0; j < b.rotation.length; j++) {
+              const r = b.rotation[j];
+              if (!seenDex.has(r.dex)) {
+                seenDex.add(r.dex);
+                bountyMons.push({ dex: r.dex, name: r.label, best: false });
+              }
+            }
+          } else if (b.dex && !seenDex.has(b.dex)) {
+            seenDex.add(b.dex);
+            bountyMons.push({
+              dex: b.dex,
+              name: String(b.name || '').replace(/^shiny\s+/i, '').trim(),
+              best: Boolean(b.featured)
+            });
+          }
+        }
+        initFollowerRoam(bountyMons, 'bountyFollowerStage');
       }
 
       /* =====================================================================
@@ -3260,13 +3815,14 @@
       let isGrid = false;
       let isDexMode = false;
       let isHuntMode = false;
+      let isBountiesMode = false;
       let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
       let query = '';
       let filterTimer = null;
       let lastTime = performance.now();
 
       function cacheCardHorizontalPositions() {
-        if (isGrid || isDexMode || isHuntMode) return;
+        if (isGrid || isDexMode || isHuntMode || isBountiesMode) return;
         for (let i = 0; i < cardEntries.length; i++) {
           const entry = cardEntries[i];
           if (!entry.visible) continue;
@@ -3314,7 +3870,9 @@
       }
 
       function spawnTitleSnowParticle() {
-        const activeHead = isDexMode ? dexHeroHead : (isHuntMode ? huntHeroHead : null);
+        const activeHead = isDexMode
+          ? dexHeroHead
+          : (isHuntMode ? huntHeroHead : (isBountiesMode ? bountiesHeroHead : null));
         if (!activeHead || prefersReducedMotion) return;
         const r = activeHead.getBoundingClientRect();
         if (r.width <= 0 || r.bottom < 0 || r.top > snowH) return;
@@ -3387,7 +3945,7 @@
       });
 
       function updateAndDrawSnow(dt, nowSec) {
-        if ((isDexMode || isHuntMode) && !prefersReducedMotion) {
+        if ((isDexMode || isHuntMode || isBountiesMode) && !prefersReducedMotion) {
           titleDripAccum += dt;
           if (titleDripAccum >= 0.34) {
             titleDripAccum = 0;
@@ -3469,8 +4027,9 @@
 
       function resize() {
         initSnow();
-        if (isGrid || isDexMode || isHuntMode) {
+        if (isGrid || isDexMode || isHuntMode || isBountiesMode) {
           document.body.style.height = 'auto';
+          if (isBountiesMode) syncFollowerBounds($('bountyFollowerStage'));
           return;
         }
         cacheCardHorizontalPositions();
@@ -3485,7 +4044,7 @@
         if (!document.hidden) {
           const nowSec = now * 0.001;
 
-          if (!isGrid && !isDexMode && !isHuntMode) {
+          if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode) {
             const targetScroll = window.scrollY;
             const delta = targetScroll - currentX;
 
@@ -3526,12 +4085,18 @@
         if (typeof hideMoveTooltip === 'function') hideMoveTooltip();
         const targetIsDex = isShinyDexCategory(activeCat);
         const targetIsHunt = isHuntLocationsCategory(activeCat);
+        const targetIsBounties = isBountiesCategory(activeCat);
 
         const run = () => {
           isDexMode = targetIsDex;
           isHuntMode = targetIsHunt;
+          isBountiesMode = targetIsBounties;
           document.body.classList.toggle('dex-mode', isDexMode);
           document.body.classList.toggle('hunt-mode', isHuntMode);
+          document.body.classList.toggle('bounties-mode', isBountiesMode);
+          if (!isBountiesMode && !modal.classList.contains('open')) {
+            stopFollowerRoam();
+          }
 
           if (isDexMode) {
             buildDexSprites();
@@ -3539,6 +4104,9 @@
           } else if (isHuntMode) {
             currentHuntPage = 1;
             renderHuntLocations();
+          } else if (isBountiesMode) {
+            renderBountiesPoster();
+            initBountyFollowerRoam();
           } else {
             let shown = 0;
             for (let i = 0; i < cardEntries.length; i++) {
@@ -3564,6 +4132,7 @@
               track.classList.remove('fading');
               dexStage.classList.remove('fading');
               huntStage.classList.remove('fading');
+              bountiesStage.classList.remove('fading');
             });
           }
         };
@@ -3572,6 +4141,7 @@
           track.classList.add('fading');
           dexStage.classList.add('fading');
           huntStage.classList.add('fading');
+          bountiesStage.classList.add('fading');
           filterTimer = setTimeout(run, 180);
         } else {
           run();
@@ -3793,7 +4363,7 @@
       let viewSwitching = false;
 
       function switchViewMode(targetGrid) {
-        if (isDexMode || isHuntMode || isGrid === targetGrid || viewSwitching) return;
+        if (isDexMode || isHuntMode || isBountiesMode || isGrid === targetGrid || viewSwitching) return;
         viewSwitching = true;
         clearGen5Sparkles();
 
@@ -3868,6 +4438,9 @@
         clearGen5Sparkles();
         modal.classList.remove('open');
         document.body.classList.remove('modal-open');
+        if (isBountiesMode) {
+          initBountyFollowerRoam();
+        }
       }
 
       function openModal(html) {
@@ -3878,7 +4451,7 @@
       }
 
       $('openInfo').addEventListener('click', () => openModal(
-        `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, live hunts, and route encounter tables.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
+        `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, active team bounties, and route encounter tables.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
       ));
 
       cards.forEach((c, i) => c.addEventListener('click', () => {
@@ -3978,7 +4551,7 @@
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
             selectWheelIndex(activeWheelIdx - 1, true);
-          } else if (!isGrid && !isDexMode && !isHuntMode) {
+          } else if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode) {
             if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
             if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
           }
