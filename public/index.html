@@ -1135,7 +1135,9 @@
           try {
             const res = await fetch('./monsters.json');
             if (!res.ok) throw new Error('Failed to load monsters.json');
-            const monsters = await res.json();
+            const rawText = await res.text();
+            const cleanText = rawText.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+            const monsters = JSON.parse(cleanText);
             const routeMap = new Map();
 
             for (let i = 0; i < monsters.length; i++) {
