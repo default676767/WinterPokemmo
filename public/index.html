@@ -336,24 +336,6 @@
       }
     }
 
-    @keyframes huntCuteFavJump {
-      0% {
-        transform: translateY(0) scale(1);
-      }
-      25% {
-        transform: translateY(-10px) scale(1.16, 0.92);
-      }
-      50% {
-        transform: translateY(0) scale(0.92, 1.12);
-      }
-      72% {
-        transform: translateY(-5px) scale(1.06, 0.98);
-      }
-      100% {
-        transform: translateY(0) scale(1);
-      }
-    }
-
     .hunt-live-clock-pill {
       display: inline-flex;
       align-items: center;
@@ -529,8 +511,21 @@
       animation: huntRowEnter 0.34s var(--ease) both;
     }
 
+    .hunt-stage.skip-row-anim .hunt-table tbody tr,
+    .hunt-stage.skip-row-anim .hunt-route-card {
+      animation: none !important;
+      transition: none !important;
+    }
+
     .hunt-table tbody tr:not(:last-child) td {
-      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent);
+      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 7%, transparent);
+    }
+
+    .hunt-route-card:not(:last-child)::after {
+      content: '';
+      display: block;
+      margin-top: 28px;
+      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 7%, transparent);
     }
 
     .hunt-table td {
@@ -575,10 +570,6 @@
     .hunt-mon-sprite.is-hovering {
       animation: huntSpriteRoamHover 1.35s ease-in-out infinite;
       filter: drop-shadow(0 7px 14px rgba(184, 242, 255, 0.35));
-    }
-
-    .hunt-mon-sprite.cute-jump {
-      animation: huntCuteFavJump 0.52s cubic-bezier(0.28, 1.35, 0.42, 1) !important;
     }
 
     /* GREEN box: IM Fell Double Pica for Pokémon name & entries */
@@ -694,44 +685,55 @@
       border-bottom-color: rgba(184, 242, 255, 0.75);
     }
 
-    /* Floating Move Tooltip on Level Hover */
+    /* Floating Move Tooltip on Level Hover — sleek & subtle, IM Fell Double Pica */
     .hunt-move-tooltip {
       position: fixed;
       z-index: 120;
-      min-width: 175px;
-      max-width: 240px;
-      padding: 9px 11px;
+      min-width: 168px;
+      max-width: 255px;
+      padding: 8px 11px;
       border-radius: 4px;
-      background: color-mix(in srgb, var(--bg) 94%, #081018);
-      border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(6px);
       pointer-events: none;
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(3px);
+      font-family: 'IM Fell Double Pica', Georgia, serif;
       transition: opacity 0.16s ease, transform 0.16s var(--ease);
     }
 
     .hunt-move-tooltip.show {
-      opacity: 1;
+      opacity: 0.88;
       transform: translateY(0);
     }
 
     .hunt-move-tip-head {
-      font-family: var(--font-small);
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.04em;
       color: var(--muted);
-      margin-bottom: 6px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      margin-bottom: 5px;
+      padding-bottom: 3px;
+      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 9%, transparent);
+    }
+
+    .hunt-move-subhead {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-style: italic;
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      opacity: 0.85;
+      margin-top: 6px;
+      margin-bottom: 3px;
     }
 
     .hunt-move-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
     }
 
     .hunt-move-row {
@@ -739,15 +741,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-family: var(--font-small);
-      font-size: 10px;
-      letter-spacing: 0.04em;
-      color: var(--ink);
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: color-mix(in srgb, var(--ink) 86%, transparent);
     }
 
     .hunt-move-lv {
-      font-size: 9px;
-      color: #b8f2ff;
+      font-family: 'IM Fell Double Pica', Georgia, serif !important;
+      font-size: 11px;
+      color: var(--muted);
       opacity: 0.85;
       white-space: nowrap;
     }
@@ -1819,8 +1822,9 @@
                     const kindLabel = kindKey === '5x' ? '5x Horde' : (kindKey === '3x' ? '3x Horde' : 'Singles');
                     const kindCls = kindKey === '5x' ? 'horde-5x' : (kindKey === '3x' ? 'horde-3x' : 'single');
                     const kindOrder = kindKey === '5x' ? 0 : (kindKey === '3x' ? 1 : 2);
-                    const levelStr = minLv === maxLv ? `Lv. ${minLv}` : `Lv. ${minLv}–${maxLv}`;
+                    const parsedMinLv = Number(minLv) || Number(maxLv) || 1;
                     const parsedMaxLv = Number(maxLv) || Number(minLv) || 1;
+                    const levelStr = parsedMinLv === parsedMaxLv ? `Lv. ${parsedMaxLv}` : `Lv. ${parsedMinLv}–${parsedMaxLv}`;
                     const mNum = parseNumericRate(mRaw);
                     const dNum = parseNumericRate(dRaw);
                     const nNum = parseNumericRate(nRaw);
@@ -1842,6 +1846,7 @@
                       kindOrder,
                       encType,
                       levelStr,
+                      minLvNum: parsedMinLv,
                       maxLvNum: parsedMaxLv,
                       mNum,
                       dNum,
@@ -1942,6 +1947,8 @@
         huntPagination.innerHTML = html;
       }
 
+      let skipNextHuntAnim = false;
+
       async function renderHuntLocations() {
         const rows = await ensureHuntDataLoaded();
         if (!rows.length) return;
@@ -2008,6 +2015,9 @@
           grp.rows.push(row);
         }
 
+        huntStage.classList.toggle('skip-row-anim', skipNextHuntAnim);
+        skipNextHuntAnim = false;
+
         huntRoutesList.innerHTML = pageRouteGroups.map(r => `
           <article class="hunt-route-card">
             <header class="hunt-route-header">
@@ -2059,7 +2069,7 @@
                           ${row.seasonNote ? `<span class="hunt-also-season">${escapeAttr(row.seasonNote)}</span>` : ''}
                         </td>
                         <td class="hunt-detail">
-                          <span class="hunt-level-trigger" data-dex="${row.dex}" data-level="${row.maxLvNum}" data-mon-name="${escapeAttr(row.name)}">${escapeAttr(row.levelStr)}</span>
+                          <span class="hunt-level-trigger" data-dex="${row.dex}" data-min-level="${row.minLvNum}" data-max-level="${row.maxLvNum}">${escapeAttr(row.levelStr)}</span>
                         </td>
                         <td class="hunt-rate-cell">${escapeAttr(rateStr)}</td>
                       </tr>
@@ -2193,32 +2203,16 @@
         const rect = favBtn.getBoundingClientRect();
         const burstX = e.clientX || (rect.left + rect.width * 0.5);
         const burstY = e.clientY || (rect.top + rect.height * 0.5);
-        const monCell = favBtn.closest('.hunt-mon-cell');
-        const spriteEl = monCell ? monCell.querySelector('.hunt-mon-sprite') : null;
 
         if (favoriteHuntIds.has(favId)) {
           favoriteHuntIds.delete(favId);
-          saveFavHunts();
-          renderHuntLocations();
         } else {
           favoriteHuntIds.add(favId);
-          saveFavHunts();
           spawnSnowBurst(burstX, burstY);
-
-          if (spriteEl) {
-            favBtn.classList.add('active');
-            favBtn.textContent = '★';
-            spriteEl.classList.remove('cute-jump');
-            void spriteEl.offsetWidth;
-            spriteEl.classList.add('cute-jump');
-            spriteEl.addEventListener('animationend', () => {
-              spriteEl.classList.remove('cute-jump');
-              renderHuntLocations();
-            }, { once: true });
-          } else {
-            renderHuntLocations();
-          }
         }
+        saveFavHunts();
+        skipNextHuntAnim = true;
+        renderHuntLocations();
       });
 
       huntPagination.addEventListener('click', e => {
@@ -2309,6 +2303,22 @@
         huntMoveTooltip.classList.remove('show');
       }
 
+      function renderMoveRowsHtml(moves) {
+        if (!moves.length) {
+          return `<div class="hunt-move-list"><div class="hunt-move-row"><span>None</span></div></div>`;
+        }
+        return `
+          <div class="hunt-move-list">
+            ${moves.map(m => `
+              <div class="hunt-move-row">
+                <span>${escapeAttr(m.name)}</span>
+                <span class="hunt-move-lv">Lv. ${m.level}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
       huntRoutesList.addEventListener('pointerover', async e => {
         const trigger = e.target.closest('.hunt-level-trigger');
         if (!trigger || trigger === hoveredLevelEl) return;
@@ -2316,12 +2326,12 @@
         const reqId = ++moveHoverRequestId;
 
         const dex = Number(trigger.dataset.dex);
-        const maxLv = Number(trigger.dataset.level) || 1;
-        const monName = trigger.dataset.monName || 'Pokémon';
+        const minLv = Number(trigger.dataset.minLevel) || 1;
+        const maxLv = Number(trigger.dataset.maxLevel) || minLv;
 
         huntMoveTooltip.innerHTML = `
-          <div class="hunt-move-tip-head">${escapeAttr(monName)} · Lv. ${maxLv} Moves</div>
-          <div class="hunt-move-row"><span>Loading moves...</span></div>
+          <div class="hunt-move-tip-head">Moves</div>
+          <div class="hunt-move-row"><span>Loading...</span></div>
         `;
         positionMoveTooltip(trigger);
         huntMoveTooltip.classList.add('show');
@@ -2329,25 +2339,21 @@
         const allLvMoves = await getPokemonLevelUpMoves(dex);
         if (reqId !== moveHoverRequestId || hoveredLevelEl !== trigger || !trigger.isConnected) return;
 
-        const learnable = allLvMoves.filter(m => m.level <= maxLv);
-        const lastFour = learnable.slice(-4);
-
-        if (!lastFour.length) {
+        if (minLv < maxLv) {
+          const lowerMoves = allLvMoves.filter(m => m.level <= minLv).slice(-4);
+          const upperMoves = allLvMoves.filter(m => m.level <= maxLv).slice(-4);
           huntMoveTooltip.innerHTML = `
-            <div class="hunt-move-tip-head">${escapeAttr(monName)} · Lv. ${maxLv} Moves</div>
-            <div class="hunt-move-row"><span>No level-up moves found</span></div>
+            <div class="hunt-move-tip-head">Moves</div>
+            <div class="hunt-move-subhead">Lv. ${minLv}</div>
+            ${renderMoveRowsHtml(lowerMoves)}
+            <div class="hunt-move-subhead">Lv. ${maxLv}</div>
+            ${renderMoveRowsHtml(upperMoves)}
           `;
         } else {
+          const lastFour = allLvMoves.filter(m => m.level <= maxLv).slice(-4);
           huntMoveTooltip.innerHTML = `
-            <div class="hunt-move-tip-head">${escapeAttr(monName)} · Last ${lastFour.length} Moves (Lv. ${maxLv})</div>
-            <div class="hunt-move-list">
-              ${lastFour.map(m => `
-                <div class="hunt-move-row">
-                  <span>${escapeAttr(m.name)}</span>
-                  <span class="hunt-move-lv">Lv. ${m.level}</span>
-                </div>
-              `).join('')}
-            </div>
+            <div class="hunt-move-tip-head">Moves</div>
+            ${renderMoveRowsHtml(lastFour)}
           `;
         }
         positionMoveTooltip(trigger);
