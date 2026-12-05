@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -306,12 +306,13 @@
       border: none;
     }
 
+    /* Cinzel font for route / location titles */
     .hunt-route-name {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(26px, 2.8vw, 34px);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(23px, 2.5vw, 31px);
       font-weight: 600;
-      letter-spacing: 0.03em;
-      line-height: 1;
+      letter-spacing: 0.05em;
+      line-height: 1.05;
       color: var(--ink);
       background: linear-gradient(180deg, var(--ink) 50%, rgba(255, 255, 255, 0.72) 100%);
       -webkit-background-clip: text;
@@ -321,9 +322,9 @@
     }
 
     .hunt-region-tag {
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
     }
@@ -344,15 +345,15 @@
       border-collapse: separate;
       border-spacing: 0 3px;
       text-align: left;
-      font-size: 12.5px;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 15px;
     }
 
     .hunt-table th {
-      font-family: var(--font-small);
-      font-size: 9px;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 13px;
       font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.06em;
       color: var(--muted);
       padding: 6px 12px 8px;
       border: none;
@@ -398,11 +399,12 @@
       flex-shrink: 0;
     }
 
+    /* IM Fell Double Pica for Pokémon name & hunt details */
     .hunt-mon-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 16.5px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
       color: var(--ink);
     }
 
@@ -435,11 +437,11 @@
     .hunt-badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 3px;
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.05em;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 13.5px;
+      letter-spacing: 0.03em;
       white-space: nowrap;
       background: var(--surface);
       color: var(--ink);
@@ -460,32 +462,28 @@
       color: var(--muted);
     }
 
-    .hunt-mono {
-      font-family: var(--font-small);
-      font-size: 10px;
-      letter-spacing: 0.04em;
+    .hunt-detail {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 15px;
+      letter-spacing: 0.02em;
       white-space: nowrap;
       color: var(--ink);
     }
 
-    .hunt-season-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
     .hunt-also-season {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 10.5px;
+      display: block;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 12.5px;
       font-style: italic;
       color: var(--muted);
       white-space: nowrap;
+      margin-top: 1px;
     }
 
     .hunt-rate-cell {
-      font-family: var(--font-small);
-      font-size: 10.5px;
-      letter-spacing: 0.04em;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 15px;
+      letter-spacing: 0.02em;
       white-space: nowrap;
       color: var(--ink);
     }
@@ -1046,7 +1044,6 @@
       <div class="hunt-toolbar-filters">
         <div class="hunt-filter-group" id="huntTypePills">
           <span class="hunt-filter-label">Type</span>
-          <button type="button" class="hunt-pill active" data-type="all">All</button>
           <button type="button" class="hunt-pill" data-type="5x">5x Horde</button>
           <button type="button" class="hunt-pill" data-type="3x">3x Horde</button>
           <button type="button" class="hunt-pill" data-type="single">Singles</button>
@@ -1054,7 +1051,6 @@
 
         <div class="hunt-filter-group" id="huntSeasonPills">
           <span class="hunt-filter-label">Season</span>
-          <button type="button" class="hunt-pill active" data-season="all">All</button>
           <button type="button" class="hunt-pill" data-season="spring">Spring</button>
           <button type="button" class="hunt-pill" data-season="summer">Summer</button>
           <button type="button" class="hunt-pill" data-season="autumn">Autumn</button>
@@ -1281,16 +1277,15 @@
 
       /* =====================================================================
          ULTRA-FAST HUNT LOCATIONS ENGINE
-         - Horde encounter % multiplied by 20 (capped at 100%, formatted cleanly)
-         - Single Time column ("All day" when available morning/day/night, or specific times)
-         - Hunt Type filter pills (All / 5x Horde / 3x Horde / Singles)
-         - Clean star toggle directly beside Pokémon icon (no row highlight tint)
-         - Clean borderless table layout, no Dex # or route hunt count clutter
+         - Multi-select toggle filters for Type (5x / 3x / Singles) & Season (Spring / Summer / Autumn / Winter)
+         - Cinzel for route/location titles; IM Fell Double Pica for hunt details; original font for filters
+         - No Season column in table (filtered via Season toggles; seasonal notes appear subtly under Time if restricted)
+         - Star toggle spawns snow burst particles at cursor/star
          ===================================================================== */
       let huntDataPromise = null;
       let allHuntRows = [];
-      let activeHuntType = 'all';
-      let activeHuntSeason = 'all';
+      const selectedHuntTypes = new Set();
+      const selectedHuntSeasons = new Set();
       let activeHuntTime = 'all';
       let onlyFavHunts = false;
       let currentHuntPage = 1;
@@ -1479,7 +1474,7 @@
 
               entry.isAllSeasons = isAll;
               entry.orderedSeasons = orderedSeasons;
-              entry.primarySeason = isAll ? 'All Seasons' : orderedSeasons[0];
+              entry.seasonNote = isAll ? '' : `${orderedSeasons.join(', ')} only`;
               entry.searchText = `${entry.name} ${entry.routeName} ${entry.region} ${entry.kindLabel} ${entry.encType} ${entry.timeLabel} ${orderedSeasons.join(' ')}`.toLowerCase();
               rows[idx++] = entry;
             });
@@ -1536,15 +1531,19 @@
         if (!rows.length) return;
 
         const activeQ = (huntPokemonSearch.value || query || '').trim().toLowerCase();
-        const targetSeasonCap = activeHuntSeason !== 'all' ? SEASON_CAP[activeHuntSeason] : '';
-        const targetSeasonBit = targetSeasonCap ? SEASON_BIT[targetSeasonCap] : 0;
+        const hasTypeFilter = selectedHuntTypes.size > 0;
+        let selectedSeasonMask = 0;
+        selectedHuntSeasons.forEach(s => {
+          const cap = SEASON_CAP[s];
+          if (cap) selectedSeasonMask |= SEASON_BIT[cap];
+        });
 
         const filtered = [];
         for (let i = 0; i < rows.length; i++) {
           const row = rows[i];
           if (onlyFavHunts && !favoriteHuntIds.has(row.id)) continue;
-          if (activeHuntType !== 'all' && row.kindKey !== activeHuntType) continue;
-          if (targetSeasonBit && !row.isAllSeasons && (row.seasonMask & targetSeasonBit) === 0) continue;
+          if (hasTypeFilter && !selectedHuntTypes.has(row.kindKey)) continue;
+          if (selectedSeasonMask && !row.isAllSeasons && (row.seasonMask & selectedSeasonMask) === 0) continue;
           if (activeHuntTime === 'morning' && !row.hasMorning) continue;
           if (activeHuntTime === 'day' && !row.hasDay) continue;
           if (activeHuntTime === 'night' && !row.hasNight) continue;
@@ -1604,7 +1603,6 @@
                     <th>Hunt Type</th>
                     <th>Method</th>
                     <th>Time</th>
-                    <th>Season</th>
                     <th>Level</th>
                     <th>Rate %</th>
                   </tr>
@@ -1612,15 +1610,6 @@
                 <tbody>
                   ${r.rows.map(row => {
                     const isFav = favoriteHuntIds.has(row.id);
-                    const displayedSeason = targetSeasonCap && !row.isAllSeasons
-                      ? targetSeasonCap
-                      : row.primarySeason;
-                    const otherList = row.isAllSeasons
-                      ? []
-                      : row.orderedSeasons.filter(s => s !== displayedSeason);
-                    const repeatNote = otherList.length
-                      ? `Also in ${otherList.join(', ')} season${otherList.length > 1 ? 's' : ''}`
-                      : '';
                     const rateStr = activeHuntTime === 'all'
                       ? row.defaultRateStr
                       : computeDisplayRate(row.mNum, row.dNum, row.nNum, row.isHorde, activeHuntTime);
@@ -1637,15 +1626,12 @@
                           </div>
                         </td>
                         <td><span class="hunt-badge ${row.kindCls}">${escapeAttr(row.kindLabel)}</span></td>
-                        <td class="hunt-mono">${escapeAttr(row.encType)}</td>
-                        <td class="hunt-mono">${escapeAttr(row.timeLabel)}</td>
-                        <td>
-                          <div class="hunt-season-cell">
-                            <span class="hunt-mono">${escapeAttr(displayedSeason)}</span>
-                            ${repeatNote ? `<span class="hunt-also-season">${escapeAttr(repeatNote)}</span>` : ''}
-                          </div>
+                        <td class="hunt-detail">${escapeAttr(row.encType)}</td>
+                        <td class="hunt-detail">
+                          ${escapeAttr(row.timeLabel)}
+                          ${row.seasonNote ? `<span class="hunt-also-season">${escapeAttr(row.seasonNote)}</span>` : ''}
                         </td>
-                        <td class="hunt-mono">${escapeAttr(row.levelStr)}</td>
+                        <td class="hunt-detail">${escapeAttr(row.levelStr)}</td>
                         <td class="hunt-rate-cell">${escapeAttr(rateStr)}</td>
                       </tr>
                     `;
@@ -1657,29 +1643,39 @@
         `).join('');
       }
 
+      /* Multi-select toggle for Type (click to enable, click again to turn off) */
       $('huntTypePills').addEventListener('click', e => {
         const pill = e.target.closest('.hunt-pill');
         if (!pill) return;
-        const nextType = pill.dataset.type;
-        if (!nextType || nextType === activeHuntType) return;
-        activeHuntType = nextType;
+        const typeVal = pill.dataset.type;
+        if (!typeVal) return;
+
+        if (selectedHuntTypes.has(typeVal)) {
+          selectedHuntTypes.delete(typeVal);
+          pill.classList.remove('active');
+        } else {
+          selectedHuntTypes.add(typeVal);
+          pill.classList.add('active');
+        }
         currentHuntPage = 1;
-        document.querySelectorAll('#huntTypePills .hunt-pill').forEach(p => {
-          p.classList.toggle('active', p === pill);
-        });
         renderHuntLocations();
       });
 
+      /* Multi-select toggle for Season (click to enable, click again to turn off) */
       $('huntSeasonPills').addEventListener('click', e => {
         const pill = e.target.closest('.hunt-pill');
         if (!pill) return;
-        const nextSeason = pill.dataset.season;
-        if (!nextSeason || nextSeason === activeHuntSeason) return;
-        activeHuntSeason = nextSeason;
+        const seasonVal = pill.dataset.season;
+        if (!seasonVal) return;
+
+        if (selectedHuntSeasons.has(seasonVal)) {
+          selectedHuntSeasons.delete(seasonVal);
+          pill.classList.remove('active');
+        } else {
+          selectedHuntSeasons.add(seasonVal);
+          pill.classList.add('active');
+        }
         currentHuntPage = 1;
-        document.querySelectorAll('#huntSeasonPills .hunt-pill').forEach(p => {
-          p.classList.toggle('active', p === pill);
-        });
         renderHuntLocations();
       });
 
@@ -1726,10 +1722,16 @@
         if (!favBtn) return;
         const favId = favBtn.dataset.favId;
         if (!favId) return;
+
+        const rect = favBtn.getBoundingClientRect();
+        const burstX = e.clientX || (rect.left + rect.width * 0.5);
+        const burstY = e.clientY || (rect.top + rect.height * 0.5);
+
         if (favoriteHuntIds.has(favId)) {
           favoriteHuntIds.delete(favId);
         } else {
           favoriteHuntIds.add(favId);
+          spawnSnowBurst(burstX, burstY);
         }
         saveFavHunts();
         renderHuntLocations();
@@ -2635,7 +2637,7 @@
       }
 
       /* =====================================================================
-         AMBIENT SNOWFALL + SUBTLE DRIP FROM ACTIVE PAGE HEADING
+         AMBIENT SNOWFALL + SUBTLE DRIP FROM ACTIVE PAGE HEADING + BURSTS
          ===================================================================== */
       const snowCanvas = $('snowCanvas');
       const snowCtx = snowCanvas.getContext('2d', { alpha: true });
