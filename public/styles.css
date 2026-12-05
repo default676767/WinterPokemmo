@@ -1,3 +1,6 @@
+/* Top of styles.css */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
 :root {
   --bg: #161616;
   --surface: #262626;
@@ -1258,4 +1261,17 @@ body.modal-open .hud {
     brightness(1.15)
     drop-shadow(0 0 10px rgba(185, 235, 255, 0.5))
     drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
+}
+
+
+/* Bottom of styles.css */
+.font-num,
+.showcase-count,
+.hunt-rate-cell,
+.tz-time-cell,
+.ig-digits,
+.clock span:first-child {
+  font-family: 'Bebas Neue', sans-serif !important;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
 }
