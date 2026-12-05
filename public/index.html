@@ -26,6 +26,19 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
   <style>
+    /* Anchor sparkle burst container directly to viewport origin */
+    #gen5SparkleFx {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 80;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
     /* Inline Shiny Dex Mode (triggered via radial dial) */
     body.dex-mode {
       overflow-y: auto !important;
@@ -291,7 +304,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
       gap: 10px 8px;
-      contain: layout style;
+      contain: style;
     }
 
     .radial-nav {
@@ -310,9 +323,7 @@
       cursor: pointer;
       user-select: none;
       overflow: visible;
-      contain: layout style;
-      content-visibility: auto;
-      contain-intrinsic-size: 84px 84px;
+      contain: style;
       transition: transform 0.22s var(--ease);
     }
 
@@ -1573,9 +1584,11 @@
          GEN 5 SHINY SPARKLE HOVER FX
          ===================================================================== */
       let activeSparkleCell = null;
+      let hoveredSparkleEl = null;
 
       function clearGen5Sparkles() {
         activeSparkleCell = null;
+        hoveredSparkleEl = null;
         sparkleFx.replaceChildren();
       }
 
@@ -1594,6 +1607,15 @@
         if (!card || !card.classList.contains('dex-sprite-card')) return false;
         if (card.classList.contains('caught')) return true;
         return dexGrid.classList.contains('line-mode') && card.classList.contains('line-only');
+      }
+
+      function getHoverSparkleTarget(target) {
+        if (!target || typeof target.closest !== 'function') return null;
+        const trophy = target.closest('.trophy-cell');
+        if (trophy) return trophy;
+        const dexCard = target.closest('.dex-sprite-card');
+        if (dexCard && isSparkleEligibleDexCard(dexCard)) return dexCard;
+        return null;
       }
 
       function triggerGen5ShinySparkle(cell) {
@@ -1649,22 +1671,23 @@
         sparkleFx.replaceChildren(frag);
       }
 
-      document.addEventListener('pointerover', e => {
-        const trophy = e.target.closest('.trophy-cell');
-        const dexCard = trophy ? null : e.target.closest('.dex-sprite-card');
-        const cell = trophy || (isSparkleEligibleDexCard(dexCard) ? dexCard : null);
-        if (!cell || cell === activeSparkleCell) return;
-        if (e.relatedTarget && cell.contains(e.relatedTarget)) return;
-        triggerGen5ShinySparkle(cell);
-      }, { passive: true });
-
-      document.addEventListener('pointerout', e => {
-        if (!activeSparkleCell) return;
-        if (!activeSparkleCell.contains(e.target)) return;
-        if (!e.relatedTarget || !activeSparkleCell.contains(e.relatedTarget)) {
+      document.addEventListener('pointermove', e => {
+        const nextCell = getHoverSparkleTarget(e.target);
+        if (nextCell === hoveredSparkleEl) {
+          if (hoveredSparkleEl) updateSparkleAnchor();
+          return;
+        }
+        hoveredSparkleEl = nextCell;
+        if (nextCell) {
+          triggerGen5ShinySparkle(nextCell);
+        } else {
           clearGen5Sparkles();
         }
       }, { passive: true });
+
+      window.addEventListener('pointerleave', () => {
+        clearGen5Sparkles();
+      });
 
       const cards = Array.from(track.querySelectorAll('.card'));
       const cardEntries = SHOWCASES.map((s, idx) => ({
