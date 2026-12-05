@@ -295,11 +295,70 @@
       color: var(--ink);
     }
 
+    @keyframes huntSeasonHangSwing {
+      0%, 100% {
+        transform: translateX(6px) rotate(0deg);
+      }
+      35% {
+        transform: translateX(6px) rotate(-2.2deg);
+      }
+      70% {
+        transform: translateX(6px) rotate(1.8deg);
+      }
+    }
+
+    @keyframes huntRowEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes huntSpriteRoamHover {
+      0% {
+        transform: translate3d(0, -2px, 0) scale(1.1);
+      }
+      25% {
+        transform: translate3d(4px, -5px, 0) scale(1.14);
+      }
+      50% {
+        transform: translate3d(0px, -2px, 0) scale(1.12);
+      }
+      75% {
+        transform: translate3d(-4px, -5px, 0) scale(1.14);
+      }
+      100% {
+        transform: translate3d(0, -2px, 0) scale(1.1);
+      }
+    }
+
+    @keyframes huntCuteFavJump {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+      25% {
+        transform: translateY(-10px) scale(1.16, 0.92);
+      }
+      50% {
+        transform: translateY(0) scale(0.92, 1.12);
+      }
+      72% {
+        transform: translateY(-5px) scale(1.06, 0.98);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
     .hunt-live-clock-pill {
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 24px;
+      gap: 22px;
       padding: 4px 0 4px 16px;
       border-radius: 0;
       background: transparent;
@@ -311,21 +370,28 @@
       user-select: none;
     }
 
+    .hunt-season-shift {
+      transform: translateX(6px);
+      transform-origin: 50% 0%;
+      display: inline-block;
+      animation: huntSeasonHangSwing 5.6s ease-in-out infinite;
+      transition: color 0.35s ease, opacity 0.35s ease;
+    }
+
+    .hunt-season-shift.season-changed {
+      color: var(--ink);
+    }
+
     .hunt-time-group {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transform: translateX(8px);
-    }
-
-    .hunt-time-label {
-      color: var(--muted);
-      opacity: 0.72;
-    }
-
-    .hunt-season-shift {
       transform: translateX(14px);
-      display: inline-block;
+      transition: opacity 0.3s ease, transform 0.3s var(--ease);
+    }
+
+    .hunt-time-group.period-pulse {
+      transform: translateX(14px) translateY(-1px);
     }
 
     #gmtClock,
@@ -337,6 +403,7 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--muted);
+      transition: color 0.3s ease, opacity 0.3s ease;
     }
 
     .hunt-fav-filter-btn {
@@ -458,6 +525,14 @@
       text-align: right;
     }
 
+    .hunt-table tbody tr {
+      animation: huntRowEnter 0.34s var(--ease) both;
+    }
+
+    .hunt-table tbody tr:not(:last-child) td {
+      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent);
+    }
+
     .hunt-table td {
       padding: 8px 12px;
       border: none;
@@ -494,6 +569,16 @@
       image-rendering: crisp-edges;
       filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
       flex-shrink: 0;
+      transition: transform 0.22s var(--ease), filter 0.22s ease;
+    }
+
+    .hunt-mon-sprite.is-hovering {
+      animation: huntSpriteRoamHover 1.35s ease-in-out infinite;
+      filter: drop-shadow(0 7px 14px rgba(184, 242, 255, 0.35));
+    }
+
+    .hunt-mon-sprite.cute-jump {
+      animation: huntCuteFavJump 0.52s cubic-bezier(0.28, 1.35, 0.42, 1) !important;
     }
 
     /* GREEN box: IM Fell Double Pica for Pokémon name & entries */
@@ -1152,8 +1237,6 @@
           </button>
         </div>
 
-        <button type="button" class="hunt-pill hunt-fav-filter-btn" id="huntFavFilterBtn" title="Show starred favorite hunts">★ Fav</button>
-
         <label class="search-box" id="searchBox" aria-label="Search">
           <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="7" cy="7" r="5.2"></circle><line x1="11" y1="11" x2="14.5" y2="14.5"></line>
@@ -1229,16 +1312,19 @@
         </div>
 
         <div class="hunt-live-clock-pill" id="huntLiveClock">
+          <span class="hunt-season-shift" id="igSeasonBadge">Winter</span>
           <span class="hunt-time-group">
-            <span class="hunt-time-label">Time</span>
             <span id="igPeriodBadge">Day</span>
             <span class="ig-digits" id="igClockDigits">12:00</span>
           </span>
-          <span class="hunt-season-shift" id="igSeasonBadge">Winter</span>
         </div>
       </div>
 
       <div class="hunt-toolbar-filters">
+        <div class="hunt-filter-group" id="huntFavFilterGroup">
+          <button type="button" class="hunt-pill hunt-fav-filter-btn" id="huntFavFilterBtn" title="Show starred favorite hunts">★ Fav</button>
+        </div>
+
         <div class="hunt-filter-group" id="huntTypePills">
           <span class="hunt-filter-label">Type</span>
           <button type="button" class="hunt-pill" data-type="5x">5x Horde</button>
@@ -1569,10 +1655,39 @@
         });
       }
 
+      let prevHudSeason = '';
+      let prevHudPeriod = '';
       function updateLivePokeMMOHud() {
         const state = getGlobalPokeMMOState();
-        $('igSeasonBadge').textContent = state.seasonLabel;
-        $('igPeriodBadge').textContent = state.timeLabel;
+        const seasonEl = $('igSeasonBadge');
+        const periodEl = $('igPeriodBadge');
+        const timeGroupEl = document.querySelector('.hunt-time-group');
+
+        if (seasonEl && seasonEl.textContent !== state.seasonLabel) {
+          seasonEl.style.opacity = '0';
+          setTimeout(() => {
+            seasonEl.textContent = state.seasonLabel;
+            seasonEl.classList.add('season-changed');
+            seasonEl.style.opacity = '1';
+            setTimeout(() => seasonEl.classList.remove('season-changed'), 900);
+          }, 140);
+        }
+
+        if (periodEl && periodEl.textContent !== state.timeLabel) {
+          periodEl.style.opacity = '0';
+          setTimeout(() => {
+            periodEl.textContent = state.timeLabel;
+            periodEl.style.opacity = '1';
+          }, 140);
+        }
+
+        if (timeGroupEl && (prevHudSeason && prevHudSeason !== state.seasonKey || prevHudPeriod && prevHudPeriod !== state.timeKey)) {
+          timeGroupEl.classList.add('period-pulse');
+          setTimeout(() => timeGroupEl.classList.remove('period-pulse'), 320);
+        }
+        prevHudSeason = state.seasonKey;
+        prevHudPeriod = state.timeKey;
+
         $('igClockDigits').textContent = state.igClock;
       }
 
@@ -2026,6 +2141,49 @@
         huntPokemonSearch.focus();
       });
 
+      function swapSpriteToPng(img) {
+        if (!img || !img.dataset.dex) return;
+        img.classList.remove('is-hovering');
+        const pngSrc = `${GEN5_STATIC}${img.dataset.dex}.png`;
+        if (img.src !== pngSrc) {
+          img.src = pngSrc;
+        }
+      }
+
+      huntRoutesList.addEventListener('pointerover', e => {
+        const sprite = e.target.closest('.hunt-mon-sprite');
+        if (!sprite || !sprite.dataset.dex) return;
+        if (e.relatedTarget && sprite.contains(e.relatedTarget)) return;
+
+        const dex = sprite.dataset.dex;
+        const animSrc = `${GEN5_ANIM}${dex}.gif`;
+        sprite.classList.add('is-hovering');
+
+        if (sprite.dataset.gifPreloaded !== '1') {
+          sprite.dataset.gifPreloaded = '1';
+          const pre = new Image();
+          pre.onload = () => {
+            if (sprite.classList.contains('is-hovering') && sprite.isConnected) {
+              sprite.src = animSrc;
+            }
+          };
+          pre.onerror = () => {
+            sprite.src = `${GEN5_STATIC}${dex}.png`;
+          };
+          pre.src = animSrc;
+        } else {
+          sprite.src = animSrc;
+        }
+      });
+
+      huntRoutesList.addEventListener('pointerout', e => {
+        const sprite = e.target.closest('.hunt-mon-sprite');
+        if (!sprite) return;
+        if (!e.relatedTarget || !sprite.contains(e.relatedTarget)) {
+          swapSpriteToPng(sprite);
+        }
+      });
+
       huntRoutesList.addEventListener('click', e => {
         const favBtn = e.target.closest('.hunt-star-btn');
         if (!favBtn) return;
@@ -2035,15 +2193,32 @@
         const rect = favBtn.getBoundingClientRect();
         const burstX = e.clientX || (rect.left + rect.width * 0.5);
         const burstY = e.clientY || (rect.top + rect.height * 0.5);
+        const monCell = favBtn.closest('.hunt-mon-cell');
+        const spriteEl = monCell ? monCell.querySelector('.hunt-mon-sprite') : null;
 
         if (favoriteHuntIds.has(favId)) {
           favoriteHuntIds.delete(favId);
+          saveFavHunts();
+          renderHuntLocations();
         } else {
           favoriteHuntIds.add(favId);
+          saveFavHunts();
           spawnSnowBurst(burstX, burstY);
+
+          if (spriteEl) {
+            favBtn.classList.add('active');
+            favBtn.textContent = '★';
+            spriteEl.classList.remove('cute-jump');
+            void spriteEl.offsetWidth;
+            spriteEl.classList.add('cute-jump');
+            spriteEl.addEventListener('animationend', () => {
+              spriteEl.classList.remove('cute-jump');
+              renderHuntLocations();
+            }, { once: true });
+          } else {
+            renderHuntLocations();
+          }
         }
-        saveFavHunts();
-        renderHuntLocations();
       });
 
       huntPagination.addEventListener('click', e => {
@@ -3798,14 +3973,7 @@
           onlyFavHunts = !onlyFavHunts;
           huntFavFilterBtn.classList.toggle('active', onlyFavHunts);
           currentHuntPage = 1;
-          if (!isHuntMode) {
-            activeCat = 'hunt-locations';
-            const huntIdx = wheelItems.findIndex(b => b.dataset.cat === 'hunt-locations');
-            if (huntIdx >= 0) layoutWheel(huntIdx, true);
-            applyFilter(true);
-          } else {
-            renderHuntLocations();
-          }
+          renderHuntLocations();
         });
       }
 
