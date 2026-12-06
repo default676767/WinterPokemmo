@@ -47,9 +47,89 @@
     }
 
     .admin-shell.section-hidden {
+      display: none;
       opacity: 0;
       pointer-events: none;
       transform: translateY(8px);
+    }
+
+    .bounties-admin-shell {
+      display: none;
+    }
+
+    .bounties-admin-shell.active {
+      display: grid;
+    }
+
+    .bounty-preview-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px 16px 18px;
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--ink) 3%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+      transition: border-color 0.24s var(--ease), transform 0.28s var(--ease), background-color 0.24s var(--ease), box-shadow 0.28s var(--ease);
+    }
+
+    .bounty-preview-card:hover {
+      border-color: color-mix(in srgb, var(--ink) 20%, transparent);
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .bounty-preview-card.featured,
+    .bounty-preview-card.is-best {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.16), inset 0 0 24px rgba(255, 255, 255, 0.08);
+    }
+
+    @keyframes bountyWhitePopGlow {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+      }
+      38% {
+        transform: translateY(-7px) scale(1.13);
+        border-color: rgba(255, 255, 255, 0.98);
+        background: rgba(255, 255, 255, 0.16);
+        box-shadow:
+          0 0 28px rgba(255, 255, 255, 0.62),
+          0 0 56px rgba(255, 255, 255, 0.28),
+          inset 0 0 16px rgba(255, 255, 255, 0.24);
+      }
+      72% {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 0 18px rgba(255, 255, 255, 0.34);
+      }
+      100% {
+        transform: scale(1);
+        border-color: rgba(255, 255, 255, 0.65);
+        box-shadow: 0 0 22px rgba(255, 255, 255, 0.16), inset 0 0 24px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    .bounty-preview-card.bounty-white-pop {
+      animation: bountyWhitePopGlow 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 25;
+    }
+
+    .bounty-preview-card img {
+      height: 64px;
+      width: auto;
+      max-width: 72px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+      transition: transform 0.28s var(--ease);
+    }
+
+    .bounty-preview-card:hover img {
+      transform: scale(1.08);
     }
 
     .glass-panel {
@@ -356,7 +436,7 @@
     }
   </style>
 </head>
-<body data-theme="black-ice" class="antialiased selection:bg-white/10">
+<body class="antialiased selection:bg-white/10">
 
   <div class="bg-layer on" id="bgA"></div>
   <div class="bg-layer" id="bgB"></div>
@@ -398,7 +478,7 @@
   </div>
 
   <main class="admin-shell" id="adminShell">
-    <aside class="glass-panel refresh-fly-panel flex flex-col gap-3">
+    <aside class="glass-panel flex flex-col gap-3">
       <div class="panel-label">
         <span>Roster</span>
         <span id="memberTotal">0</span>
@@ -412,7 +492,7 @@
     </aside>
 
     <section class="flex flex-col gap-6" id="editorArea">
-      <div class="glass-panel refresh-fly-panel">
+      <div class="glass-panel">
         <div class="panel-label">
           <div>
             <span class="block text-[9.5px] opacity-70 mb-1">Member Profile</span>
@@ -464,7 +544,7 @@
         </div>
       </div>
 
-      <div class="glass-panel refresh-fly-panel">
+      <div class="glass-panel">
         <div class="panel-label">
           <span>Shiny Showcase (<span id="shinyCount">0</span>)</span>
           <div class="flex items-center gap-3">
@@ -507,6 +587,81 @@
     </section>
   </main>
 
+  <!-- Bounties Editor Section (activated via Radial Dial -> Bounties) -->
+  <main class="admin-shell bounties-admin-shell" id="bountiesAdminShell">
+    <aside class="glass-panel flex flex-col gap-3">
+      <div class="panel-label">
+        <span>Active Bounties</span>
+        <span id="bountyTotal">0</span>
+      </div>
+
+      <button type="button" id="btnNewBounty" class="pill-btn w-full text-center font-mono text-[10.5px] tracking-[0.14em] uppercase py-2.5 transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0">
+        + New Bounty
+      </button>
+
+      <div id="bountyList" class="flex flex-col gap-1 mt-1"></div>
+    </aside>
+
+    <section class="flex flex-col gap-6" id="bountyEditorArea">
+      <div class="glass-panel">
+        <div class="panel-label">
+          <div>
+            <span class="block text-[9.5px] opacity-70 mb-1">Add new Bounty</span>
+            <h1 id="bountyEditorTitle" class="editorial-heading transition-all duration-300">Edit Bounty</h1>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnDeleteBounty" class="mini-action del">Delete Bounty</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="field-group">
+            <label class="field-label">Target Pokémon / Title *</label>
+            <input type="text" id="bName" list="pokeDatalist" class="winter-input" placeholder="e.g. Castform" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Nat. Dex # (Sprite)</label>
+            <input type="number" id="bDex" class="winter-input font-mono" min="1" max="1025" placeholder="351" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Title</label>
+            <input type="text" id="bTier" class="winter-input" placeholder="e.g. Bounty · II" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Bounty Reward *</label>
+            <input type="text" id="bReward" class="winter-input" placeholder="e.g. 1,000 RP or 1,000,000 Pokéyen" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Hosted By</label>
+            <input type="text" id="bHost" class="winter-input" placeholder="Hosted by - Default" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Sprite Rotation Pool</label>
+            <select id="bRotationPreset" class="winter-select">
+              <option value="none">Single Target Sprite</option>
+              <option value="fossil-pheno">Fossil / Pheno Cycle (5s)</option>
+              <option value="honey-tree">Honey Tree Cycle (5s)</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-3 flex items-center gap-2.5 pt-1">
+            <input type="checkbox" id="bFeatured" class="accent-sky-300 w-3.5 h-3.5 cursor-pointer" />
+            <label for="bFeatured" class="field-label cursor-pointer" style="color:var(--ink);">Highlight as Featured / Priority Bounty</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="panel-label">
+          <span>Preview</span>
+          <span class="font-mono text-[9.5px] opacity-70">Synced with index.html → Bounties</span>
+        </div>
+        <div class="max-w-xs mx-auto" id="bountyLivePreview"></div>
+      </div>
+    </section>
+  </main>
+
   <div class="toast" id="toast">Saved</div>
 
   <script>
@@ -543,19 +698,7 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
-    function playRefreshFlyIn() {
-      const panels = document.querySelectorAll('.refresh-fly-panel');
-      panels.forEach((panel, idx) => {
-        panel.classList.remove('magictime', 'vanishIn');
-        panel.style.animationDelay = `${idx * 70}ms`;
-        void panel.offsetWidth;
-        panel.classList.add('magictime', 'vanishIn');
-        panel.addEventListener('animationend', () => {
-          panel.classList.remove('magictime', 'vanishIn');
-          panel.style.animationDelay = '';
-        }, { once: true });
-      });
-    }
+
 
     /* =====================================================================
        SUBTLE AMBIENT SNOWFALL + RIGHT-CLICK BURST (FROM INDEX.HTML)
@@ -689,6 +832,7 @@
        1:1 RADIAL DIAL
        ===================================================================== */
     const adminShellEl = document.getElementById('adminShell');
+    const bountiesAdminShellEl = document.getElementById('bountiesAdminShell');
     const radialNav = document.getElementById('radialNav');
     const imMark = document.getElementById('imMark');
     const wheelEl = document.getElementById('wheel');
@@ -750,12 +894,25 @@
       return id === 'showcase' || id === 'all' || label === 'showcase';
     }
 
+    function isBountiesCategory(cat) {
+      const id = String(cat?.id || '').toLowerCase();
+      const label = String(cat?.label || '').toLowerCase();
+      return id === 'bounties' || id === 'updates' || label === 'bounties' || label === 'updates';
+    }
+
     function handleDialSectionChange(catId) {
       const id = String(catId || '').toLowerCase();
       const btn = wheelItems[activeWheelIdx];
       const label = String(btn?.textContent || '').trim().toLowerCase();
+      const isBounties = id === 'bounties' || id === 'updates' || label === 'bounties' || label === 'updates';
       const isShowcase = id === 'showcase' || id === 'all' || label === 'showcase';
+
       adminShellEl.classList.toggle('section-hidden', !isShowcase);
+      bountiesAdminShellEl.classList.toggle('active', isBounties);
+      if (isBounties) {
+        renderBountyList();
+        renderBountyEditor();
+      }
     }
 
     function selectWheelIndex(nextIdx, triggerFilter = true) {
@@ -772,10 +929,32 @@
     let dialDragStartIdx = 0;
     let isDraggingDial = false;
 
+    function normalizeAdminCategories() {
+      if (!Array.isArray(DATA.categories) || !DATA.categories.length) {
+        DATA.categories = [
+          { id: 'shiny-dex', label: 'Shiny Dex' },
+          { id: 'bounties', label: 'Bounties' },
+          { id: 'all', label: 'Showcase', default: true },
+          { id: 'team', label: 'Team' },
+          { id: 'hunt-locations', label: 'Hunt Locations' }
+        ];
+        return;
+      }
+      DATA.categories = DATA.categories.map(cat => {
+        if (isBountiesCategory(cat)) {
+          return { ...cat, id: 'bounties', label: 'Bounties' };
+        }
+        return cat;
+      });
+    }
+
     function initRadialDial() {
+      normalizeAdminCategories();
       const cats = DATA.categories || [];
+      const currentCatId = wheelItems[activeWheelIdx]?.dataset?.cat;
+      const preservedIdx = currentCatId ? cats.findIndex(c => c.id === currentCatId) : -1;
       const showcaseIdx = cats.findIndex(isShowcaseCategory);
-      const initialIdx = showcaseIdx >= 0 ? showcaseIdx : Math.max(0, cats.findIndex(c => c.default));
+      const initialIdx = preservedIdx >= 0 ? preservedIdx : (showcaseIdx >= 0 ? showcaseIdx : Math.max(0, cats.findIndex(c => c.default)));
 
       wheelEl.innerHTML = cats.map((cat, idx) => `
         <button type="button" class="wheel-item${idx === initialIdx ? ' active' : ''}" data-cat="${escapeAttr(cat.id)}">
@@ -865,6 +1044,7 @@
         if (res.ok) {
           DATA = await res.json();
           normalizeShowcases();
+          ensureBountiesData();
           syncStatusEl.textContent = 'PERSISTENT KV STORE CONNECTED';
           syncStatusEl.style.color = '#8be0ff';
         } else {
@@ -877,11 +1057,42 @@
       rebuildDexMap();
       refreshDatalist();
       renderMemberList();
-      renderEditor({ animateFlyIn: true });
-      playRefreshFlyIn();
+      renderEditor({ animateFlyIn: false });
     }
 
+    const DEFAULT_ADMIN_BOUNTIES = [
+      { tier: 'Priority Target · I', dex: 351, name: 'Castform', host: 'Hosted by - Default', reward: '5,000 RP', featured: true, rotationPreset: 'none' },
+      { tier: 'Bounty · II', dex: 455, name: 'Carnivine', host: 'Hosted by - Default', reward: '1,000,000 Pokéyen', featured: false, rotationPreset: 'none' },
+      { tier: 'Bounty · III', dex: 570, name: 'Zorua', host: 'Hosted by - Default', reward: '1,000 RP', featured: false, rotationPreset: 'none' },
+      { tier: 'Bounty · IV', dex: 138, name: 'Fossil / Pheno Pokémon', host: 'Hosted by - Default', reward: '2,000 RP', featured: true, rotationPreset: 'fossil-pheno' },
+      { tier: 'Bounty · V', dex: 369, name: 'Relicanth', host: 'Hosted by - Default', reward: '1,000 RP', featured: false, rotationPreset: 'none' },
+      { tier: 'Bounty · VI', dex: 131, name: 'Lapras', host: 'Hosted by - Default', reward: '1,000 RP', featured: false, rotationPreset: 'none' },
+      { tier: 'Bounty · VII', dex: 190, name: 'Honey Tree', host: 'Hosted by - Default', reward: '1,000 RP', featured: false, rotationPreset: 'honey-tree' }
+    ];
+
+    function ensureBountiesData() {
+      if (!Array.isArray(DATA.bounties) || !DATA.bounties.length) {
+        try {
+          const cached = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length) {
+              DATA.bounties = parsed;
+              return;
+            }
+          }
+        } catch (_) {}
+        DATA.bounties = structuredClone(DEFAULT_ADMIN_BOUNTIES);
+      }
+    }
+    ensureBountiesData();
+
     async function persist() {
+      ensureBountiesData();
+      try {
+        localStorage.setItem('WINTER_BOUNTIES_OVERRIDE', JSON.stringify(DATA.bounties));
+      } catch (_) {}
+
       try {
         const key = adminKeyInput.value.trim();
         const res = await fetch('/api/data', {
@@ -897,10 +1108,10 @@
           syncStatusEl.style.color = '#8be0ff';
           showToast('Saved permanently');
         } else {
-          showToast(res.status === 401 ? 'Invalid Admin Key' : 'Save failed');
+          showToast(res.status === 401 ? 'Invalid Admin Key' : 'Saved locally (KV offline)');
         }
       } catch (_) {
-        showToast('Could not reach /api/data');
+        showToast('Saved locally (KV offline)');
       }
     }
 
@@ -952,7 +1163,7 @@
     const themeMenu = document.getElementById('themeMenu');
     const themeBtn = document.getElementById('themeBtn');
     const themeName = document.getElementById('themeName');
-    const defaultThemeIdx = Math.max(0, THEMES.findIndex(t => t.id === 'black-ice'));
+    const defaultThemeIdx = 0;
     let themeIdx = defaultThemeIdx;
     let useA = true;
 
@@ -1062,10 +1273,7 @@
           <span class="truncate pr-2">
             <span class="font-mono text-[10px] opacity-50 mr-2">${escapeAttr(displayNum)}</span>${escapeAttr(s.member)}
           </span>
-          <span class="flex items-center gap-1.5 shrink-0">
-            <span class="font-mono text-[10px] opacity-60">${(s.shinies || []).length}</span>
-            <button type="button" class="mini-action del" data-delete-member="${idx}" title="Delete Member">✕</button>
-          </span>
+          <span class="font-mono text-[10px] opacity-60 shrink-0">${(s.shinies || []).length}</span>
         </div>
       `;
     }
@@ -1593,6 +1801,273 @@
 
     window.addEventListener('pointerup', cleanupShinyDrag);
     window.addEventListener('pointercancel', cleanupShinyDrag);
+
+    /* =====================================================================
+       BOUNTIES EDITOR (PUT & EDIT BOUNTIES FOR INDEX.HTML)
+       ===================================================================== */
+    let selectedBountyIdx = 0;
+    const bountyListEl = document.getElementById('bountyList');
+    const bountyTotalEl = document.getElementById('bountyTotal');
+    const bountyEditorTitleEl = document.getElementById('bountyEditorTitle');
+    const bName = document.getElementById('bName');
+    const bDex = document.getElementById('bDex');
+    const bTier = document.getElementById('bTier');
+    const bReward = document.getElementById('bReward');
+    const bHost = document.getElementById('bHost');
+    const bRotationPreset = document.getElementById('bRotationPreset');
+    const bFeatured = document.getElementById('bFeatured');
+    const bountyLivePreview = document.getElementById('bountyLivePreview');
+
+    function renderBountyList() {
+      ensureBountiesData();
+      bountyTotalEl.textContent = DATA.bounties.length;
+      bountyListEl.innerHTML = DATA.bounties.map((b, idx) => `
+        <div class="member-list-item ${idx === selectedBountyIdx ? 'active' : ''}" data-bounty-index="${idx}" role="button" tabindex="0">
+          <span class="truncate pr-2">
+            <span class="font-mono text-[10px] opacity-50 mr-2">${idx + 1}</span>${escapeAttr(b.name || 'Untitled')}
+          </span>
+          <span class="font-mono text-[9.5px] opacity-60 shrink-0">${escapeAttr(b.reward || '')}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderBountyPreview({ animClass = '' } = {}) {
+      const b = DATA.bounties[selectedBountyIdx];
+      if (!b) return;
+      const dex = Number(b.dex) || 133;
+      const cleanName = String(b.name || 'Target').replace(/^shiny\s+/i, '').trim();
+      const hostLine = b.host ? (String(b.host).toLowerCase().startsWith('hosted by') ? b.host : `Hosted by - ${b.host}`) : 'Hosted by - Default';
+      bountyLivePreview.innerHTML = `
+        <div class="bounty-preview-card ${b.featured ? 'featured is-best' : ''} ${animClass}">
+          <span class="font-mono text-[9px] uppercase tracking-[0.16em] opacity-60 mb-2">${escapeAttr(b.tier || 'Team Bounty')}</span>
+          <img src="${GEN5_ANIM}${dex}.gif" onerror="this.src='${GEN5_STATIC}${dex}.png'" alt="${escapeAttr(cleanName)}" class="my-1" />
+          <div class="font-display text-[19px] font-semibold mt-2">${escapeAttr(cleanName)}</div>
+          <div class="font-sans text-[11.5px] opacity-65 mb-3">${escapeAttr(hostLine)}</div>
+          <div class="w-1/2 h-px bg-white/10 mb-2.5"></div>
+          <span class="font-mono text-[8.5px] uppercase tracking-[0.16em] opacity-55">Bounty Reward</span>
+          <div class="font-display text-[17px] mt-0.5" style="color:#b8f2ff;">${escapeAttr(b.reward || '1,000 RP')}</div>
+        </div>
+      `;
+      const cardEl = bountyLivePreview.firstElementChild;
+      if (cardEl && animClass) {
+        cardEl.addEventListener('animationend', () => {
+          cardEl.classList.remove('magictime', 'puffIn', 'shiny-pop-in', 'shiny-star-pop', 'bounty-white-pop');
+        }, { once: true });
+      }
+    }
+
+    function renderBountyEditor({ animateFlyIn = false } = {}) {
+      ensureBountiesData();
+      if (selectedBountyIdx >= DATA.bounties.length) {
+        selectedBountyIdx = Math.max(0, DATA.bounties.length - 1);
+      }
+      const b = DATA.bounties[selectedBountyIdx];
+      if (!b) return;
+
+      bountyEditorTitleEl.textContent = b.name || 'Edit Bounty';
+      bName.value = b.name || '';
+      bDex.value = b.dex || '';
+      bTier.value = b.tier || '';
+      bReward.value = b.reward || '';
+      bHost.value = b.host || 'Hosted by - Default';
+      bRotationPreset.value = b.rotationPreset || 'none';
+      bFeatured.checked = Boolean(b.featured);
+      renderBountyPreview({ animClass: animateFlyIn ? 'magictime puffIn' : '' });
+    }
+
+    let bountySaveTimer;
+    function syncBountyFromInputs({ triggerStarPop = false } = {}) {
+      const b = DATA.bounties[selectedBountyIdx];
+      if (!b) return;
+      b.name = bName.value.trim() || 'Target';
+      b.dex = Number(bDex.value) || 133;
+      b.tier = bTier.value.trim() || `Bounty · ${selectedBountyIdx + 1}`;
+      b.reward = bReward.value.trim() || '1,000 RP';
+      b.host = bHost.value.trim() || 'Hosted by - Default';
+      b.rotationPreset = bRotationPreset.value;
+      b.featured = bFeatured.checked;
+
+      bountyEditorTitleEl.textContent = b.name;
+      renderBountyList();
+      renderBountyPreview({ animClass: triggerStarPop && b.featured ? 'bounty-white-pop' : '' });
+
+      clearTimeout(bountySaveTimer);
+      bountySaveTimer = setTimeout(persist, 450);
+    }
+
+    bName.addEventListener('input', () => {
+      const match = DEX_MAP.get(bName.value.trim().toLowerCase());
+      if (match) {
+        bDex.value = match.dex;
+      }
+      syncBountyFromInputs();
+    });
+    [bDex, bTier, bReward, bHost].forEach(el => el.addEventListener('input', () => syncBountyFromInputs()));
+    bRotationPreset.addEventListener('change', () => syncBountyFromInputs());
+    bFeatured.addEventListener('change', () => syncBountyFromInputs({ triggerStarPop: true }));
+
+    function deleteBountyAt(idx) {
+      if (DATA.bounties.length <= 1) {
+        showToast('At least one bounty is required');
+        return;
+      }
+      const prevSelected = selectedBountyIdx;
+      DATA.bounties.splice(idx, 1);
+      if (selectedBountyIdx > idx) selectedBountyIdx -= 1;
+      else if (selectedBountyIdx >= DATA.bounties.length) selectedBountyIdx = DATA.bounties.length - 1;
+      renderBountyList();
+      renderBountyEditor({ animateFlyIn: prevSelected !== selectedBountyIdx || idx === prevSelected });
+      persist();
+    }
+
+    /* Hold & Drag to Reorder Bounties (matching Shiny Showcase Roster drag-and-drop) */
+    let bountyHoldTimer = null;
+    let bountyDragState = null;
+    let suppressBountyClick = false;
+
+    function cleanupBountyDrag() {
+      clearTimeout(bountyHoldTimer);
+      bountyHoldTimer = null;
+      if (!bountyDragState) return;
+
+      const { sourceItem, ghost, startIdx } = bountyDragState;
+      const items = Array.from(bountyListEl.querySelectorAll('.member-list-item'));
+      const endIdx = items.indexOf(sourceItem);
+
+      sourceItem.classList.remove('drag-placeholder');
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+
+      bountyDragState = null;
+
+      if (endIdx !== -1 && endIdx !== startIdx) {
+        const activeBountyObj = DATA.bounties[selectedBountyIdx];
+        const [moved] = DATA.bounties.splice(startIdx, 1);
+        DATA.bounties.splice(endIdx, 0, moved);
+        selectedBountyIdx = Math.max(0, DATA.bounties.indexOf(activeBountyObj));
+        renderBountyList();
+        persist();
+        showToast('Bounty order updated');
+      }
+    }
+
+    bountyListEl.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('[data-delete-bounty]')) return;
+      const item = e.target.closest('.member-list-item');
+      if (!item) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+
+      bountyHoldTimer = setTimeout(() => {
+        suppressBountyClick = true;
+        const rect = item.getBoundingClientRect();
+        const ghost = item.cloneNode(true);
+        ghost.classList.add('is-holding');
+        Object.assign(ghost.style, {
+          position: 'fixed',
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          margin: '0',
+          pointerEvents: 'none',
+          zIndex: '999'
+        });
+        document.body.appendChild(ghost);
+
+        item.classList.add('drag-placeholder');
+
+        const items = Array.from(bountyListEl.querySelectorAll('.member-list-item'));
+        bountyDragState = {
+          sourceItem: item,
+          ghost,
+          offsetX: startX - rect.left,
+          offsetY: startY - rect.top,
+          startIdx: items.indexOf(item)
+        };
+      }, 210);
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!bountyDragState) return;
+      const { sourceItem, ghost, offsetX, offsetY } = bountyDragState;
+      ghost.style.left = `${e.clientX - offsetX}px`;
+      ghost.style.top = `${e.clientY - offsetY}px`;
+
+      const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+      const hoverItem = targetEl ? targetEl.closest('.member-list-item') : null;
+      if (hoverItem && hoverItem !== sourceItem && bountyListEl.contains(hoverItem)) {
+        const hoverRect = hoverItem.getBoundingClientRect();
+        if (e.clientY > hoverRect.top + hoverRect.height / 2) {
+          hoverItem.after(sourceItem);
+        } else {
+          hoverItem.before(sourceItem);
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      cleanupBountyDrag();
+      setTimeout(() => { suppressBountyClick = false; }, 0);
+    });
+    window.addEventListener('pointercancel', () => {
+      cleanupBountyDrag();
+      suppressBountyClick = false;
+    });
+
+    bountyListEl.addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-delete-bounty]');
+      if (delBtn) {
+        e.stopPropagation();
+        deleteBountyAt(Number(delBtn.dataset.deleteBounty));
+        return;
+      }
+      if (suppressBountyClick) return;
+      const item = e.target.closest('[data-bounty-index]');
+      if (!item) return;
+      const nextIdx = Number(item.dataset.bountyIndex);
+      if (nextIdx === selectedBountyIdx) return;
+      selectedBountyIdx = nextIdx;
+      renderBountyList();
+      renderBountyEditor({ animateFlyIn: true });
+    });
+
+    document.getElementById('btnDeleteBounty').addEventListener('click', () => {
+      deleteBountyAt(selectedBountyIdx);
+    });
+
+    document.getElementById('btnNewBounty').addEventListener('click', () => {
+      ensureBountiesData();
+      const nextNum = DATA.bounties.length + 1;
+      DATA.bounties.push({
+        tier: `Bounty · ${nextNum}`,
+        dex: 133,
+        name: 'Eevee',
+        host: 'Hosted by - Default',
+        reward: '1,000 RP',
+        featured: false,
+        rotationPreset: 'none'
+      });
+      selectedBountyIdx = DATA.bounties.length - 1;
+      renderBountyList();
+
+      const newItemEl = bountyListEl.lastElementChild;
+      if (newItemEl) {
+        newItemEl.classList.add('member-pop-in');
+        newItemEl.addEventListener('animationend', () => {
+          newItemEl.classList.remove('member-pop-in');
+        }, { once: true });
+      }
+
+      renderBountyEditor({ animateFlyIn: false });
+      renderBountyPreview({ animClass: 'shiny-pop-in' });
+      persist();
+      bName.focus();
+      bName.select();
+    });
+
+    renderBountyList();
+    renderBountyEditor();
 
     loadFromApi();
   </script>
