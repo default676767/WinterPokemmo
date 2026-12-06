@@ -1763,7 +1763,7 @@
       const FAV_HUNTS_KEY = 'winter_hunt_favs_v1';
       const HUNTS_PER_PAGE = 10;
 
-      let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [] };
+      let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
       try {
         const res = await fetch('/api/data', { cache: 'no-store' });
         if (res.ok) {
@@ -1774,11 +1774,20 @@
               ...apiData,
               showcases: Array.isArray(apiData.showcases) && apiData.showcases.length ? apiData.showcases : (DATA.showcases || []),
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
-              categories: Array.isArray(apiData.categories) && apiData.categories.length ? apiData.categories : (DATA.categories || [])
+              categories: Array.isArray(apiData.categories) && apiData.categories.length ? apiData.categories : (DATA.categories || []),
+              bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || [])
             };
           }
+        } else {
+          const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
+          if (localBounties) DATA.bounties = JSON.parse(localBounties);
         }
-      } catch (_) {}
+      } catch (_) {
+        try {
+          const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
+          if (localBounties) DATA.bounties = JSON.parse(localBounties);
+        } catch (__) {}
+      }
 
       const SHOWCASES = Array.isArray(DATA.showcases) ? DATA.showcases : [];
       const THEMES = Array.isArray(DATA.themes) ? DATA.themes : [];
@@ -1856,25 +1865,25 @@
 
       const BEST_STAR_BADGE = `<span class="best-star-badge" title="Best Shiny" aria-label="Best Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
 
-      const SNOWGROUND_SVG = `
+      const createSnowgroundSvg = (prefix) => `
         <svg class="snowground-terrain" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <linearGradient id="snowFarGrad" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="${prefix}SnowFarGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#8bb8db" stop-opacity="0.34"/>
               <stop offset="100%" stop-color="#487196" stop-opacity="0.16"/>
             </linearGradient>
-            <linearGradient id="snowMidGrad" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="${prefix}SnowMidGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#d8f0ff" stop-opacity="0.88"/>
               <stop offset="48%" stop-color="#a8cde8" stop-opacity="0.84"/>
               <stop offset="100%" stop-color="#6c96bd" stop-opacity="0.88"/>
             </linearGradient>
-            <linearGradient id="snowFrontGrad" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="${prefix}SnowFrontGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#f5fbff" stop-opacity="0.98"/>
               <stop offset="32%" stop-color="#dff2ff" stop-opacity="0.96"/>
               <stop offset="78%" stop-color="#b4d5ee" stop-opacity="0.95"/>
               <stop offset="100%" stop-color="#87b0d4" stop-opacity="0.96"/>
             </linearGradient>
-            <linearGradient id="snowCrestHighlight" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id="${prefix}SnowCrestHighlight" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#ffffff" stop-opacity="0.25"/>
               <stop offset="28%" stop-color="#ffffff" stop-opacity="0.92"/>
               <stop offset="52%" stop-color="#bdeaff" stop-opacity="0.72"/>
@@ -1882,11 +1891,11 @@
               <stop offset="100%" stop-color="#ffffff" stop-opacity="0.3"/>
             </linearGradient>
           </defs>
-          <path d="M0,44 C95,28 190,46 295,34 C410,21 515,43 630,30 C705,22 760,34 800,38 L800,90 L0,90 Z" fill="url(#snowFarGrad)"/>
-          <path d="M0,54 C115,40 225,58 345,45 C465,33 585,55 700,43 C745,39 778,45 800,48 L800,90 L0,90 Z" fill="url(#snowMidGrad)"/>
+          <path d="M0,44 C95,28 190,46 295,34 C410,21 515,43 630,30 C705,22 760,34 800,38 L800,90 L0,90 Z" fill="url(#${prefix}SnowFarGrad)"/>
+          <path d="M0,54 C115,40 225,58 345,45 C465,33 585,55 700,43 C745,39 778,45 800,48 L800,90 L0,90 Z" fill="url(#${prefix}SnowMidGrad)"/>
           <path d="M0,63 C130,52 255,67 390,56 C525,45 660,64 800,54 L800,90 L0,90 Z" fill="rgba(54, 90, 126, 0.26)"/>
-          <path d="M0,65 C135,55 260,69 395,58 C530,48 665,66 800,57 L800,90 L0,90 Z" fill="url(#snowFrontGrad)"/>
-          <path d="M0,65 C135,55 260,69 395,58 C530,48 665,66 800,57" fill="none" stroke="url(#snowCrestHighlight)" stroke-width="2.1"/>
+          <path d="M0,65 C135,55 260,69 395,58 C530,48 665,66 800,57 L800,90 L0,90 Z" fill="url(#${prefix}SnowFrontGrad)"/>
+          <path d="M0,65 C135,55 260,69 395,58 C530,48 665,66 800,57" fill="none" stroke="url(#${prefix}SnowCrestHighlight)" stroke-width="2.1"/>
         </svg>
       `;
 
@@ -1954,7 +1963,7 @@
         { dex: 446, label: 'Munchlax' }
       ];
 
-      const BOUNTY_TARGETS = [
+      const DEFAULT_BOUNTY_TARGETS = [
         {
           tier: 'Apex Target · I',
           dex: 351,
@@ -2014,6 +2023,30 @@
           rotation: HONEY_TREE_ROTATION
         }
       ];
+
+      function resolveRotationPreset(presetOrList) {
+        if (Array.isArray(presetOrList) && presetOrList.length) return presetOrList;
+        if (presetOrList === 'fossil-pheno') return FOSSIL_PHENO_ROTATION;
+        if (presetOrList === 'honey-tree') return HONEY_TREE_ROTATION;
+        return null;
+      }
+
+      const rawBounties = Array.isArray(DATA.bounties) && DATA.bounties.length
+        ? DATA.bounties
+        : DEFAULT_BOUNTY_TARGETS;
+
+      const BOUNTY_TARGETS = rawBounties.map((b, idx) => {
+        const rotation = resolveRotationPreset(b.rotation || b.rotationPreset);
+        return {
+          tier: b.tier || `Bounty · ${idx + 1}`,
+          dex: Number(b.dex) || (rotation && rotation[0] ? rotation[0].dex : 133),
+          name: String(b.name || 'Target').replace(/^shiny\s+/i, '').trim(),
+          host: b.host ? (String(b.host).toLowerCase().startsWith('hosted by') ? b.host : `Hosted by - ${b.host}`) : 'Hosted by - Default',
+          reward: b.reward || '1,000 RP',
+          featured: Boolean(b.featured),
+          ...(rotation ? { rotation } : {})
+        };
+      });
 
       let bountyRotationTimer = null;
       let bountyRotationStep = 0;
@@ -3583,7 +3616,7 @@
         const primaryDir = FOLLOWER_SPRITES_DIRS[0].replace(/\/?$/, '/');
 
         stageEl.innerHTML = `
-          ${SNOWGROUND_SVG}
+          ${createSnowgroundSvg(stageId)}
           <div class="follower-actors-layer">
             ${shinies.map((mon, idx) => {
               const initialUrl = resolvedSheetUrlByDex.get(String(mon.dex)) || `${primaryDir}${mon.dex}-b-s.png`;
@@ -4094,8 +4127,12 @@
           document.body.classList.toggle('dex-mode', isDexMode);
           document.body.classList.toggle('hunt-mode', isHuntMode);
           document.body.classList.toggle('bounties-mode', isBountiesMode);
-          if (!isBountiesMode && !modal.classList.contains('open')) {
-            stopFollowerRoam();
+          if (!isBountiesMode) {
+            const bountyStageEl = $('bountyFollowerStage');
+            if (bountyStageEl) bountyStageEl.innerHTML = '';
+            if (!modal.classList.contains('open')) {
+              stopFollowerRoam();
+            }
           }
 
           if (isDexMode) {
