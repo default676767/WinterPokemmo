@@ -36,10 +36,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Inline Shiny Dex, Bounties & Hunt Locations Mode (triggered via radial dial) */
+    /* Inline Shiny Dex, Bounties, Monthly Showcase & Hunt Locations Mode (triggered via radial dial) */
     body.dex-mode,
     body.hunt-mode,
-    body.bounties-mode {
+    body.bounties-mode,
+    body.monthly-mode {
       overflow-y: auto !important;
       height: auto !important;
       min-height: 100vh;
@@ -47,13 +48,15 @@
 
     body.dex-mode .stage,
     body.hunt-mode .stage,
-    body.bounties-mode .stage {
+    body.bounties-mode .stage,
+    body.monthly-mode .stage {
       display: none !important;
     }
 
     body.dex-mode .view-switch,
     body.hunt-mode .view-switch,
-    body.bounties-mode .view-switch {
+    body.bounties-mode .view-switch,
+    body.monthly-mode .view-switch {
       opacity: 0;
       pointer-events: none;
     }
@@ -82,16 +85,226 @@
       transition: opacity 0.24s var(--ease);
     }
 
+    .monthly-stage {
+      display: none;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 88px 48px 176px 264px;
+      position: relative;
+      z-index: 2;
+      box-sizing: border-box;
+      transition: opacity 0.24s var(--ease);
+    }
+
     body.dex-mode .dex-stage,
     body.hunt-mode .hunt-stage,
-    body.bounties-mode .bounties-stage {
+    body.bounties-mode .bounties-stage,
+    body.monthly-mode .monthly-stage {
       display: block;
     }
 
     .dex-stage.fading,
     .hunt-stage.fading,
-    .bounties-stage.fading {
+    .bounties-stage.fading,
+    .monthly-stage.fading {
       opacity: 0;
+    }
+
+    /* =====================================================================
+       MONTHLY SHOWCASE — BORDERLESS 2-COLUMN MONTHLY LOG
+       ===================================================================== */
+    body.monthly-mode .search-box {
+      display: none !important;
+    }
+
+    .monthly-log-shell {
+      width: 100%;
+      max-width: none;
+      margin: 4px 0 0;
+      border: none;
+      outline: none;
+    }
+
+    .monthly-log-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 4px 28px;
+      margin-bottom: 10px;
+      border: none;
+    }
+
+    .monthly-period-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .monthly-total-sub {
+      font-family: var(--font-small);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .monthly-two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px 36px;
+      align-items: start;
+      width: 100%;
+      border: none;
+      outline: none;
+    }
+
+    .monthly-entry-card {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 18px;
+      padding: 10px 4px;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+    }
+
+    .monthly-entry-card .monthly-member-name {
+      padding-top: 20px;
+    }
+
+    @keyframes monthlyAltGlowOdd {
+      0%, 46%, 100% {
+        text-shadow: 0 3px 16px rgba(139, 224, 255, 0.06);
+        filter: brightness(0.97);
+      }
+      22% {
+        text-shadow:
+          0 0 16px rgba(184, 242, 255, 0.52),
+          0 0 32px rgba(139, 224, 255, 0.28),
+          0 4px 22px rgba(139, 224, 255, 0.22);
+        filter: brightness(1.08);
+      }
+    }
+
+    @keyframes monthlyAltGlowEven {
+      0%, 50%, 96%, 100% {
+        text-shadow: 0 3px 16px rgba(139, 224, 255, 0.06);
+        filter: brightness(0.97);
+      }
+      72% {
+        text-shadow:
+          0 0 16px rgba(184, 242, 255, 0.52),
+          0 0 32px rgba(139, 224, 255, 0.28),
+          0 4px 22px rgba(139, 224, 255, 0.22);
+        filter: brightness(1.08);
+      }
+    }
+
+    /* Same font styling as Month ("December 2026") — no glow */
+    .monthly-member-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      color: var(--ink);
+      text-shadow: none !important;
+      filter: none !important;
+      animation: none !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Up to 7 shinies per row, wrapping cleanly to the next line without clipping */
+    .monthly-shinies-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 56px));
+      align-items: center;
+      gap: 12px 12px;
+      overflow: visible;
+      padding: 4px 2px;
+      border: none;
+    }
+
+    .monthly-shiny-item {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      min-width: 56px;
+      padding: 4px 2px;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    .monthly-shiny-item img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+
+    .monthly-shiny-item::before {
+      display: none !important;
+      animation: none !important;
+    }
+
+    .monthly-shiny-item:hover img {
+      transform: translateY(-3px) scale(1.12);
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5)) !important;
+    }
+
+    .monthly-shiny-label {
+      margin-top: 4px;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: color 0.22s ease;
+    }
+
+    .monthly-shiny-item:hover .monthly-shiny-label {
+      color: var(--ink);
+    }
+
+    .monthly-count-badge {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 14px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1180px) {
+      .monthly-two-col-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .monthly-shinies-strip {
+        grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      }
     }
 
     /* Editorial Top Title inside Shiny Dex, Bounties & Hunt Locations */
@@ -151,6 +364,21 @@
       text-shadow: 0 4px 20px rgba(139, 224, 255, 0.08);
       animation: dexHeadingSemiGlow 6.4s ease-in-out infinite;
       margin: 0;
+    }
+
+    /* Main Shiny Showcase card headings: matching font & alternating glow (1,3 then 2,4) */
+    #track .showcase-name {
+      font-family: 'ShinyShowcaseTitle', 'Fraunces', 'Cormorant Garamond', Georgia, serif !important;
+      font-weight: 400 !important;
+      letter-spacing: 0.025em !important;
+    }
+
+    #track .card:nth-of-type(odd) .showcase-name {
+      animation: monthlyAltGlowOdd 5.6s ease-in-out infinite;
+    }
+
+    #track .card:nth-of-type(even) .showcase-name {
+      animation: monthlyAltGlowEven 5.6s ease-in-out infinite;
     }
 
     .dex-hero-line {
@@ -1408,8 +1636,9 @@
       transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Clean Layered Arctic Snowground on Trainer Card Modal & Bounties Footer */
-    body.bounties-mode {
+    /* Clean Layered Arctic Snowground on Trainer Card Modal, Bounties & Monthly Showcase Footer */
+    body.bounties-mode,
+    body.monthly-mode {
       position: relative;
     }
 
@@ -1417,7 +1646,8 @@
       padding-bottom: 148px;
     }
 
-    .bounty-follower-wrap {
+    .bounty-follower-wrap,
+    .monthly-follower-wrap {
       display: none;
       position: absolute;
       left: 0;
@@ -1429,8 +1659,23 @@
       pointer-events: none;
     }
 
-    body.bounties-mode .bounty-follower-wrap {
+    body.bounties-mode .bounty-follower-wrap,
+    body.monthly-mode .monthly-follower-wrap {
       display: block;
+    }
+
+    .monthly-placeholder-note {
+      text-align: center;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-style: italic;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      opacity: 0.78;
+      margin: 0 auto 6px;
+      padding: 0 24px;
+      pointer-events: none;
+      user-select: none;
     }
 
     .modal-follower-stage {
@@ -1942,8 +2187,13 @@
     @media (max-width: 960px) {
       .dex-stage,
       .hunt-stage,
-      .bounties-stage {
+      .bounties-stage,
+      .monthly-stage {
         padding: 84px 28px 96px 168px;
+      }
+      .monthly-stage {
+        padding-left: 224px;
+        padding-bottom: 168px;
       }
       .bounty-poster-shell {
         padding: 24px 20px 22px;
@@ -2099,6 +2349,28 @@
     <div class="bounty-follower-stage" id="bountyFollowerStage" aria-label="Roaming Bounty Shiny Followers"></div>
   </div>
 
+  <!-- Monthly Showcase Section -->
+  <section class="monthly-stage" id="monthlyStage" aria-label="Monthly Showcase">
+    <header class="dex-hero-head" id="monthlyHeroHead">
+      <h1 class="dex-hero-title">Monthly Showcase</h1>
+      <div class="dex-hero-line"></div>
+    </header>
+
+    <div class="monthly-log-shell">
+      <div class="monthly-log-meta">
+        <span class="monthly-period-label" id="monthlyPeriodLabel">December 2026</span>
+        <span class="monthly-total-sub" id="monthlyTotalSub">Total Shinies : 0</span>
+      </div>
+
+      <div class="monthly-two-col-grid" id="monthlyGridBody"></div>
+    </div>
+  </section>
+
+  <div class="monthly-follower-wrap">
+    <p class="monthly-placeholder-note">Placeholder entries are currently displayed — official monthly shiny logging begins January 1, 2027.</p>
+    <div class="bounty-follower-stage" id="monthlyFollowerStage" aria-label="Roaming Monthly Shiny Followers"></div>
+  </div>
+
   <!-- Hunt Locations Section -->
   <section class="hunt-stage" id="huntStage" aria-label="Hunt Locations">
     <header class="dex-hero-head" id="huntHeroHead">
@@ -2218,7 +2490,7 @@
         { id: 'shiny-dex', label: 'Shiny Dex' },
         { id: 'bounties', label: 'Bounties' },
         { id: 'all', label: 'Showcase', default: true },
-        { id: 'team', label: 'Team' },
+        { id: 'monthly-showcase', label: 'Monthly Showcase' },
         { id: 'hunt-locations', label: 'Hunt Locations' }
       ];
 
@@ -2232,6 +2504,9 @@
           }
           if (item.id === 'bounties') {
             return id === 'bounties' || id === 'updates' || label === 'bounties' || label === 'updates';
+          }
+          if (item.id === 'monthly-showcase') {
+            return id === 'monthly-showcase' || id === 'monthly' || id === 'team' || label === 'monthly showcase' || label === 'team';
           }
           if (item.id === 'shiny-dex') {
             return id === 'shiny-dex' || id === 'shinydex' || label === 'shiny dex';
@@ -2333,6 +2608,11 @@
       const bountiesStage = $('bountiesStage');
       const bountiesHeroHead = $('bountiesHeroHead');
       const bountyCardsGrid = $('bountyCardsGrid');
+      const monthlyStage = $('monthlyStage');
+      const monthlyHeroHead = $('monthlyHeroHead');
+      const monthlyGridBody = $('monthlyGridBody');
+      const monthlyPeriodLabel = $('monthlyPeriodLabel');
+      const monthlyTotalSub = $('monthlyTotalSub');
       const huntStage = $('huntStage');
       const huntHeroHead = $('huntHeroHead');
       const huntRoutesList = $('huntRoutesList');
@@ -2586,6 +2866,80 @@
       });
 
       renderBountiesPoster();
+
+      /* =====================================================================
+         MONTHLY SHOWCASE LOG DATA & TABLE RENDERER
+         ===================================================================== */
+      const DEFAULT_MONTHLY_LOG = [
+        {
+          member: 'Default',
+          shinies: [
+            { dex: 131, name: 'Lapras' },
+            { dex: 183, name: 'Marill' }
+          ]
+        },
+        {
+          member: 'Woken',
+          shinies: [
+            { dex: 285, name: 'Shroomish' },
+            { dex: 447, name: 'Riolu' },
+            { dex: 72, name: 'Tentacool' },
+            { dex: 72, name: 'Tentacool' },
+            { dex: 72, name: 'Tentacool' },
+            { dex: 72, name: 'Tentacool' },
+            { dex: 211, name: 'Qwilfish' }
+          ]
+        },
+        {
+          member: 'Soaked',
+          shinies: [
+            { dex: 111, name: 'Rhyhorn' },
+            { dex: 95, name: 'Onix' }
+          ]
+        }
+      ];
+
+      const MONTHLY_LOG = Array.isArray(DATA.monthlyShowcase) && DATA.monthlyShowcase.length
+        ? DATA.monthlyShowcase
+        : DEFAULT_MONTHLY_LOG;
+
+      function isMonthlyShowcaseCategory(catId) {
+        const id = String(catId || '').toLowerCase();
+        return id === 'monthly-showcase' || id === 'monthly' || id === 'team';
+      }
+
+      function renderMonthlyShowcase() {
+        if (!monthlyGridBody) return;
+        const now = new Date();
+        const monthYear = now.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        if (monthlyPeriodLabel) {
+          monthlyPeriodLabel.textContent = monthYear;
+        }
+
+        let totalShinies = 0;
+        monthlyGridBody.innerHTML = MONTHLY_LOG.map(entry => {
+          const list = Array.isArray(entry.shinies) ? entry.shinies : [];
+          totalShinies += list.length;
+          return `
+            <div class="monthly-entry-card">
+              <span class="monthly-member-name">${escapeAttr(entry.member)}</span>
+              <div class="monthly-shinies-strip">
+                ${list.map(mon => `
+                  <div class="monthly-shiny-item trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="Shiny ${escapeAttr(mon.name)}">
+                    <img src="${GEN5_ANIM}${mon.dex}.gif" data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (monthlyTotalSub) {
+          monthlyTotalSub.textContent = `Total Shinies : ${totalShinies}`;
+        }
+      }
+
+      renderMonthlyShowcase();
 
       themeMenu.innerHTML = THEMES.map((t, i) => `
         <button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}">
@@ -3930,7 +4284,7 @@
       }
 
       function updateFollowerActors(dt, nowSec) {
-        if (prefersReducedMotion || !followerActors.length || (!modal.classList.contains('open') && !isBountiesMode)) return;
+        if (prefersReducedMotion || !followerActors.length || (!modal.classList.contains('open') && !isBountiesMode && !isMonthlyMode)) return;
 
         for (let i = 0; i < followerActors.length; i++) {
           const a = followerActors[i];
@@ -4235,6 +4589,20 @@
         initFollowerRoam(bountyMons, 'bountyFollowerStage');
       }
 
+      function initMonthlyFollowerRoam() {
+        const monthlyMons = [];
+        for (let i = 0; i < MONTHLY_LOG.length; i++) {
+          const list = Array.isArray(MONTHLY_LOG[i].shinies) ? MONTHLY_LOG[i].shinies : [];
+          for (let j = 0; j < list.length; j++) {
+            const m = list[j];
+            if (m && m.dex) {
+              monthlyMons.push({ dex: Number(m.dex), name: m.name || `#${m.dex}`, best: false });
+            }
+          }
+        }
+        initFollowerRoam(monthlyMons, 'monthlyFollowerStage');
+      }
+
       /* =====================================================================
          GEN 5 SHINY SPARKLE HOVER FX
          ===================================================================== */
@@ -4372,13 +4740,14 @@
       let isDexMode = false;
       let isHuntMode = false;
       let isBountiesMode = false;
+      let isMonthlyMode = false;
       let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
       let query = '';
       let filterTimer = null;
       let lastTime = performance.now();
 
       function cacheCardHorizontalPositions() {
-        if (isGrid || isDexMode || isHuntMode || isBountiesMode) return;
+        if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode) return;
         for (let i = 0; i < cardEntries.length; i++) {
           const entry = cardEntries[i];
           if (!entry.visible) continue;
@@ -4428,7 +4797,7 @@
       function spawnTitleSnowParticle() {
         const activeHead = isDexMode
           ? dexHeroHead
-          : (isHuntMode ? huntHeroHead : (isBountiesMode ? bountiesHeroHead : null));
+          : (isHuntMode ? huntHeroHead : (isBountiesMode ? bountiesHeroHead : (isMonthlyMode ? monthlyHeroHead : null)));
         if (!activeHead || prefersReducedMotion) return;
         const r = activeHead.getBoundingClientRect();
         if (r.width <= 0 || r.bottom < 0 || r.top > snowH) return;
@@ -4531,7 +4900,7 @@
       });
 
       function updateAndDrawSnow(dt, nowSec) {
-        if ((isDexMode || isHuntMode || isBountiesMode) && !prefersReducedMotion) {
+        if ((isDexMode || isHuntMode || isBountiesMode || isMonthlyMode) && !prefersReducedMotion) {
           titleDripAccum += dt;
           if (titleDripAccum >= 0.34) {
             titleDripAccum = 0;
@@ -4614,9 +4983,10 @@
 
       function resize() {
         initSnow();
-        if (isGrid || isDexMode || isHuntMode || isBountiesMode) {
+        if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode) {
           document.body.style.height = 'auto';
           if (isBountiesMode) syncFollowerBounds($('bountyFollowerStage'));
+          if (isMonthlyMode) syncFollowerBounds($('monthlyFollowerStage'));
           return;
         }
         cacheCardHorizontalPositions();
@@ -4631,7 +5001,7 @@
         if (!document.hidden) {
           const nowSec = now * 0.001;
 
-          if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode) {
+          if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode) {
             const targetScroll = window.scrollY;
             const delta = targetScroll - currentX;
 
@@ -4673,20 +5043,27 @@
         const targetIsDex = isShinyDexCategory(activeCat);
         const targetIsHunt = isHuntLocationsCategory(activeCat);
         const targetIsBounties = isBountiesCategory(activeCat);
+        const targetIsMonthly = isMonthlyShowcaseCategory(activeCat);
 
         const run = () => {
           isDexMode = targetIsDex;
           isHuntMode = targetIsHunt;
           isBountiesMode = targetIsBounties;
+          isMonthlyMode = targetIsMonthly;
           document.body.classList.toggle('dex-mode', isDexMode);
           document.body.classList.toggle('hunt-mode', isHuntMode);
           document.body.classList.toggle('bounties-mode', isBountiesMode);
+          document.body.classList.toggle('monthly-mode', isMonthlyMode);
           if (!isBountiesMode) {
             const bountyStageEl = $('bountyFollowerStage');
             if (bountyStageEl) bountyStageEl.innerHTML = '';
-            if (!modal.classList.contains('open')) {
-              stopFollowerRoam();
-            }
+          }
+          if (!isMonthlyMode) {
+            const monthlyStageEl = $('monthlyFollowerStage');
+            if (monthlyStageEl) monthlyStageEl.innerHTML = '';
+          }
+          if (!isBountiesMode && !isMonthlyMode && !modal.classList.contains('open')) {
+            stopFollowerRoam();
           }
 
           if (isDexMode) {
@@ -4698,6 +5075,9 @@
           } else if (isBountiesMode) {
             renderBountiesPoster();
             initBountyFollowerRoam();
+          } else if (isMonthlyMode) {
+            renderMonthlyShowcase();
+            initMonthlyFollowerRoam();
           } else {
             let shown = 0;
             for (let i = 0; i < cardEntries.length; i++) {
@@ -4724,6 +5104,7 @@
               dexStage.classList.remove('fading');
               huntStage.classList.remove('fading');
               bountiesStage.classList.remove('fading');
+              monthlyStage.classList.remove('fading');
             });
           }
         };
@@ -4733,6 +5114,7 @@
           dexStage.classList.add('fading');
           huntStage.classList.add('fading');
           bountiesStage.classList.add('fading');
+          monthlyStage.classList.add('fading');
           filterTimer = setTimeout(run, 180);
         } else {
           run();
@@ -4954,7 +5336,7 @@
       let viewSwitching = false;
 
       function switchViewMode(targetGrid) {
-        if (isDexMode || isHuntMode || isBountiesMode || isGrid === targetGrid || viewSwitching) return;
+        if (isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isGrid === targetGrid || viewSwitching) return;
         viewSwitching = true;
         clearGen5Sparkles();
 
@@ -5215,14 +5597,14 @@
       }
 
       document.addEventListener('dblclick', e => {
-        const card = e.target.closest('.dex-sprite-card');
+        const card = e.target.closest('.dex-sprite-card, .monthly-shiny-item');
         if (!card) return;
         e.preventDefault();
         e.stopPropagation();
         const dex = Number(card.dataset.dex);
         if (!dex) return;
         const entry = dexEntries[dex - 1];
-        const monName = entry?.name || DEX_KNOWN_NAME.get(dex) || `#${dex}`;
+        const monName = card.dataset.monName || entry?.name || DEX_KNOWN_NAME.get(dex) || `#${dex}`;
         openBestHuntLocationWindow(dex, monName);
       });
 
@@ -5234,6 +5616,8 @@
         document.body.classList.remove('modal-open');
         if (isBountiesMode) {
           initBountyFollowerRoam();
+        } else if (isMonthlyMode) {
+          initMonthlyFollowerRoam();
         }
       }
 
@@ -5345,7 +5729,7 @@
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
             selectWheelIndex(activeWheelIdx - 1, true);
-          } else if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode) {
+          } else if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode) {
             if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
             if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
           }
