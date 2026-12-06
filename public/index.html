@@ -1517,6 +1517,222 @@
       filter: drop-shadow(0 3px 6px rgba(10, 24, 42, 0.35));
     }
 
+    
+    /* Bounty Fav Button + Subtle Theme-Matched Glow + Whole-Card Snow */
+    .bounty-fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--bg) 42%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease), color 0.25s ease, border-color 0.25s ease, box-shadow 0.35s ease;
+    }
+
+    .bounty-fav-btn:hover {
+      color: var(--ink);
+      border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+      transform: scale(1.06);
+    }
+
+    .bounty-fav-btn.active {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.34);
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.14);
+    }
+
+    .bounty-card {
+      transition: transform 0.32s var(--ease), border-color 0.42s var(--ease), background-color 0.42s var(--ease), box-shadow 0.48s var(--ease);
+    }
+
+    .bounty-card.is-fav {
+      border-color: rgba(255, 255, 255, 0.32) !important;
+      background: color-mix(in srgb, var(--surface) 50%, rgba(255, 255, 255, 0.025));
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.28),
+        0 0 12px rgba(235, 248, 255, 0.11),
+        inset 0 0 14px rgba(255, 255, 255, 0.05);
+    }
+
+    /* Shiny Dex Unclaimed Active Bounty Smooth Subtle Edge Glow */
+    @keyframes dexBountyEdgePulse {
+      0%, 100% {
+        filter:
+          brightness(0)
+          drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.42))
+          drop-shadow(0 0 4px rgba(184, 242, 255, 0.26));
+      }
+      50% {
+        filter:
+          brightness(0)
+          drop-shadow(0 0 2px rgba(255, 255, 255, 0.65))
+          drop-shadow(0 0 6px rgba(184, 242, 255, 0.42));
+      }
+    }
+
+    .dex-sprite-card.uncaught.has-bounty img {
+      opacity: 0.84;
+      animation: dexBountyEdgePulse 4.2s ease-in-out infinite;
+    }
+
+    .dex-sprite-card.uncaught.has-bounty:hover img {
+      opacity: 0.96;
+      transform: scale(1.08);
+    }
+
+    /* Sleek Minimalist Tooltip (No Pop-Out / No Glow) */
+    .dex-owner-tooltip {
+      padding: 6px 10px !important;
+      border-radius: 4px !important;
+      background: color-mix(in srgb, var(--bg) 82%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent) !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+      backdrop-filter: blur(6px);
+      transform: translate(-50%, calc(-100% - 6px)) !important;
+      transition: opacity 0.22s ease !important;
+    }
+
+    .dex-owner-tooltip .tip-bounty-head {
+      display: block;
+      font-family: var(--font-small);
+      font-size: 8.5px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+      opacity: 0.92;
+      margin-bottom: 2px;
+      text-shadow: none;
+    }
+
+    .dex-owner-tooltip .tip-bounty-reward {
+      display: block;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 12px;
+      color: color-mix(in srgb, var(--ink) 86%, transparent);
+    }
+
+    /* Remove Hover Glow on Claimed or Bounty Shinies across Dex & Showcase */
+    .dex-sprite-card.caught::before,
+    #dexGrid.line-mode .dex-sprite-card.line-only::before,
+    .trophy-cell::before {
+      display: none !important;
+      animation: none !important;
+    }
+
+    .dex-sprite-card.caught:hover img,
+    #dexGrid.line-mode .dex-sprite-card.line-only:hover img {
+      transform: translateY(-2px) scale(1.12);
+      animation: none !important;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)) !important;
+    }
+
+    .trophy-cell:hover img,
+    .bounty-card:hover .bounty-sprite-stage img {
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) !important;
+    }
+
+    /* Showcase Double-Click Best Hunt Window */
+    .best-hunt-modal {
+      max-width: 560px !important;
+      width: min(92vw, 560px);
+    }
+
+    .best-hunt-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      margin: 14px 0 16px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--surface) 45%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+
+    .best-hunt-hero img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+    }
+
+    .best-hunt-spot-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 2px 0 4px;
+    }
+
+    .best-hunt-spot-sub {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .best-hunt-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .best-hunt-stat-box {
+      padding: 10px 12px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--surface) 32%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+
+    .best-hunt-stat-label {
+      display: block;
+      font-family: var(--font-small);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .best-hunt-stat-val {
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .best-hunt-alt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .best-hunt-alt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--surface) 24%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
     @media (max-width: 960px) {
       .dex-stage,
       .hunt-stage,
@@ -2048,6 +2264,38 @@
         };
       });
 
+      const FAV_BOUNTIES_KEY = 'winter_bounty_favs_v1';
+      function loadFavBounties() {
+        try {
+          const raw = localStorage.getItem(FAV_BOUNTIES_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? new Set(arr) : new Set();
+        } catch (_) {
+          return new Set();
+        }
+      }
+      const favoriteBountyKeys = loadFavBounties();
+      function saveFavBounties() {
+        try {
+          localStorage.setItem(FAV_BOUNTIES_KEY, JSON.stringify(Array.from(favoriteBountyKeys)));
+        } catch (_) {}
+      }
+
+      const ACTIVE_BOUNTY_BY_DEX = new Map();
+      for (let i = 0; i < BOUNTY_TARGETS.length; i++) {
+        const b = BOUNTY_TARGETS[i];
+        if (Array.isArray(b.rotation) && b.rotation.length) {
+          for (let j = 0; j < b.rotation.length; j++) {
+            const rDex = Number(b.rotation[j].dex);
+            if (rDex && !ACTIVE_BOUNTY_BY_DEX.has(rDex)) {
+              ACTIVE_BOUNTY_BY_DEX.set(rDex, b);
+            }
+          }
+        } else if (b.dex && !ACTIVE_BOUNTY_BY_DEX.has(Number(b.dex))) {
+          ACTIVE_BOUNTY_BY_DEX.set(Number(b.dex), b);
+        }
+      }
+
       let bountyRotationTimer = null;
       let bountyRotationStep = 0;
 
@@ -2084,10 +2332,13 @@
         if (!bountyCardsGrid) return;
         bountyCardsGrid.innerHTML = BOUNTY_TARGETS.map((b, idx) => {
           const cleanName = String(b.name || '').replace(/^shiny\s+/i, '').trim();
+          const favKey = `${b.dex}:${cleanName.toLowerCase()}`;
+          const isFav = favoriteBountyKeys.has(favKey);
           const initialMon = Array.isArray(b.rotation) && b.rotation.length ? b.rotation[0] : { dex: b.dex, label: cleanName };
           const stageTitle = Array.isArray(b.rotation) && b.rotation.length ? `${cleanName} (${initialMon.label})` : cleanName;
           return `
-            <article class="bounty-card${b.featured ? ' featured' : ''}">
+            <article class="bounty-card${b.featured ? ' featured' : ''}${isFav ? ' is-fav' : ''}" data-bounty-key="${escapeAttr(favKey)}">
+              <button type="button" class="bounty-fav-btn${isFav ? ' active' : ''}" data-bounty-fav="${escapeAttr(favKey)}" title="${isFav ? 'Unfavorite bounty' : 'Favorite bounty'}" aria-label="Favorite bounty">${isFav ? '★' : '☆'}</button>
               <span class="bounty-tier-tag">${escapeAttr(b.tier || 'Team Bounty')}</span>
               <div class="bounty-sprite-stage trophy-cell" data-bounty-idx="${idx}" title="${escapeAttr(stageTitle)}">
                 <img src="${GEN5_ANIM}${initialMon.dex}.gif" data-dex="${initialMon.dex}" alt="${escapeAttr(initialMon.label)}" loading="lazy" decoding="async" />
@@ -2102,6 +2353,31 @@
         }).join('');
         startBountySpriteLoops();
       }
+
+      bountyCardsGrid.addEventListener('click', e => {
+        const favBtn = e.target.closest('.bounty-fav-btn');
+        if (!favBtn) return;
+        e.stopPropagation();
+        const key = favBtn.dataset.bountyFav;
+        const card = favBtn.closest('.bounty-card');
+        if (!key || !card) return;
+
+        if (favoriteBountyKeys.has(key)) {
+          favoriteBountyKeys.delete(key);
+          favBtn.classList.remove('active');
+          favBtn.textContent = '☆';
+          favBtn.title = 'Favorite bounty';
+          card.classList.remove('is-fav');
+        } else {
+          favoriteBountyKeys.add(key);
+          favBtn.classList.add('active');
+          favBtn.textContent = '★';
+          favBtn.title = 'Unfavorite bounty';
+          card.classList.add('is-fav');
+          spawnCardSnowBurst(card.getBoundingClientRect(), 1.0);
+        }
+        saveFavBounties();
+      });
 
       renderBountiesPoster();
 
@@ -2128,7 +2404,7 @@
             </header>
             <div class="trophy-grid">
               ${(s.shinies || []).map(mon => `
-                <div class="trophy-cell" title="${escapeAttr(mon.name)}">
+                <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
                   ${renderSpriteImg(mon)}
                   <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
                 </div>
@@ -3170,8 +3446,9 @@
           if (isCaught) speciesCaughtCount++;
 
           const initialName = DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`;
+          const hasActiveBounty = !isCaught && ACTIVE_BOUNTY_BY_DEX.has(dex);
           const card = document.createElement('div');
-          card.className = `dex-sprite-card ${isCaught ? 'caught' : 'uncaught'}`;
+          card.className = `dex-sprite-card ${isCaught ? 'caught' : 'uncaught'}${hasActiveBounty ? ' has-bounty' : ''}`;
           card.dataset.dex = String(dex);
 
           const img = document.createElement('img');
@@ -3301,6 +3578,17 @@
         dexOwnerTooltip.classList.remove('show');
       }
 
+      function showBountyTooltipForCard(card, bounty) {
+        const r = card.getBoundingClientRect();
+        dexOwnerTooltip.innerHTML = `
+          <span class="tip-bounty-head">Active Bounty</span>
+          <span class="tip-bounty-reward">${escapeAttr(bounty.reward)}</span>
+        `;
+        dexOwnerTooltip.style.left = `${(r.left + r.width * 0.5).toFixed(1)}px`;
+        dexOwnerTooltip.style.top = `${r.top.toFixed(1)}px`;
+        dexOwnerTooltip.classList.add('show');
+      }
+
       function showOwnerTooltipForCard(card) {
         const dex = Number(card.dataset.dex);
         const { owners, viaLine } = getOwnersForDex(dex);
@@ -3325,6 +3613,11 @@
         hoveredDexCard = card;
 
         const dex = Number(card.dataset.dex);
+        if (card.classList.contains('uncaught') && ACTIVE_BOUNTY_BY_DEX.has(dex)) {
+          showBountyTooltipForCard(card, ACTIVE_BOUNTY_BY_DEX.get(dex));
+          return;
+        }
+
         const { owners } = getOwnersForDex(dex);
         if (!owners.length) return;
 
@@ -3816,8 +4109,27 @@
         sparkleFx.replaceChildren(frag);
       }
 
+      let hoveredShowcaseBountyCell = null;
+
+      function hideShowcaseBountyTooltip() {
+        if (!hoveredShowcaseBountyCell) return;
+        hoveredShowcaseBountyCell = null;
+        dexOwnerTooltip.classList.remove('show');
+      }
+
       document.addEventListener('pointerover', e => {
         const trophy = e.target.closest('.trophy-cell');
+        if (trophy && (trophy.closest('#track') || trophy.closest('.modal-trophy-grid'))) {
+          const img = trophy.querySelector('img');
+          const dex = Number(trophy.dataset.dex || img?.dataset.dex);
+          const bounty = dex ? ACTIVE_BOUNTY_BY_DEX.get(dex) : null;
+          if (bounty && hoveredShowcaseBountyCell !== trophy) {
+            hideOwnerTooltip();
+            hoveredShowcaseBountyCell = trophy;
+            showBountyTooltipForCard(trophy, bounty);
+          }
+        }
+
         const dexCard = trophy ? null : e.target.closest('.dex-sprite-card');
         const cell = trophy || (isSparkleEligibleDexCard(dexCard) ? dexCard : null);
         if (!cell || cell === activeSparkleCell) return;
@@ -3826,6 +4138,11 @@
       }, { passive: true });
 
       document.addEventListener('pointerout', e => {
+        if (hoveredShowcaseBountyCell && hoveredShowcaseBountyCell.contains(e.target)) {
+          if (!e.relatedTarget || !hoveredShowcaseBountyCell.contains(e.relatedTarget)) {
+            hideShowcaseBountyTooltip();
+          }
+        }
         if (!activeSparkleCell) return;
         if (!activeSparkleCell.contains(e.target)) return;
         if (!e.relatedTarget || !activeSparkleCell.contains(e.relatedTarget)) {
@@ -3947,23 +4264,53 @@
         }
       }
 
-      function spawnSnowBurst(cx, cy) {
+      function spawnCardSnowBurst(rect, maxLifeSec = 1.0) {
+        if (prefersReducedMotion || !rect || rect.width <= 0) return;
+        const count = 34;
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        for (let i = 0; i < count; i++) {
+          const sx = rect.left + 8 + Math.random() * Math.max(8, rect.width - 16);
+          const sy = rect.top + 8 + Math.random() * Math.max(8, rect.height - 16);
+          const angle = Math.atan2(sy - cy, sx - cx) + (Math.random() - 0.5) * 0.65;
+          const speed = 26 + Math.random() * 68;
+          snowBursts.push({
+            x: sx,
+            y: sy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (10 + Math.random() * 14),
+            fallSpeed: 16 + Math.random() * 20,
+            r: 1.1 + Math.random() * 1.7,
+            phase: Math.random() * TWO_PI,
+            sway: 10 + Math.random() * 14,
+            alpha: 0.44 + Math.random() * 0.38,
+            age: 0,
+            maxAge: maxLifeSec
+          });
+        }
+        if (snowBursts.length > MAX_BURST_FLAKES) {
+          snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
+        }
+      }
+
+      function spawnSnowBurst(cx, cy, maxLifeSec = 0) {
         if (prefersReducedMotion) return;
-        const count = 26;
+        const count = maxLifeSec > 0 ? 18 : 26;
         for (let i = 0; i < count; i++) {
           const angle = (TWO_PI * i) / count + (Math.random() - 0.5) * 0.45;
-          const speed = 55 + Math.random() * 195;
+          const speed = maxLifeSec > 0 ? (42 + Math.random() * 125) : (55 + Math.random() * 195);
           snowBursts.push({
             x: cx + (Math.random() - 0.5) * 6,
             y: cy + (Math.random() - 0.5) * 6,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - (16 + Math.random() * 22),
+            vy: Math.sin(angle) * speed - (14 + Math.random() * 18),
             fallSpeed: 18 + Math.random() * 24,
-            r: 1.1 + Math.random() * 2.1,
+            r: 1.2 + Math.random() * 1.9,
             phase: Math.random() * TWO_PI,
             sway: 12 + Math.random() * 16,
-            alpha: 0.38 + Math.random() * 0.42,
-            age: 0
+            alpha: 0.48 + Math.random() * 0.42,
+            age: 0,
+            maxAge: maxLifeSec
           });
         }
         if (snowBursts.length > MAX_BURST_FLAKES) {
@@ -4040,13 +4387,14 @@
             b.x += (b.vx + Math.sin(nowSec * 1.1 + b.phase) * (b.sway * 0.4)) * dt;
             b.y += b.vy * dt;
 
-            if (b.y > snowH + 12 || b.x < -24 || b.x > snowW + 24) {
+            if ((b.maxAge > 0 && b.age >= b.maxAge) || b.y > snowH + 12 || b.x < -24 || b.x > snowW + 24) {
               snowBursts.splice(i, 1);
               continue;
             }
 
-            const fadeIn = Math.min(1, b.age / 0.12);
-            const a = b.alpha * fadeIn;
+            const fadeIn = Math.min(1, b.age / 0.10);
+            const fadeOut = b.maxAge > 0 ? Math.max(0, 1 - Math.max(0, b.age - b.maxAge * 0.55) / (b.maxAge * 0.45)) : 1;
+            const a = b.alpha * fadeIn * fadeOut;
 
             snowCtx.beginPath();
             snowCtx.arc(b.x, b.y, b.r, 0, TWO_PI);
@@ -4470,7 +4818,159 @@
         langBtns.forEach(x => x.classList.toggle('active', x === btn));
       });
 
+      
+      /* =====================================================================
+         DOUBLE-CLICK SPRITE IN SHINY SHOWCASE -> BEST HUNT LOCATION WINDOW
+         ===================================================================== */
+      function getRowPeakRate(row) {
+        const mult = row.isHorde ? 20 : 1;
+        const vals = [row.mNum, row.dNum, row.nNum]
+          .filter(v => v != null)
+          .map(v => Math.min(100, v * mult));
+        return vals.length ? Math.max(...vals) : 0;
+      }
+
+      function scoreHuntRow(row) {
+        const kindScore = row.kindKey === '5x' ? 3000 : (row.kindKey === '3x' ? 2000 : 1000);
+        const seasonBonus = row.isAllSeasons ? 150 : 0;
+        const timeCount = (row.hasMorning ? 1 : 0) + (row.hasDay ? 1 : 0) + (row.hasNight ? 1 : 0);
+        const timeBonus = timeCount * 40;
+        const rateScore = getRowPeakRate(row);
+        return kindScore + seasonBonus + timeBonus + rateScore;
+      }
+
+      async function findBestHuntLocationsForDex(dex, fallbackName) {
+        const rows = await ensureHuntDataLoaded();
+        const matches = rows.filter(r => Number(r.dex) === Number(dex));
+        if (matches.length) {
+          matches.sort((a, b) => scoreHuntRow(b) - scoreHuntRow(a));
+          return { speciesName: matches[0].name || fallbackName, spots: matches };
+        }
+
+        // Check evolution chain if base form or evolved form has wild spots
+        try {
+          const sp = await fetchJsonCached(
+            `https://pokeapi.co/api/v2/pokemon-species/${dex}`,
+            speciesCache,
+            `sp_chain_${dex}`
+          );
+          const chainUrl = sp?.evolution_chain?.url;
+          if (chainUrl) {
+            const chainData = await fetchJsonCached(chainUrl, chainCache, null);
+            if (chainData?.chain) {
+              const chainIds = new Set();
+              collectChainDexIds(chainData.chain, chainIds);
+              const lineMatches = rows.filter(r => chainIds.has(Number(r.dex)));
+              if (lineMatches.length) {
+                lineMatches.sort((a, b) => scoreHuntRow(b) - scoreHuntRow(a));
+                return { speciesName: fallbackName, spots: lineMatches, viaEvoLine: true };
+              }
+            }
+          }
+        } catch (_) {}
+
+        return { speciesName: fallbackName, spots: [] };
+      }
+
+      async function openBestHuntLocationWindow(dex, monName) {
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display">Best Hunt Location</h2>
+            <span class="modal-meta font-mono">Scanning Hunt Data...</span>
+          </div>
+          <p class="modal-copy font-sans leading-relaxed">Finding optimal encounter route for Shiny ${escapeAttr(monName)}...</p>
+        `);
+        modalCard.classList.add('best-hunt-modal');
+
+        const { speciesName, spots, viaEvoLine } = await findBestHuntLocationsForDex(dex, monName);
+        if (!modal.classList.contains('open')) return;
+
+        if (!spots.length) {
+          openModal(`
+            <div class="modal-head">
+              <h2 class="font-display">${escapeAttr(speciesName)}</h2>
+              <span class="modal-meta font-mono">Hunt Locations</span>
+            </div>
+            <div class="best-hunt-hero">
+              <img src="${GEN5_ANIM}${dex}.gif" data-dex="${dex}" alt="Shiny ${escapeAttr(speciesName)}" />
+              <div>
+                <div class="best-hunt-spot-title">No Wild Route Listed</div>
+                <div class="best-hunt-spot-sub">Available via Egg Breeding, Safari, Fossil Revival, or Special Event.</div>
+              </div>
+            </div>
+          `);
+          modalCard.classList.add('best-hunt-modal');
+          return;
+        }
+
+        const best = spots[0];
+        const otherSpots = spots.slice(1, 4);
+        const seasonText = best.isAllSeasons ? 'All Seasons' : best.orderedSeasons.join(', ');
+        const evoNote = viaEvoLine ? ` · Hunted via ${best.name}` : '';
+
+        openModal(`
+          <div class="modal-head">
+            <h2 class="font-display">Best Hunt Location</h2>
+            <span class="modal-meta font-mono">${escapeAttr(speciesName)}${escapeAttr(evoNote)}</span>
+          </div>
+
+          <div class="best-hunt-hero">
+            <img src="${GEN5_ANIM}${best.dex}.gif" data-dex="${best.dex}" alt="Shiny ${escapeAttr(best.name)}" />
+            <div>
+              <span class="hunt-region-tag">${escapeAttr(best.region)}</span>
+              <div class="best-hunt-spot-title">${escapeAttr(best.routeName)}</div>
+              <div class="best-hunt-spot-sub">${escapeAttr(best.kindLabel)} · ${escapeAttr(best.encType)} (${escapeAttr(best.levelStr)})</div>
+            </div>
+          </div>
+
+          <div class="best-hunt-stats-grid">
+            <div class="best-hunt-stat-box">
+              <span class="best-hunt-stat-label">Hunt Type</span>
+              <span class="best-hunt-stat-val">${escapeAttr(best.kindLabel)}</span>
+            </div>
+            <div class="best-hunt-stat-box">
+              <span class="best-hunt-stat-label">Encounter Rate</span>
+              <span class="best-hunt-stat-val">${escapeAttr(best.defaultRateStr)}</span>
+            </div>
+            <div class="best-hunt-stat-box">
+              <span class="best-hunt-stat-label">Time of Day</span>
+              <span class="best-hunt-stat-val">${escapeAttr(best.timeLabel)}</span>
+            </div>
+            <div class="best-hunt-stat-box">
+              <span class="best-hunt-stat-label">Season</span>
+              <span class="best-hunt-stat-val">${escapeAttr(seasonText)}</span>
+            </div>
+          </div>
+
+          ${otherSpots.length ? `
+            <div class="modal-section-label font-mono">Other Top Spots</div>
+            <div class="best-hunt-alt-list">
+              ${otherSpots.map(s => `
+                <div class="best-hunt-alt-row">
+                  <span>${escapeAttr(s.routeName)} <span style="color:var(--muted)">(${escapeAttr(s.region)})</span></span>
+                  <span>${escapeAttr(s.kindLabel)} · ${escapeAttr(s.defaultRateStr)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `);
+        modalCard.classList.add('best-hunt-modal');
+      }
+
+      document.addEventListener('dblclick', e => {
+        const card = e.target.closest('.dex-sprite-card');
+        if (!card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const dex = Number(card.dataset.dex);
+        if (!dex) return;
+        const entry = dexEntries[dex - 1];
+        const monName = entry?.name || DEX_KNOWN_NAME.get(dex) || `#${dex}`;
+        openBestHuntLocationWindow(dex, monName);
+      });
+
       function closeModal() {
+        modalCard.classList.remove('best-hunt-modal');
         stopFollowerRoam();
         clearGen5Sparkles();
         modal.classList.remove('open');
@@ -4539,7 +5039,7 @@
           <div class="modal-section-label font-mono">Shiny Showcase</div>
           <div class="modal-trophy-grid">
             ${shinies.map(mon => `
-              <div class="modal-trophy-item trophy-cell" title="${escapeAttr(mon.name)}">
+              <div class="modal-trophy-item trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
                 ${renderSpriteImg(mon)}
               </div>
             `).join('')}
