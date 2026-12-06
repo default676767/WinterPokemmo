@@ -90,7 +90,7 @@
       width: 100%;
       max-width: none;
       margin: 0;
-      padding: 88px 36px 104px 196px;
+      padding: 88px 48px 176px 264px;
       position: relative;
       z-index: 2;
       box-sizing: border-box;
@@ -212,11 +212,9 @@
       }
     }
 
-    /* Cinzel font strictly enforced for member names in Monthly Showcase */
-    .monthly-stage .monthly-member-name,
-    .monthly-entry-card .monthly-member-name,
+    /* Same font styling as Month ("December 2026") — no glow */
     .monthly-member-name {
-      font-family: 'Cinzel', Georgia, serif !important;
+      font-family: 'Cinzel', Georgia, serif;
       font-size: 15px;
       font-weight: 600;
       letter-spacing: 0.14em;
@@ -265,12 +263,14 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
     }
 
+    .monthly-shiny-item::before {
+      display: none !important;
+      animation: none !important;
+    }
+
     .monthly-shiny-item:hover img {
-      transform: translateY(-3px) scale(1.14);
-      filter:
-        brightness(1.08)
-        drop-shadow(0 0 8px rgba(175, 234, 255, 0.38))
-        drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+      transform: translateY(-3px) scale(1.12);
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5)) !important;
     }
 
     .monthly-shiny-label {
@@ -1636,8 +1636,9 @@
       transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Clean Layered Arctic Snowground on Trainer Card Modal & Bounties Footer */
-    body.bounties-mode {
+    /* Clean Layered Arctic Snowground on Trainer Card Modal, Bounties & Monthly Showcase Footer */
+    body.bounties-mode,
+    body.monthly-mode {
       position: relative;
     }
 
@@ -1645,7 +1646,8 @@
       padding-bottom: 148px;
     }
 
-    .bounty-follower-wrap {
+    .bounty-follower-wrap,
+    .monthly-follower-wrap {
       display: none;
       position: absolute;
       left: 0;
@@ -1657,8 +1659,23 @@
       pointer-events: none;
     }
 
-    body.bounties-mode .bounty-follower-wrap {
+    body.bounties-mode .bounty-follower-wrap,
+    body.monthly-mode .monthly-follower-wrap {
       display: block;
+    }
+
+    .monthly-placeholder-note {
+      text-align: center;
+      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-style: italic;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      opacity: 0.78;
+      margin: 0 auto 6px;
+      padding: 0 24px;
+      pointer-events: none;
+      user-select: none;
     }
 
     .modal-follower-stage {
@@ -2174,6 +2191,10 @@
       .monthly-stage {
         padding: 84px 28px 96px 168px;
       }
+      .monthly-stage {
+        padding-left: 224px;
+        padding-bottom: 168px;
+      }
       .bounty-poster-shell {
         padding: 24px 20px 22px;
       }
@@ -2344,6 +2365,11 @@
       <div class="monthly-two-col-grid" id="monthlyGridBody"></div>
     </div>
   </section>
+
+  <div class="monthly-follower-wrap">
+    <p class="monthly-placeholder-note">Placeholder entries are currently displayed — official monthly shiny logging begins January 1, 2027.</p>
+    <div class="bounty-follower-stage" id="monthlyFollowerStage" aria-label="Roaming Monthly Shiny Followers"></div>
+  </div>
 
   <!-- Hunt Locations Section -->
   <section class="hunt-stage" id="huntStage" aria-label="Hunt Locations">
@@ -4258,7 +4284,7 @@
       }
 
       function updateFollowerActors(dt, nowSec) {
-        if (prefersReducedMotion || !followerActors.length || (!modal.classList.contains('open') && !isBountiesMode)) return;
+        if (prefersReducedMotion || !followerActors.length || (!modal.classList.contains('open') && !isBountiesMode && !isMonthlyMode)) return;
 
         for (let i = 0; i < followerActors.length; i++) {
           const a = followerActors[i];
@@ -4561,6 +4587,20 @@
           }
         }
         initFollowerRoam(bountyMons, 'bountyFollowerStage');
+      }
+
+      function initMonthlyFollowerRoam() {
+        const monthlyMons = [];
+        for (let i = 0; i < MONTHLY_LOG.length; i++) {
+          const list = Array.isArray(MONTHLY_LOG[i].shinies) ? MONTHLY_LOG[i].shinies : [];
+          for (let j = 0; j < list.length; j++) {
+            const m = list[j];
+            if (m && m.dex) {
+              monthlyMons.push({ dex: Number(m.dex), name: m.name || `#${m.dex}`, best: false });
+            }
+          }
+        }
+        initFollowerRoam(monthlyMons, 'monthlyFollowerStage');
       }
 
       /* =====================================================================
@@ -4946,6 +4986,7 @@
         if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode) {
           document.body.style.height = 'auto';
           if (isBountiesMode) syncFollowerBounds($('bountyFollowerStage'));
+          if (isMonthlyMode) syncFollowerBounds($('monthlyFollowerStage'));
           return;
         }
         cacheCardHorizontalPositions();
@@ -5016,9 +5057,13 @@
           if (!isBountiesMode) {
             const bountyStageEl = $('bountyFollowerStage');
             if (bountyStageEl) bountyStageEl.innerHTML = '';
-            if (!modal.classList.contains('open')) {
-              stopFollowerRoam();
-            }
+          }
+          if (!isMonthlyMode) {
+            const monthlyStageEl = $('monthlyFollowerStage');
+            if (monthlyStageEl) monthlyStageEl.innerHTML = '';
+          }
+          if (!isBountiesMode && !isMonthlyMode && !modal.classList.contains('open')) {
+            stopFollowerRoam();
           }
 
           if (isDexMode) {
@@ -5032,6 +5077,7 @@
             initBountyFollowerRoam();
           } else if (isMonthlyMode) {
             renderMonthlyShowcase();
+            initMonthlyFollowerRoam();
           } else {
             let shown = 0;
             for (let i = 0; i < cardEntries.length; i++) {
@@ -5570,6 +5616,8 @@
         document.body.classList.remove('modal-open');
         if (isBountiesMode) {
           initBountyFollowerRoam();
+        } else if (isMonthlyMode) {
+          initMonthlyFollowerRoam();
         }
       }
 
