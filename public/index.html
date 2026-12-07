@@ -27,2188 +27,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
   <style>
-    /* Normal number font outside Hunt Locations */
-    .font-num,
-    .showcase-count,
-    .tz-time-cell,
-    .clock span:first-child {
-      font-family: inherit;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Inline Shiny Dex, Bounties, Monthly Showcase & Hunt Locations Mode (triggered via radial dial) */
-    body.dex-mode,
-    body.hunt-mode,
-    body.bounties-mode,
-    body.monthly-mode {
-      overflow-y: auto !important;
-      height: auto !important;
-      min-height: 100vh;
-    }
-
-    body.dex-mode .stage,
-    body.hunt-mode .stage,
-    body.bounties-mode .stage,
-    body.monthly-mode .stage {
-      display: none !important;
-    }
-
-    body.dex-mode .view-switch,
-    body.hunt-mode .view-switch,
-    body.bounties-mode .view-switch,
-    body.monthly-mode .view-switch {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* Keep radial dial elevated and guaranteed interactive across all modes */
-    .radial-nav {
-      z-index: 85 !important;
-      pointer-events: auto !important;
-      touch-action: none;
-    }
-
-    .radial-nav .wheel-item {
-      pointer-events: auto !important;
-      cursor: pointer;
-    }
-
-    .dex-stage,
-    .hunt-stage,
-    .bounties-stage {
-      display: none;
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 88px 112px 104px 196px;
-      position: relative;
-      z-index: 2;
-      transition: opacity 0.24s var(--ease);
-    }
-
-    .monthly-stage {
-      display: none;
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      padding: 88px 48px 176px 264px;
-      position: relative;
-      z-index: 2;
-      box-sizing: border-box;
-      transition: opacity 0.24s var(--ease);
-    }
-
-    body.dex-mode .dex-stage,
-    body.hunt-mode .hunt-stage,
-    body.bounties-mode .bounties-stage,
-    body.monthly-mode .monthly-stage {
-      display: block;
-    }
-
-    .dex-stage.fading,
-    .hunt-stage.fading,
-    .bounties-stage.fading,
-    .monthly-stage.fading {
-      opacity: 0;
-    }
-
-    /* =====================================================================
-       MONTHLY SHOWCASE — BORDERLESS 2-COLUMN MONTHLY LOG
-       ===================================================================== */
-    body.monthly-mode .search-box {
-      display: none !important;
-    }
-
-    .monthly-log-shell {
-      width: 100%;
-      max-width: none;
-      margin: 4px 0 0;
-      border: none;
-      outline: none;
-    }
-
-    .monthly-log-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 0 4px 28px;
-      margin-bottom: 10px;
-      border: none;
-    }
-
-    .monthly-period-label {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--ink);
-      text-align: center;
-    }
-
-    .monthly-total-sub {
-      font-family: var(--font-small);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .monthly-two-col-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 26px 36px;
-      align-items: start;
-      width: 100%;
-      border: none;
-      outline: none;
-    }
-
-    .monthly-entry-card {
-      display: flex;
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: 18px;
-      padding: 10px 4px;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      outline: none;
-      box-shadow: none;
-    }
-
-    .monthly-entry-card .monthly-member-name {
-      padding-top: 20px;
-    }
-
-    @keyframes monthlyAltGlowOdd {
-      0%, 46%, 100% {
-        text-shadow: 0 3px 16px rgba(139, 224, 255, 0.06);
-        filter: brightness(0.97);
-      }
-      22% {
-        text-shadow:
-          0 0 16px rgba(184, 242, 255, 0.52),
-          0 0 32px rgba(139, 224, 255, 0.28),
-          0 4px 22px rgba(139, 224, 255, 0.22);
-        filter: brightness(1.08);
-      }
-    }
-
-    @keyframes monthlyAltGlowEven {
-      0%, 50%, 96%, 100% {
-        text-shadow: 0 3px 16px rgba(139, 224, 255, 0.06);
-        filter: brightness(0.97);
-      }
-      72% {
-        text-shadow:
-          0 0 16px rgba(184, 242, 255, 0.52),
-          0 0 32px rgba(139, 224, 255, 0.28),
-          0 4px 22px rgba(139, 224, 255, 0.22);
-        filter: brightness(1.08);
-      }
-    }
-
-    /* Same font styling as Month ("December 2026") — no glow */
-    .monthly-member-name {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      line-height: 1.2;
-      color: var(--ink);
-      text-shadow: none !important;
-      filter: none !important;
-      animation: none !important;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Up to 7 shinies per row, wrapping cleanly to the next line without clipping */
-    .monthly-shinies-strip {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 56px));
-      align-items: center;
-      gap: 12px 12px;
-      overflow: visible;
-      padding: 4px 2px;
-      border: none;
-    }
-
-    .monthly-shiny-item {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 56px;
-      min-width: 56px;
-      padding: 4px 2px;
-      cursor: pointer;
-      border: none;
-      outline: none;
-    }
-
-    .monthly-shiny-item img {
-      width: 54px;
-      height: 54px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5));
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
-    }
-
-    .monthly-shiny-item::before {
-      display: none !important;
-      animation: none !important;
-    }
-
-    .monthly-shiny-item:hover img {
-      transform: translateY(-3px) scale(1.12);
-      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5)) !important;
-    }
-
-    .monthly-shiny-label {
-      margin-top: 4px;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 12px;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-      white-space: nowrap;
-      transition: color 0.22s ease;
-    }
-
-    .monthly-shiny-item:hover .monthly-shiny-label {
-      color: var(--ink);
-    }
-
-    .monthly-count-badge {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 14px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    @media (max-width: 1180px) {
-      .monthly-two-col-grid {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .monthly-shinies-strip {
-        grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-      }
-    }
-
-    /* Editorial Top Title inside Shiny Dex, Bounties & Hunt Locations */
-    .dex-hero-head {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: fit-content;
-      margin: 0 auto 30px auto;
-      padding-bottom: 10px;
-      text-align: center;
-      user-select: none;
-    }
-
-    @keyframes dexHeadingSemiGlow {
-      0%, 100% {
-        text-shadow:
-          0 4px 20px rgba(139, 224, 255, 0.08),
-          0 0 2px rgba(255, 255, 255, 0.04);
-        filter: brightness(0.98);
-      }
-      45% {
-        text-shadow:
-          0 0 18px rgba(184, 242, 255, 0.45),
-          0 0 36px rgba(139, 224, 255, 0.25),
-          0 4px 26px rgba(139, 224, 255, 0.2);
-        filter: brightness(1.06);
-      }
-      62% {
-        text-shadow:
-          0 0 13px rgba(184, 242, 255, 0.34),
-          0 0 28px rgba(139, 224, 255, 0.18);
-        filter: brightness(1.03);
-      }
-    }
-
-    @keyframes dexLineSemiGlow {
-      0%, 100% {
-        opacity: 0.52;
-        box-shadow: none;
-      }
-      48% {
-        opacity: 1;
-        box-shadow: 0 0 14px rgba(139, 224, 255, 0.42);
-      }
-    }
-
-    .dex-hero-title {
-      font-family: 'ShinyShowcaseTitle', 'Fraunces', 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(42px, 4.5vw, 60px);
-      font-weight: 400;
-      font-style: normal;
-      letter-spacing: 0.025em;
-      line-height: 1;
-      color: var(--ink);
-      text-shadow: 0 4px 20px rgba(139, 224, 255, 0.08);
-      animation: dexHeadingSemiGlow 6.4s ease-in-out infinite;
-      margin: 0;
-    }
-
-    /* Main Shiny Showcase card headings: matching font & alternating glow (1,3 then 2,4) */
-    #track .showcase-name {
-      font-family: 'ShinyShowcaseTitle', 'Fraunces', 'Cormorant Garamond', Georgia, serif !important;
-      font-weight: 400 !important;
-      letter-spacing: 0.025em !important;
-    }
-
-    #track .card:nth-of-type(odd) .showcase-name {
-      animation: monthlyAltGlowOdd 5.6s ease-in-out infinite;
-    }
-
-    #track .card:nth-of-type(even) .showcase-name {
-      animation: monthlyAltGlowEven 5.6s ease-in-out infinite;
-    }
-
-    .dex-hero-line {
-      height: 1px;
-      width: 100%;
-      margin-top: 10px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        color-mix(in srgb, var(--ink) 36%, rgba(139, 224, 255, 0.42)) 50%,
-        transparent
-      );
-      animation: dexLineSemiGlow 6.4s ease-in-out infinite;
-    }
-
-    /* =====================================================================
-       BOUNTIES POSTER — SEAMLESS ARCTIC / BLACK-ICE EDITORIAL POSTER
-       ===================================================================== */
-    body.bounties-mode .search-box {
-      display: none !important;
-    }
-
-    .bounty-poster-shell {
-      position: relative;
-      max-width: 960px;
-      margin: 8px auto 0;
-      padding: 36px 40px 34px;
-      background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--surface) 44%, transparent) 0%,
-        color-mix(in srgb, var(--bg) 52%, transparent) 100%
-      );
-      border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-      border-radius: 6px;
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent);
-      backdrop-filter: blur(8px);
-    }
-
-    /* Subtle corner frost ornaments matching the minimalist dark winter theme */
-    .bounty-corner {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-color: color-mix(in srgb, var(--ink) 28%, rgba(139, 224, 255, 0.45));
-      pointer-events: none;
-    }
-    .bounty-corner.tl { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; }
-    .bounty-corner.tr { top: 10px; right: 10px; border-top: 1px solid; border-right: 1px solid; }
-    .bounty-corner.bl { bottom: 10px; left: 10px; border-bottom: 1px solid; border-left: 1px solid; }
-    .bounty-corner.br { bottom: 10px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; }
-
-    .bounty-poster-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 18px;
-      padding-bottom: 18px;
-      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 10%, transparent);
-    }
-
-    .bounty-kicker {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--ink);
-    }
-
-    .bounty-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: var(--font-small);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink);
-      opacity: 0.88;
-    }
-
-    .bounty-hosted-by {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 13px;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-      margin: 0 0 14px;
-    }
-
-    .bounty-sprite-stage img.bounty-cycle-fade {
-      opacity: 0;
-      transform: scale(0.88);
-    }
-
-    .bounty-status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #8be0ff;
-      box-shadow: 0 0 10px rgba(139, 224, 255, 0.85);
-    }
-
-    .bounty-poster-banner {
-      text-align: center;
-      padding: 24px 12px 22px;
-      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 10%, transparent);
-    }
-
-    .bounty-wanted-heading {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink);
-      margin: 0 0 8px;
-      background: linear-gradient(180deg, var(--ink) 45%, rgba(184, 242, 255, 0.78) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .bounty-wanted-sub {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-style: italic;
-      font-size: 14px;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-      margin: 0 auto;
-      max-width: 600px;
-    }
-
-    .bounty-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-      gap: 18px;
-      margin-top: 26px;
-    }
-
-    .bounty-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 22px 18px 20px;
-      border-radius: 5px;
-      background: color-mix(in srgb, var(--surface) 38%, transparent);
-      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-      transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), background-color 0.25s var(--ease);
-    }
-
-    .bounty-card:hover {
-      transform: translateY(-3px);
-      border-color: color-mix(in srgb, var(--ink) 22%, rgba(139, 224, 255, 0.35));
-      background: color-mix(in srgb, var(--surface) 62%, transparent);
-    }
-
-    .bounty-card.featured {
-      border-color: color-mix(in srgb, var(--ink) 18%, rgba(139, 224, 255, 0.35));
-      box-shadow: inset 0 0 28px rgba(139, 224, 255, 0.04);
-    }
-
-    .bounty-tier-tag {
-      font-family: var(--font-small);
-      font-size: 9px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .bounty-sprite-stage {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-
-    .bounty-sprite-stage::before {
-      content: '';
-      position: absolute;
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(184, 242, 255, 0.16) 0%, transparent 72%);
-      pointer-events: none;
-    }
-
-    .bounty-sprite-stage img {
-      position: relative;
-      z-index: 2;
-      max-width: 72px;
-      max-height: 72px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
-      transition: transform 0.25s var(--ease), filter 0.25s var(--ease);
-    }
-
-    .bounty-card:hover .bounty-sprite-stage img {
-      transform: translateY(-3px) scale(1.1);
-      filter:
-        brightness(1.1)
-        drop-shadow(0 0 12px rgba(184, 242, 255, 0.42))
-        drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
-    }
-
-    .bounty-target-name {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--ink);
-      margin: 0 0 4px;
-    }
-
-    .bounty-target-cond {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 13px;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-      margin: 0 0 14px;
-      min-height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .bounty-reward-divider {
-      width: 60%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 18%, transparent), transparent);
-      margin-bottom: 12px;
-    }
-
-    .bounty-reward-label {
-      font-family: var(--font-small);
-      font-size: 8.5px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-
-    .bounty-reward-val {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 17px;
-      letter-spacing: 0.04em;
-      color: var(--ink);
-      text-shadow: 0 0 14px rgba(184, 242, 255, 0.28);
-    }
-
-    .bounty-poster-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 20px;
-      margin-top: 26px;
-      padding-top: 18px;
-      border-top: 1px dashed color-mix(in srgb, var(--ink) 10%, transparent);
-    }
-
-    .bounty-rules-note {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-style: italic;
-      font-size: 12.5px;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .bounty-claim-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .bounty-action-btn {
-      background: transparent;
-      border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-      color: var(--ink);
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      padding: 6px 12px;
-      border-radius: 3px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
-    }
-
-    .bounty-action-btn:hover {
-      background: var(--surface);
-      border-color: color-mix(in srgb, var(--ink) 32%, rgba(139, 224, 255, 0.45));
-    }
-
-    /* =====================================================================
-       HUNT LOCATIONS — MINIMAL, CLEAN & SEAMLESS BACKGROUND-BLENDED THEME
-       ===================================================================== */
-    body.hunt-mode .search-box {
-      display: none !important;
-    }
-
-    .hunt-toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 32px;
-      padding: 6px 2px 14px;
-      background: transparent;
-      border: none;
-    }
-
-    .hunt-toolbar-top {
-      display: grid;
-      grid-template-columns: minmax(140px, 1fr) auto minmax(180px, 1fr);
-      align-items: center;
-      gap: 12px 18px;
-    }
-
-    .hunt-top-center {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .hunt-toolbar-filters {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 24px;
-    }
-
-    .hunt-search-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      width: 155px;
-      max-width: 175px;
-      padding: 4px 2px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-      color: var(--muted);
-      transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
-    }
-
-    .hunt-search-wrap:hover,
-    .hunt-search-wrap:focus-within {
-      border-bottom-color: color-mix(in srgb, var(--ink) 40%, transparent);
-      color: var(--ink);
-    }
-
-    .hunt-search-input {
-      background: none;
-      border: none;
-      outline: none;
-      width: 100%;
-      color: var(--ink);
-      font-family: var(--font-small);
-      font-size: 10.5px;
-      letter-spacing: 0.04em;
-    }
-
-    .hunt-search-input::placeholder {
-      color: var(--muted);
-    }
-
-    .hunt-search-clear {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 3px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, color 0.2s ease;
-    }
-
-    .hunt-search-clear.visible {
-      opacity: 0.8;
-      pointer-events: auto;
-    }
-
-    .hunt-search-clear:hover {
-      color: var(--ink);
-      opacity: 1;
-    }
-
-    .hunt-filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .hunt-filter-label {
-      font-family: var(--font-small);
-      font-size: 9px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-right: 6px;
-      user-select: none;
-    }
-
-    .hunt-pill {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: var(--font-small);
-      font-size: 10px;
-      letter-spacing: 0.04em;
-      padding: 5px 10px;
-      border-radius: 3px;
-      cursor: pointer;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .hunt-pill:hover {
-      background: color-mix(in srgb, var(--ink) 5%, transparent);
-      color: var(--ink);
-    }
-
-    .hunt-pill.active {
-      background: var(--surface);
-      color: var(--ink);
-    }
-
-    @keyframes huntSeasonHangSwing {
-      0%, 100% {
-        transform: translateX(6px) rotate(0deg);
-      }
-      35% {
-        transform: translateX(6px) rotate(-2.2deg);
-      }
-      70% {
-        transform: translateX(6px) rotate(1.8deg);
-      }
-    }
-
-    @keyframes huntRowEnter {
-      0% {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes huntSpriteRoamHover {
-      0% {
-        transform: translate3d(0, -2px, 0) scale(1.1);
-      }
-      25% {
-        transform: translate3d(4px, -5px, 0) scale(1.14);
-      }
-      50% {
-        transform: translate3d(0px, -2px, 0) scale(1.12);
-      }
-      75% {
-        transform: translate3d(-4px, -5px, 0) scale(1.14);
-      }
-      100% {
-        transform: translate3d(0, -2px, 0) scale(1.1);
-      }
-    }
-
-    .hunt-live-clock-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 22px;
-      padding: 4px 0 4px 16px;
-      border-radius: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      user-select: none;
-    }
-
-    .hunt-season-shift {
-      transform: none;
-      display: inline-block;
-      animation: none;
-      transition: color 0.35s ease, opacity 0.35s ease;
-    }
-
-    .hunt-season-shift.season-changed {
-      color: var(--ink);
-    }
-
-    .hunt-time-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transform: translateX(14px);
-      transition: opacity 0.3s ease, transform 0.3s var(--ease);
-    }
-
-    .hunt-time-group.period-pulse {
-      transform: translateX(14px) translateY(-1px);
-    }
-
-    #gmtClock,
-    .hunt-live-clock-pill .ig-digits,
-    .hunt-live-clock-pill #igPeriodBadge,
-    .hunt-live-clock-pill #igSeasonBadge {
-      font-family: var(--font-small) !important;
-      font-size: 9.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      transition: color 0.3s ease, opacity 0.3s ease;
-    }
-
-    .hunt-fav-filter-btn {
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.06em;
-      padding: 3px 8px;
-      opacity: 0.65;
-    }
-
-    .hunt-fav-filter-btn:hover,
-    .hunt-fav-filter-btn.active {
-      opacity: 1;
-      color: #ffffff;
-    }
-
-    .hunt-summary-stat {
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .hunt-routes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 38px;
-      contain: layout style;
-    }
-
-    /* Ultra-clean Route Block — blends seamlessly into background */
-    .hunt-route-card {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      padding: 0;
-    }
-
-    .hunt-route-header {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      padding: 0 2px 8px;
-      border: none;
-    }
-
-    /* Cinzel font strictly for route / location header titles */
-    .hunt-route-name {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(19px, 2vw, 25px);
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      line-height: 1.05;
-      color: var(--ink);
-      background: linear-gradient(180deg, var(--ink) 50%, rgba(255, 255, 255, 0.72) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.35));
-      margin: 0;
-    }
-
-    .hunt-region-tag {
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .hunt-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      overflow-y: visible;
-      scrollbar-width: none;
-    }
-
-    .hunt-table-wrap::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* Fixed table layout & explicit column widths for consistent cross-route alignment */
-    .hunt-table {
-      width: 100%;
-      min-width: 680px;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 0 3px;
-      text-align: left;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 13px;
-    }
-
-    .hunt-table col.col-mon    { width: 29%; }
-    .hunt-table col.col-type   { width: 15%; }
-    .hunt-table col.col-method { width: 14%; }
-    .hunt-table col.col-time   { width: 18%; }
-    .hunt-table col.col-level  { width: 13%; }
-    .hunt-table col.col-rate   { width: 11%; }
-
-    /* RED box: same font family & sizing as SEASON label */
-    .hunt-table th {
-      font-family: var(--font-small);
-      font-size: 9px;
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 6px 12px 8px;
-      border: none;
-      background: transparent;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-
-    .hunt-table th:last-child,
-    .hunt-table td:last-child {
-      text-align: right;
-    }
-
-    .hunt-table tbody tr {
-      animation: huntRowEnter 0.34s var(--ease) both;
-    }
-
-    .hunt-stage.skip-row-anim .hunt-table tbody tr,
-    .hunt-stage.skip-row-anim .hunt-route-card {
-      animation: none !important;
-      transition: none !important;
-    }
-
-    .hunt-table tbody tr:not(:last-child) td {
-      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 7%, transparent);
-    }
-
-    .hunt-route-card:not(:last-child)::after {
-      content: '';
-      display: block;
-      margin-top: 28px;
-      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 7%, transparent);
-    }
-
-    .hunt-table td {
-      padding: 8px 12px;
-      border: none;
-      color: var(--ink);
-      vertical-align: middle;
-      background: transparent;
-      transition: background-color 0.2s var(--ease);
-    }
-
-    .hunt-table tbody tr td:first-child {
-      border-radius: 4px 0 0 4px;
-    }
-
-    .hunt-table tbody tr td:last-child {
-      border-radius: 0 4px 4px 0;
-    }
-
-    .hunt-table tbody tr:hover td {
-      background-color: color-mix(in srgb, var(--ink) 3.5%, transparent);
-    }
-
-    .hunt-mon-cell {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .hunt-mon-sprite {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.55));
-      flex-shrink: 0;
-      transition: transform 0.22s var(--ease), filter 0.22s ease;
-    }
-
-    .hunt-mon-sprite.is-hovering {
-      animation: huntSpriteRoamHover 1.35s ease-in-out infinite;
-      filter: drop-shadow(0 7px 14px rgba(184, 242, 255, 0.35));
-    }
-
-    /* GREEN box: IM Fell Double Pica for Pokémon name & entries */
-    .hunt-mon-name {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 13.5px;
-      font-weight: 400;
-      letter-spacing: 0.03em;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Minimal star toggle right beside Pokémon icon */
-    .hunt-star-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      opacity: 0.45;
-      font-size: 13px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 2px 3px;
-      transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s var(--ease);
-      flex-shrink: 0;
-    }
-
-    .hunt-star-btn:hover {
-      opacity: 1;
-      color: var(--ink);
-      transform: scale(1.16);
-    }
-
-    .hunt-star-btn.active {
-      opacity: 1;
-      color: #ffffff;
-      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.85));
-    }
-
-    /* GREEN box: IM Fell Double Pica for hunt type & entry text */
-    .hunt-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0;
-      border-radius: 0;
-      background: transparent !important;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 13px;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      color: var(--ink);
-    }
-
-    .hunt-badge.single {
-      color: var(--muted);
-    }
-
-    .hunt-detail {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 13px;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      color: var(--ink);
-    }
-
-    .hunt-also-season {
-      display: block;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-style: italic;
-      font-size: 11px;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-      white-space: nowrap;
-      margin-top: 2px;
-    }
-
-    /* Hunt Locations numbers in IM Fell Double Pica */
-    .hunt-num,
-    .hunt-level-trigger,
-    .hunt-rate-cell,
-    .hunt-stage .hunt-summary-stat,
-    .hunt-stage .hunt-page-btn,
-    .hunt-stage .hunt-page-ellipsis,
-    .hunt-stage .hunt-move-lv,
-    .hunt-stage .hunt-pill[data-type="5x"],
-    .hunt-stage .hunt-pill[data-type="3x"] {
-      font-family: 'IM Fell Double Pica', Georgia, serif !important;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hunt-level-trigger,
-    .hunt-rate-cell {
-      font-size: 13.5px;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-      color: var(--ink);
-    }
-
-    /* Hoverable Level trigger for Last 4 Learnable Moves */
-    .hunt-level-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: help;
-      border-bottom: 1px dotted color-mix(in srgb, var(--ink) 28%, transparent);
-      padding-bottom: 1px;
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .hunt-level-trigger:hover {
-      color: #b8f2ff;
-      border-bottom-color: rgba(184, 242, 255, 0.75);
-    }
-
-    /* Floating Move Tooltip on Level Hover — sleek & subtle */
-    .hunt-move-tooltip {
-      position: fixed;
-      z-index: 120;
-      min-width: 168px;
-      max-width: 255px;
-      padding: 8px 11px;
-      border-radius: 4px;
-      background: color-mix(in srgb, var(--bg) 78%, transparent);
-      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-      backdrop-filter: blur(6px);
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(3px);
-      transition: opacity 0.16s ease, transform 0.16s var(--ease);
-    }
-
-    .hunt-move-tooltip.show {
-      opacity: 0.88;
-      transform: translateY(0);
-    }
-
-    /* "Moves" header matches SEASON label font */
-    .hunt-move-tip-head {
-      font-family: var(--font-small);
-      font-size: 9px;
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 5px;
-      padding-bottom: 3px;
-      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 9%, transparent);
-    }
-
-    /* "Level X" subhead matches SEASON label font */
-    .hunt-move-subhead {
-      font-family: var(--font-small);
-      font-size: 9px;
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      opacity: 0.85;
-      margin-top: 6px;
-      margin-bottom: 3px;
-    }
-
-    .hunt-move-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    /* Move names in italic IM Fell Double Pica */
-    .hunt-move-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-style: italic;
-      font-size: 12px;
-      letter-spacing: 0.02em;
-      color: color-mix(in srgb, var(--ink) 86%, transparent);
-    }
-
-    /* Level badge in italic IM Fell Double Pica */
-    .hunt-stage .hunt-move-lv,
-    .hunt-move-lv {
-      font-family: 'IM Fell Double Pica', Georgia, serif !important;
-      font-style: italic;
-      font-size: 11px;
-      color: var(--muted);
-      opacity: 0.85;
-      white-space: nowrap;
-    }
-
-    /* Bottom Footer Row: Pagination + Page Range Stat */
-    .hunt-bottom-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 18px;
-      margin-top: 34px;
-      padding-top: 14px;
-    }
-
-    .hunt-pagination {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-    }
-
-    .hunt-pagination.hidden {
-      display: none;
-    }
-
-    .hunt-page-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 12.5px;
-      letter-spacing: 0.03em;
-      min-width: 30px;
-      height: 28px;
-      padding: 0 9px;
-      border-radius: 3px;
-      cursor: pointer;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .hunt-page-btn:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--ink) 5%, transparent);
-      color: var(--ink);
-    }
-
-    .hunt-page-btn.active {
-      background: var(--surface);
-      color: var(--ink);
-    }
-
-    .hunt-page-btn:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .hunt-page-ellipsis {
-      font-family: var(--font-small);
-      font-size: 10px;
-      color: var(--muted);
-      padding: 0 4px;
-    }
-
-    .hunt-loading {
-      text-align: center;
-      padding: 48px 16px;
-      font-family: var(--font-small);
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
-    /* Dex Mode Switcher */
-    body.dex-mode .search-box {
-      display: none !important;
-    }
-
-    .dex-wrap {
-      position: relative;
-      display: none;
-    }
-
-    body.dex-mode .dex-wrap {
-      display: inline-flex;
-    }
-
-    .dex-trigger {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.04em;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      padding: 3px 4px;
-      opacity: 0.32;
-      white-space: nowrap;
-      user-select: none;
-      transition: opacity 0.25s ease, color 0.25s ease;
-    }
-
-    .dex-wrap:hover .dex-trigger,
-    .dex-wrap.open .dex-trigger {
-      opacity: 0.9;
-      color: var(--ink);
-    }
-
-    .dex-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #3a3a3a;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      transition: background-color var(--t-theme) var(--ease);
-    }
-
-    body[data-theme="frost"] .dex-dot { background: #4e7ca8; }
-    body[data-theme="glacier"] .dex-dot { background: #3d8391; }
-    body[data-theme="permafrost"] .dex-dot { background: #535da1; }
-    body[data-theme="black-ice"] .dex-dot { background: #6a7887; }
-
-    .dex-menu {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      right: 0;
-      background: var(--bg);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 3px;
-      padding: 4px;
-      min-width: 118px;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      opacity: 0;
-      transform: translateY(4px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s var(--ease), background-color var(--t-theme) var(--ease);
-      z-index: 60;
-    }
-
-    .dex-wrap.open .dex-menu {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .dex-opt {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-family: var(--font-small);
-      font-size: 10px;
-      letter-spacing: 0.04em;
-      padding: 5px 8px;
-      border-radius: 2px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      text-align: left;
-      white-space: nowrap;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .dex-opt:hover {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--ink);
-    }
-
-    .dex-opt.active {
-      background: var(--surface);
-      color: var(--ink);
-    }
-
-    .dex-opt-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      flex-shrink: 0;
-    }
-
-    .dex-opt.active .dex-opt-dot {
-      background: var(--ink);
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    @keyframes dexLinePopOut {
-      0% { transform: scale(0.76) translateY(4px); opacity: 0.45; }
-      60% { transform: scale(1.14) translateY(-2px); opacity: 1; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    @keyframes dexLinePopBack {
-      0% { transform: scale(1.1) translateY(-2px); opacity: 0.9; }
-      100% { transform: scale(1) translateY(0); opacity: 0.52; }
-    }
-
-    #dexGrid.line-mode .dex-sprite-card.line-only img {
-      animation: dexLinePopOut 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) both;
-    }
-
-    #dexGrid.species-return .dex-sprite-card.line-only img {
-      animation: dexLinePopBack 0.34s cubic-bezier(0.32, 0, 0.67, 1) both;
-    }
-
-    .dex-sprite-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-      gap: 10px 8px;
-      contain: layout style;
-    }
-
-    .dex-sprite-card {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      overflow: visible;
-      contain: layout style;
-      content-visibility: auto;
-      contain-intrinsic-size: 84px 84px;
-      transition: transform 0.22s var(--ease);
-    }
-
-    .dex-sprite-card:hover {
-      transform: translateY(-3px);
-      z-index: 5;
-    }
-
-    .dex-sprite-card.caught::before,
-    #dexGrid.line-mode .dex-sprite-card.line-only::before {
-      content: '';
-      position: absolute;
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.48) 0%, rgba(152, 224, 255, 0.24) 44%, rgba(255, 232, 145, 0.08) 65%, transparent 74%);
-      box-shadow: inset 0 0 0 1.5px rgba(215, 245, 255, 0.45);
-      opacity: 0;
-      transform: scale(0.45);
-      pointer-events: none;
-      will-change: transform, opacity;
-    }
-
-    .dex-sprite-card.caught:hover::before,
-    #dexGrid.line-mode .dex-sprite-card.line-only:hover::before {
-      animation: gen5RingFlash 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .dex-sprite-card img {
-      position: relative;
-      z-index: 2;
-      max-height: 62px;
-      max-width: 68px;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      transition: transform 0.22s var(--ease), filter 0.24s var(--ease), opacity 0.24s var(--ease);
-    }
-
-    .dex-sprite-card.uncaught img {
-      filter: brightness(0) saturate(0) drop-shadow(0 1px 1px rgba(255, 255, 255, 0.06));
-      opacity: 0.52;
-    }
-
-    .dex-sprite-card.uncaught:hover img {
-      opacity: 0.78;
-      transform: scale(1.08);
-    }
-
-    .dex-sprite-card.caught img,
-    #dexGrid.line-mode .dex-sprite-card.line-only img {
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
-      opacity: 1;
-    }
-
-    .dex-sprite-card.caught:hover img,
-    #dexGrid.line-mode .dex-sprite-card.line-only:hover img {
-      transform: translateY(-2px) scale(1.16);
-      animation: gen5SpriteFlash 0.55s ease-out;
-      filter:
-        brightness(1.14)
-        drop-shadow(0 0 12px rgba(185, 235, 255, 0.55))
-        drop-shadow(0 8px 18px rgba(139, 224, 255, 0.42));
-    }
-
-    .dex-progress-rail {
-      position: fixed;
-      right: 26px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 25;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    body.dex-mode .dex-progress-rail {
-      display: flex;
-    }
-
-    .dex-vert-label {
-      writing-mode: vertical-rl;
-      text-orientation: mixed;
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      opacity: 0.85;
-      white-space: nowrap;
-    }
-
-    .dex-progress-track {
-      width: 3px;
-      height: 168px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--ink) 10%, transparent);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .dex-progress-fill {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 0%;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #b8f2ff 0%, #8be0ff 60%, color-mix(in srgb, var(--ink) 55%, #8be0ff) 100%);
-      box-shadow: 0 0 10px rgba(139, 224, 255, 0.55);
-      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Clean Layered Arctic Snowground on Trainer Card Modal, Bounties & Monthly Showcase Footer */
-    body.bounties-mode,
-    body.monthly-mode {
-      position: relative;
-    }
-
-    body.bounties-mode .bounties-stage {
-      padding-bottom: 148px;
-    }
-
-    .bounty-follower-wrap,
-    .monthly-follower-wrap {
-      display: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      margin: 0;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    body.bounties-mode .bounty-follower-wrap,
-    body.monthly-mode .monthly-follower-wrap {
-      display: block;
-    }
-
-    .monthly-placeholder-note {
-      text-align: center;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-style: italic;
-      font-size: 12px;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-      opacity: 0.78;
-      margin: 0 auto 6px;
-      padding: 0 24px;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .modal-follower-stage {
-      position: relative;
-      height: 118px;
-      border-radius: 6px;
-      overflow: hidden;
-      background: transparent;
-      box-shadow: none;
-    }
-
-    .bounty-follower-stage {
-      position: relative;
-      width: 100%;
-      height: 118px;
-      border-radius: 0;
-      overflow: hidden;
-      background: transparent;
-      box-shadow: none;
-    }
-
-    .snowground-terrain {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      height: 54px;
-      display: block;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .follower-actors-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .follower-walker {
-      position: absolute;
-      left: 0;
-      bottom: 16px;
-      width: 56px;
-      height: 56px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      pointer-events: auto;
-      cursor: pointer;
-      will-change: transform;
-    }
-
-    .follower-walker::after {
-      content: '';
-      position: absolute;
-      bottom: 2px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 30px;
-      height: 7px;
-      border-radius: 50%;
-      background: radial-gradient(
-        ellipse at center,
-        rgba(22, 46, 74, 0.44) 0%,
-        rgba(46, 86, 126, 0.22) 55%,
-        transparent 78%
-      );
-      z-index: 0;
-      pointer-events: none;
-      transition: transform 0.18s ease, opacity 0.18s ease;
-    }
-
-    .follower-walker:hover::after {
-      transform: translateX(-50%) scale(1.14);
-      opacity: 0.95;
-    }
-
-    .follower-walker .follower-sprite,
-    .follower-walker img {
-      position: relative;
-      z-index: 1;
-      filter: drop-shadow(0 3px 6px rgba(10, 24, 42, 0.35));
-    }
-
-    
-    /* Bounty Fav Button + Subtle Theme-Matched Glow + Whole-Card Snow */
-    .bounty-fav-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 6;
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: color-mix(in srgb, var(--bg) 42%, transparent);
-      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1;
-      cursor: pointer;
-      transition: transform 0.25s var(--ease), color 0.25s ease, border-color 0.25s ease, box-shadow 0.35s ease;
-    }
-
-    .bounty-fav-btn:hover {
-      color: var(--ink);
-      border-color: color-mix(in srgb, var(--ink) 28%, transparent);
-      transform: scale(1.06);
-    }
-
-    .bounty-fav-btn.active {
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.34);
-      text-shadow: 0 0 5px rgba(255, 255, 255, 0.55);
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.14);
-    }
-
-    .bounty-card {
-      transition: transform 0.32s var(--ease), border-color 0.42s var(--ease), background-color 0.42s var(--ease), box-shadow 0.48s var(--ease);
-    }
-
-    .bounty-card.is-fav {
-      border-color: rgba(255, 255, 255, 0.32) !important;
-      background: color-mix(in srgb, var(--surface) 50%, rgba(255, 255, 255, 0.025));
-      box-shadow:
-        0 6px 20px rgba(0, 0, 0, 0.28),
-        0 0 12px rgba(235, 248, 255, 0.11),
-        inset 0 0 14px rgba(255, 255, 255, 0.05);
-    }
-
-    /* Shiny Dex Unclaimed Active Bounty Smooth Subtle Edge Glow */
-    @keyframes dexBountyEdgePulse {
-      0%, 100% {
-        filter:
-          brightness(0)
-          drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.42))
-          drop-shadow(0 0 4px rgba(184, 242, 255, 0.26));
-      }
-      50% {
-        filter:
-          brightness(0)
-          drop-shadow(0 0 2px rgba(255, 255, 255, 0.65))
-          drop-shadow(0 0 6px rgba(184, 242, 255, 0.42));
-      }
-    }
-
-    .dex-sprite-card.uncaught.has-bounty img {
-      opacity: 0.84;
-      animation: dexBountyEdgePulse 4.2s ease-in-out infinite;
-    }
-
-    .dex-sprite-card.uncaught.has-bounty:hover img {
-      opacity: 0.96;
-      transform: scale(1.08);
-    }
-
-    /* Sleek Minimalist Tooltip (No Pop-Out / No Glow) */
-    .dex-owner-tooltip {
-      padding: 6px 10px !important;
-      border-radius: 4px !important;
-      background: color-mix(in srgb, var(--bg) 82%, transparent) !important;
-      border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent) !important;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
-      backdrop-filter: blur(6px);
-      transform: translate(-50%, calc(-100% - 6px)) !important;
-      transition: opacity 0.22s ease !important;
-    }
-
-    .dex-owner-tooltip .tip-bounty-head {
-      display: block;
-      font-family: var(--font-small);
-      font-size: 8.5px;
-      font-weight: 400;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #ffffff;
-      opacity: 0.92;
-      margin-bottom: 2px;
-      text-shadow: none;
-    }
-
-    .dex-owner-tooltip .tip-bounty-reward {
-      display: block;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 12px;
-      color: color-mix(in srgb, var(--ink) 86%, transparent);
-    }
-
-    /* Remove Hover Glow on Claimed or Bounty Shinies in Dex & Bounty Board */
-    .dex-sprite-card.caught::before,
-    #dexGrid.line-mode .dex-sprite-card.line-only::before {
-      display: none !important;
-      animation: none !important;
-    }
-
-    .dex-sprite-card.caught:hover img,
-    #dexGrid.line-mode .dex-sprite-card.line-only:hover img {
-      transform: translateY(-2px) scale(1.12);
-      animation: none !important;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)) !important;
-    }
-
-    .bounty-card:hover .bounty-sprite-stage img {
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) !important;
-    }
-
-    /* Smooth Unclipped Radial Aura + Multi-Stage Drop-Shadow Glow on Shiny Showcase & Trainer Card Hover */
-    .trophy-grid,
-    .modal-trophy-grid {
-      overflow: visible !important;
-    }
-
-    #track .trophy-cell,
-    .modal-trophy-grid .trophy-cell {
-      position: relative;
-      overflow: visible !important;
-      isolation: isolate;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #track .trophy-cell::before,
-    .modal-trophy-grid .trophy-cell::before {
-      content: '' !important;
-      display: block !important;
-      position: absolute !important;
-      inset: -26px !important;
-      width: auto !important;
-      height: auto !important;
-      border-radius: 50% !important;
-      background: radial-gradient(
-        circle at 50% 52%,
-        rgba(235, 250, 255, 0.24) 0%,
-        rgba(155, 226, 255, 0.12) 34%,
-        rgba(139, 224, 255, 0.04) 56%,
-        transparent 74%
-      ) !important;
-      box-shadow: none !important;
-      filter: blur(8px);
-      opacity: 0;
-      transform: scale(0.76);
-      transform-origin: center;
-      pointer-events: none;
-      z-index: 1;
-      animation: none !important;
-      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #track .trophy-cell:hover,
-    .modal-trophy-grid .trophy-cell:hover {
-      z-index: 8;
-    }
-
-    #track .trophy-cell:hover::before,
-    .modal-trophy-grid .trophy-cell:hover::before {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    #track .trophy-cell img,
-    .modal-trophy-grid .trophy-cell img {
-      position: relative;
-      z-index: 2;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform, filter;
-    }
-
-    #track .trophy-cell:hover img,
-    .modal-trophy-grid .trophy-cell:hover img {
-      transform: translateY(-3px) scale(1.13) !important;
-      filter:
-        brightness(1.08)
-        drop-shadow(0 0 3px rgba(255, 255, 255, 0.55))
-        drop-shadow(0 0 9px rgba(175, 234, 255, 0.34))
-        drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)) !important;
-    }
-
-    /* Shiny Dex Double-Click Best Spot Window — Big Glowing Title, Borderless Spacious Cards & Snow Follower Stage */
-    .best-hunt-modal {
-      max-width: 780px !important;
-      width: min(94vw, 780px);
-      padding: 38px 44px 30px !important;
-    }
-
-    .best-hunt-modal .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: nowrap;
-      margin-bottom: 28px;
-      padding-bottom: 14px;
-      border-bottom: none !important;
-    }
-
-    .best-hunt-title-group {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .best-hunt-title {
-      font-family: 'ShinyShowcaseTitle', 'Fraunces', 'Cormorant Garamond', Georgia, serif !important;
-      font-size: clamp(38px, 4.4vw, 54px) !important;
-      font-weight: 400 !important;
-      letter-spacing: 0.025em !important;
-      line-height: 1 !important;
-      white-space: nowrap !important;
-      color: var(--ink);
-      text-shadow: 0 4px 20px rgba(139, 224, 255, 0.08);
-      animation: dexHeadingSemiGlow 6.4s ease-in-out infinite;
-      margin: 0;
-    }
-
-    .best-hunt-title-line {
-      height: 1px;
-      width: 100%;
-      margin-top: 9px;
-      background: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--ink) 42%, rgba(139, 224, 255, 0.45)) 0%,
-        color-mix(in srgb, var(--ink) 20%, rgba(139, 224, 255, 0.25)) 68%,
-        transparent 100%
-      );
-      animation: dexLineSemiGlow 6.4s ease-in-out infinite;
-    }
-
-    .best-hunt-mon-header {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 21px !important;
-      letter-spacing: 0.03em;
-      color: var(--ink);
-      white-space: nowrap;
-      text-align: right;
-    }
-
-    .best-hunt-hero {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      padding: 12px 6px;
-      margin: 12px 0 28px;
-      border-radius: 0;
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-
-    .best-hunt-hero img {
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
-      flex-shrink: 0;
-    }
-
-    .best-hunt-spot-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 25px;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 4px 0 8px;
-    }
-
-    .best-hunt-spot-sub {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 16px;
-      color: var(--muted);
-    }
-
-    .best-hunt-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px 36px;
-      padding: 8px 6px;
-      margin-bottom: 28px;
-    }
-
-    .best-hunt-stat-box {
-      padding: 6px 2px;
-      border-radius: 0;
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-
-    .best-hunt-stat-label {
-      display: block;
-      font-family: var(--font-small);
-      font-size: 9.5px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .best-hunt-stat-val {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 18px;
-      color: var(--ink);
-    }
-
-    /* Smooth Dropdown Toggle for Other Top Spots (Borderless & Spacious) */
-    .best-hunt-dropdown-wrap {
-      margin-top: 8px;
-      margin-bottom: 22px;
-      padding: 0 6px;
-    }
-
-    .best-hunt-dropdown-toggle {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 4px;
-      border-radius: 0;
-      background: transparent !important;
-      border: none !important;
-      border-bottom: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent) !important;
-      color: var(--ink);
-      font-family: var(--font-small);
-      font-size: 10.5px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .best-hunt-dropdown-toggle:hover {
-      color: #b8f2ff;
-      border-bottom-color: color-mix(in srgb, var(--ink) 30%, rgba(139, 224, 255, 0.45)) !important;
-      background: transparent !important;
-    }
-
-    .best-hunt-chevron {
-      display: inline-block;
-      font-size: 11px;
-      color: var(--muted);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
-    }
-
-    .best-hunt-dropdown-wrap.open .best-hunt-chevron {
-      transform: rotate(180deg);
-      color: var(--ink);
-    }
-
-    .best-hunt-dropdown-body {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-top 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-      margin-top: 0;
-    }
-
-    .best-hunt-dropdown-wrap.open .best-hunt-dropdown-body {
-      grid-template-rows: 1fr;
-      opacity: 1;
-      margin-top: 14px;
-    }
-
-    .best-hunt-dropdown-inner {
-      overflow: hidden;
-    }
-
-    .best-hunt-alt-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .best-hunt-alt-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 8px 4px;
-      border-radius: 0;
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      font-family: 'IM Fell Double Pica', Georgia, serif;
-      font-size: 15px;
-      color: var(--ink);
-    }
-
-    .best-hunt-alt-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .best-hunt-alt-season {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .best-hunt-alt-right {
-      text-align: right;
-      white-space: nowrap;
-      font-size: 15px;
-    }
-
-    @media (max-width: 960px) {
-      .dex-stage,
-      .hunt-stage,
-      .bounties-stage,
-      .monthly-stage {
-        padding: 84px 28px 96px 168px;
-      }
-      .monthly-stage {
-        padding-left: 224px;
-        padding-bottom: 168px;
-      }
-      .bounty-poster-shell {
-        padding: 24px 20px 22px;
-      }
-      .dex-sprite-grid {
-        grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
-        gap: 8px 6px;
-      }
-      .dex-progress-rail {
-        right: 12px;
-      }
-      .dex-progress-track {
-        height: 120px;
-      }
-    }
+    .font-num,.showcase-count,.tz-time-cell,.clock span:first-child{font-family:inherit;font-variant-numeric:tabular-nums}body.dex-mode,body.hunt-mode,body.bounties-mode,body.monthly-mode{overflow-y:auto !important;height:auto !important;min-height:100vh}body.dex-mode .stage,body.hunt-mode .stage,body.bounties-mode .stage,body.monthly-mode .stage{display:none !important}body.dex-mode .view-switch,body.hunt-mode .view-switch,body.bounties-mode .view-switch,body.monthly-mode .view-switch{opacity:0;pointer-events:none}.radial-nav{z-index:85 !important;pointer-events:auto !important;touch-action:none}.radial-nav .wheel-item{pointer-events:auto !important;cursor:pointer}.dex-stage,.hunt-stage,.bounties-stage{display:none;max-width:1480px;margin:0 auto;padding:88px 112px 104px 196px;position:relative;z-index:2;transition:opacity 0.24s var(--ease)}.monthly-stage{display:none;width:100%;max-width:none;margin:0;padding:88px 48px 176px 264px;position:relative;z-index:2;box-sizing:border-box;transition:opacity 0.24s var(--ease)}body.dex-mode .dex-stage,body.hunt-mode .hunt-stage,body.bounties-mode .bounties-stage,body.monthly-mode .monthly-stage{display:block}.dex-stage.fading,.hunt-stage.fading,.bounties-stage.fading,.monthly-stage.fading{opacity:0}body.monthly-mode .search-box{display:none !important}.monthly-log-shell{width:100%;max-width:none;margin:4px 0 0;border:none;outline:none}.monthly-log-meta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 4px 28px;margin-bottom:10px;border:none}.monthly-period-label{font-family:'Cinzel',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink);text-align:center}.monthly-total-sub{font-family:var(--font-small);font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);text-align:center}.monthly-two-col-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 36px;align-items:start;width:100%;border:none;outline:none}.monthly-entry-card{display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:18px;padding:10px 4px;min-width:0;background:transparent;border:none;outline:none;box-shadow:none}.monthly-entry-card .monthly-member-name{padding-top:20px}@keyframes monthlyAltGlowOdd{0%,46%,100%{text-shadow:0 3px 16px rgba(139,224,255,0.06);filter:brightness(0.97)}22%{text-shadow:0 0 16px rgba(184,242,255,0.52),0 0 32px rgba(139,224,255,0.28),0 4px 22px rgba(139,224,255,0.22);filter:brightness(1.08)}}@keyframes monthlyAltGlowEven{0%,50%,96%,100%{text-shadow:0 3px 16px rgba(139,224,255,0.06);filter:brightness(0.97)}72%{text-shadow:0 0 16px rgba(184,242,255,0.52),0 0 32px rgba(139,224,255,0.28),0 4px 22px rgba(139,224,255,0.22);filter:brightness(1.08)}}.monthly-member-name{font-family:'Cinzel',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;line-height:1.2;color:var(--ink);text-shadow:none !important;filter:none !important;animation:none !important;white-space:nowrap;flex-shrink:0}.monthly-shinies-strip{display:grid;grid-template-columns:repeat(7,minmax(0,56px));align-items:center;gap:12px 12px;overflow:visible;padding:4px 2px;border:none}.monthly-shiny-item{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:56px;min-width:56px;padding:4px 2px;cursor:pointer;border:none;outline:none}.monthly-shiny-item img{width:54px;height:54px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 5px 12px rgba(0,0,0,0.5));transition:transform 0.28s cubic-bezier(0.22,1,0.36,1),filter 0.3s ease}.monthly-shiny-item::before{display:none !important;animation:none !important}.monthly-shiny-item:hover img{transform:translateY(-3px) scale(1.12);filter:drop-shadow(0 5px 12px rgba(0,0,0,0.5)) !important}.monthly-shiny-label{margin-top:4px;font-family:'IM Fell Double Pica',Georgia,serif;font-size:12px;letter-spacing:0.02em;color:var(--muted);white-space:nowrap;transition:color 0.22s ease}.monthly-shiny-item:hover .monthly-shiny-label{color:var(--ink)}.monthly-count-badge{font-family:'IM Fell Double Pica',Georgia,serif;font-size:14px;color:var(--muted);white-space:nowrap}@media (max-width:1180px){.monthly-two-col-grid{grid-template-columns:1fr;gap:24px}}@media (max-width:640px){.monthly-shinies-strip{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}}.dex-hero-head{position:relative;display:flex;flex-direction:column;align-items:center;width:fit-content;margin:0 auto 30px auto;padding-bottom:10px;text-align:center;user-select:none}@keyframes dexHeadingSemiGlow{0%,100%{text-shadow:0 4px 20px rgba(139,224,255,0.08),0 0 2px rgba(255,255,255,0.04);filter:brightness(0.98)}45%{text-shadow:0 0 18px rgba(184,242,255,0.45),0 0 36px rgba(139,224,255,0.25),0 4px 26px rgba(139,224,255,0.2);filter:brightness(1.06)}62%{text-shadow:0 0 13px rgba(184,242,255,0.34),0 0 28px rgba(139,224,255,0.18);filter:brightness(1.03)}}@keyframes dexLineSemiGlow{0%,100%{opacity:0.52;box-shadow:none}48%{opacity:1;box-shadow:0 0 14px rgba(139,224,255,0.42)}}.dex-hero-title{font-family:'ShinyShowcaseTitle','Fraunces','Cormorant Garamond',Georgia,serif;font-size:clamp(42px,4.5vw,60px);font-weight:400;font-style:normal;letter-spacing:0.025em;line-height:1;color:var(--ink);text-shadow:0 4px 20px rgba(139,224,255,0.08);animation:dexHeadingSemiGlow 6.4s ease-in-out infinite;margin:0}#track .showcase-name{font-family:'ShinyShowcaseTitle','Fraunces','Cormorant Garamond',Georgia,serif !important;font-weight:400 !important;letter-spacing:0.025em !important}#track .card:nth-of-type(odd) .showcase-name{animation:monthlyAltGlowOdd 5.6s ease-in-out infinite}#track .card:nth-of-type(even) .showcase-name{animation:monthlyAltGlowEven 5.6s ease-in-out infinite}.dex-hero-line{height:1px;width:100%;margin-top:10px;background:linear-gradient( 90deg,transparent,color-mix(in srgb,var(--ink) 36%,rgba(139,224,255,0.42)) 50%,transparent );animation:dexLineSemiGlow 6.4s ease-in-out infinite}body.bounties-mode .search-box{display:none !important}.bounty-poster-shell{position:relative;max-width:960px;margin:8px auto 0;padding:36px 40px 34px;background:linear-gradient( 180deg,color-mix(in srgb,var(--surface) 44%,transparent) 0%,color-mix(in srgb,var(--bg) 52%,transparent) 100% );border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,0.34),inset 0 1px 0 color-mix(in srgb,var(--ink) 12%,transparent);backdrop-filter:blur(8px)}.bounty-corner{position:absolute;width:14px;height:14px;border-color:color-mix(in srgb,var(--ink) 28%,rgba(139,224,255,0.45));pointer-events:none}.bounty-corner.tl{top:10px;left:10px;border-top:1px solid;border-left:1px solid}.bounty-corner.tr{top:10px;right:10px;border-top:1px solid;border-right:1px solid}.bounty-corner.bl{bottom:10px;left:10px;border-bottom:1px solid;border-left:1px solid}.bounty-corner.br{bottom:10px;right:10px;border-bottom:1px solid;border-right:1px solid}.bounty-poster-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding-bottom:18px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 10%,transparent)}.bounty-kicker{font-family:'Cinzel',Georgia,serif;font-size:13.5px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink)}.bounty-status-pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-small);font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink);opacity:0.88}.bounty-hosted-by{font-family:'IM Fell Double Pica',Georgia,serif;font-size:13px;letter-spacing:0.03em;color:var(--muted);margin:0 0 14px}.bounty-sprite-stage img.bounty-cycle-fade{opacity:0;transform:scale(0.88)}.bounty-status-dot{width:6px;height:6px;border-radius:50%;background:#8be0ff;box-shadow:0 0 10px rgba(139,224,255,0.85)}.bounty-poster-banner{text-align:center;padding:24px 12px 22px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 10%,transparent)}.bounty-wanted-heading{font-family:'Cinzel',Georgia,serif;font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;background:linear-gradient(180deg,var(--ink) 45%,rgba(184,242,255,0.78) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.bounty-wanted-sub{font-family:'IM Fell Double Pica',Georgia,serif;font-style:italic;font-size:14px;letter-spacing:0.03em;color:var(--muted);margin:0 auto;max-width:600px}.bounty-cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px;margin-top:26px}.bounty-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 18px 20px;border-radius:5px;background:color-mix(in srgb,var(--surface) 38%,transparent);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);transition:transform 0.25s var(--ease),border-color 0.25s var(--ease),background-color 0.25s var(--ease)}.bounty-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ink) 22%,rgba(139,224,255,0.35));background:color-mix(in srgb,var(--surface) 62%,transparent)}.bounty-card.featured{border-color:color-mix(in srgb,var(--ink) 18%,rgba(139,224,255,0.35));box-shadow:inset 0 0 28px rgba(139,224,255,0.04)}.bounty-tier-tag{font-family:var(--font-small);font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}.bounty-sprite-stage{position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;cursor:pointer}.bounty-sprite-stage::before{content:'';position:absolute;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle,rgba(184,242,255,0.16) 0%,transparent 72%);pointer-events:none}.bounty-sprite-stage img{position:relative;z-index:2;max-width:72px;max-height:72px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.55));transition:transform 0.25s var(--ease),filter 0.25s var(--ease)}.bounty-card:hover .bounty-sprite-stage img{transform:translateY(-3px) scale(1.1);filter:brightness(1.1) drop-shadow(0 0 12px rgba(184,242,255,0.42)) drop-shadow(0 8px 18px rgba(0,0,0,0.6))}.bounty-target-name{font-family:'Cinzel',Georgia,serif;font-size:17px;font-weight:600;letter-spacing:0.06em;color:var(--ink);margin:0 0 4px}.bounty-target-cond{font-family:'IM Fell Double Pica',Georgia,serif;font-size:13px;letter-spacing:0.02em;color:var(--muted);margin:0 0 14px;min-height:36px;display:flex;align-items:center;justify-content:center}.bounty-reward-divider{width:60%;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 18%,transparent),transparent);margin-bottom:12px}.bounty-reward-label{font-family:var(--font-small);font-size:8.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}.bounty-reward-val{font-family:'IM Fell Double Pica',Georgia,serif;font-size:17px;letter-spacing:0.04em;color:var(--ink);text-shadow:0 0 14px rgba(184,242,255,0.28)}.bounty-poster-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:26px;padding-top:18px;border-top:1px dashed color-mix(in srgb,var(--ink) 10%,transparent)}.bounty-rules-note{font-family:'IM Fell Double Pica',Georgia,serif;font-style:italic;font-size:12.5px;letter-spacing:0.02em;color:var(--muted);margin:0}.bounty-claim-actions{display:flex;align-items:center;gap:10px}.bounty-action-btn{background:transparent;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);font-family:var(--font-small);font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;padding:6px 12px;border-radius:3px;cursor:pointer;text-decoration:none;transition:background-color 0.22s ease,border-color 0.22s ease,color 0.22s ease}.bounty-action-btn:hover{background:var(--surface);border-color:color-mix(in srgb,var(--ink) 32%,rgba(139,224,255,0.45))}body.hunt-mode .search-box{display:none !important}.hunt-toolbar{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;padding:6px 2px 14px;background:transparent;border:none}.hunt-toolbar-top{display:grid;grid-template-columns:minmax(140px,1fr) auto minmax(180px,1fr);align-items:center;gap:12px 18px}.hunt-top-center{display:flex;justify-content:center;align-items:center}.hunt-toolbar-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}.hunt-search-wrap{position:relative;display:inline-flex;align-items:center;gap:6px;width:155px;max-width:175px;padding:4px 2px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);color:var(--muted);transition:border-color 0.25s var(--ease),color 0.25s var(--ease)}.hunt-search-wrap:hover,.hunt-search-wrap:focus-within{border-bottom-color:color-mix(in srgb,var(--ink) 40%,transparent);color:var(--ink)}.hunt-search-input{background:none;border:none;outline:none;width:100%;color:var(--ink);font-family:var(--font-small);font-size:10.5px;letter-spacing:0.04em}.hunt-search-input::placeholder{color:var(--muted)}.hunt-search-clear{background:none;border:none;color:var(--muted);font-size:14px;line-height:1;cursor:pointer;padding:0 3px;opacity:0;pointer-events:none;transition:opacity 0.2s ease,color 0.2s ease}.hunt-search-clear.visible{opacity:0.8;pointer-events:auto}.hunt-search-clear:hover{color:var(--ink);opacity:1}.hunt-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.hunt-filter-label{font-family:var(--font-small);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-right:6px;user-select:none}.hunt-pill{background:transparent;border:none;color:var(--muted);font-family:var(--font-small);font-size:10px;letter-spacing:0.04em;padding:5px 10px;border-radius:3px;cursor:pointer;transition:background-color 0.25s ease,color 0.25s ease}.hunt-pill:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}.hunt-pill.active{background:var(--surface);color:var(--ink)}@keyframes huntRowEnter{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}@keyframes huntSpriteRoamHover{0%{transform:translate3d(0,-2px,0) scale(1.1)}25%{transform:translate3d(4px,-5px,0) scale(1.14)}50%{transform:translate3d(0px,-2px,0) scale(1.12)}75%{transform:translate3d(-4px,-5px,0) scale(1.14)}100%{transform:translate3d(0,-2px,0) scale(1.1)}}.hunt-live-clock-pill{display:inline-flex;align-items:center;justify-content:flex-end;gap:22px;padding:4px 0 4px 16px;border-radius:0;background:transparent;color:var(--muted);font-family:var(--font-small);font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;user-select:none}.hunt-season-shift{transform:none;display:inline-block;animation:none;transition:color 0.35s ease,opacity 0.35s ease}.hunt-season-shift.season-changed{color:var(--ink)}.hunt-time-group{display:inline-flex;align-items:center;gap:7px;transform:translateX(14px);transition:opacity 0.3s ease,transform 0.3s var(--ease)}.hunt-time-group.period-pulse{transform:translateX(14px) translateY(-1px)}#gmtClock,.hunt-live-clock-pill .ig-digits,.hunt-live-clock-pill #igPeriodBadge,.hunt-live-clock-pill #igSeasonBadge{font-family:var(--font-small) !important;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);transition:color 0.3s ease,opacity 0.3s ease}.hunt-fav-filter-btn{font-family:var(--font-small);font-size:9.5px;letter-spacing:0.06em;padding:3px 8px;opacity:0.65}.hunt-fav-filter-btn:hover,.hunt-fav-filter-btn.active{opacity:1;color:#ffffff}.hunt-summary-stat{font-family:var(--font-small);font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}.hunt-routes-list{display:flex;flex-direction:column;gap:38px;contain:layout style}.hunt-route-card{background:transparent;border:none;box-shadow:none;padding:0}.hunt-route-header{display:flex;align-items:baseline;gap:12px;padding:0 2px 8px;border:none}.hunt-route-name{font-family:'Cinzel',Georgia,serif;font-size:clamp(19px,2vw,25px);font-weight:600;letter-spacing:0.05em;line-height:1.05;color:var(--ink);background:linear-gradient(180deg,var(--ink) 50%,rgba(255,255,255,0.72) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,0.35));margin:0}.hunt-region-tag{font-family:var(--font-small);font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}.hunt-table-wrap{width:100%;overflow-x:auto;overflow-y:visible;scrollbar-width:none}.hunt-table-wrap::-webkit-scrollbar{display:none}.hunt-table{width:100%;min-width:680px;table-layout:fixed;border-collapse:separate;border-spacing:0 3px;text-align:left;font-family:'IM Fell Double Pica',Georgia,serif;font-size:13px}.hunt-table col.col-mon{width:29%}.hunt-table col.col-type{width:15%}.hunt-table col.col-method{width:14%}.hunt-table col.col-time{width:18%}.hunt-table col.col-level{width:13%}.hunt-table col.col-rate{width:11%}.hunt-table th{font-family:var(--font-small);font-size:9px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);padding:6px 12px 8px;border:none;background:transparent;white-space:nowrap;vertical-align:middle}.hunt-table th:last-child,.hunt-table td:last-child{text-align:right}.hunt-table tbody tr{animation:huntRowEnter 0.34s var(--ease) both}.hunt-stage.skip-row-anim .hunt-table tbody tr,.hunt-stage.skip-row-anim .hunt-route-card{animation:none !important;transition:none !important}.hunt-table tbody tr:not(:last-child) td{border-bottom:1px dashed color-mix(in srgb,var(--ink) 7%,transparent)}.hunt-route-card:not(:last-child)::after{content:'';display:block;margin-top:28px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 7%,transparent)}.hunt-table td{padding:8px 12px;border:none;color:var(--ink);vertical-align:middle;background:transparent;transition:background-color 0.2s var(--ease)}.hunt-table tbody tr td:first-child{border-radius:4px 0 0 4px}.hunt-table tbody tr td:last-child{border-radius:0 4px 4px 0}.hunt-table tbody tr:hover td{background-color:color-mix(in srgb,var(--ink) 3.5%,transparent)}.hunt-mon-cell{display:flex;align-items:center;gap:10px;min-width:0}.hunt-mon-sprite{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 5px 12px rgba(0,0,0,0.55));flex-shrink:0;transition:transform 0.22s var(--ease),filter 0.22s ease}.hunt-mon-sprite.is-hovering{animation:huntSpriteRoamHover 1.35s ease-in-out infinite;filter:drop-shadow(0 7px 14px rgba(184,242,255,0.35))}.hunt-mon-name{font-family:'IM Fell Double Pica',Georgia,serif;font-size:13.5px;font-weight:400;letter-spacing:0.03em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hunt-star-btn{background:none;border:none;color:var(--muted);opacity:0.45;font-size:13px;line-height:1;cursor:pointer;padding:2px 3px;transition:color 0.2s ease,opacity 0.2s ease,transform 0.2s var(--ease);flex-shrink:0}.hunt-star-btn:hover{opacity:1;color:var(--ink);transform:scale(1.16)}.hunt-star-btn.active{opacity:1;color:#ffffff;filter:drop-shadow(0 0 7px rgba(255,255,255,0.85))}.hunt-badge{display:inline-flex;align-items:center;padding:0;border-radius:0;background:transparent !important;font-family:'IM Fell Double Pica',Georgia,serif;font-size:13px;letter-spacing:0.03em;white-space:nowrap;color:var(--ink)}.hunt-badge.single{color:var(--muted)}.hunt-detail{font-family:'IM Fell Double Pica',Georgia,serif;font-size:13px;letter-spacing:0.03em;white-space:nowrap;color:var(--ink)}.hunt-also-season{display:block;font-family:'IM Fell Double Pica',Georgia,serif;font-style:italic;font-size:11px;letter-spacing:0.03em;color:var(--muted);white-space:nowrap;margin-top:2px}.hunt-num,.hunt-level-trigger,.hunt-rate-cell,.hunt-stage .hunt-summary-stat,.hunt-stage .hunt-page-btn,.hunt-stage .hunt-page-ellipsis,.hunt-stage .hunt-move-lv,.hunt-stage .hunt-pill[data-type="5x"],.hunt-stage .hunt-pill[data-type="3x"]{font-family:'IM Fell Double Pica',Georgia,serif !important;font-variant-numeric:tabular-nums}.hunt-level-trigger,.hunt-rate-cell{font-size:13.5px;letter-spacing:0.03em;white-space:nowrap;color:var(--ink)}.hunt-level-trigger{display:inline-flex;align-items:center;gap:4px;cursor:help;border-bottom:1px dotted color-mix(in srgb,var(--ink) 28%,transparent);padding-bottom:1px;transition:color 0.2s ease,border-color 0.2s ease}.hunt-level-trigger:hover{color:#b8f2ff;border-bottom-color:rgba(184,242,255,0.75)}.hunt-move-tooltip{position:fixed;z-index:120;min-width:168px;max-width:255px;padding:8px 11px;border-radius:4px;background:color-mix(in srgb,var(--bg) 78%,transparent);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:0 6px 20px rgba(0,0,0,0.28);backdrop-filter:blur(6px);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity 0.16s ease,transform 0.16s var(--ease)}.hunt-move-tooltip.show{opacity:0.88;transform:translateY(0)}.hunt-move-tip-head{font-family:var(--font-small);font-size:9px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;padding-bottom:3px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 9%,transparent)}.hunt-move-subhead{font-family:var(--font-small);font-size:9px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);opacity:0.85;margin-top:6px;margin-bottom:3px}.hunt-move-list{display:flex;flex-direction:column;gap:2px}.hunt-move-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:'IM Fell Double Pica',Georgia,serif;font-style:italic;font-size:12px;letter-spacing:0.02em;color:color-mix(in srgb,var(--ink) 86%,transparent)}.hunt-stage .hunt-move-lv,.hunt-move-lv{font-family:'IM Fell Double Pica',Georgia,serif !important;font-style:italic;font-size:11px;color:var(--muted);opacity:0.85;white-space:nowrap}.hunt-bottom-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin-top:34px;padding-top:14px}.hunt-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;border:none}.hunt-pagination.hidden{display:none}.hunt-page-btn{background:transparent;border:none;color:var(--muted);font-family:'IM Fell Double Pica',Georgia,serif;font-size:12.5px;letter-spacing:0.03em;min-width:30px;height:28px;padding:0 9px;border-radius:3px;cursor:pointer;transition:background-color 0.25s ease,color 0.25s ease}.hunt-page-btn:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}.hunt-page-btn.active{background:var(--surface);color:var(--ink)}.hunt-page-btn:disabled{opacity:0.3;cursor:not-allowed}.hunt-page-ellipsis{font-family:var(--font-small);font-size:10px;color:var(--muted);padding:0 4px}.hunt-loading{text-align:center;padding:48px 16px;font-family:var(--font-small);font-size:10.5px;letter-spacing:0.06em;color:var(--muted)}body.dex-mode .search-box{display:none !important}.dex-wrap{position:relative;display:none}body.dex-mode .dex-wrap{display:inline-flex}.dex-trigger{background:none;border:none;color:var(--muted);font-family:var(--font-small);font-size:9.5px;letter-spacing:0.04em;display:flex;align-items:center;gap:5px;cursor:pointer;padding:3px 4px;opacity:0.32;white-space:nowrap;user-select:none;transition:opacity 0.25s ease,color 0.25s ease}.dex-wrap:hover .dex-trigger,.dex-wrap.open .dex-trigger{opacity:0.9;color:var(--ink)}.dex-dot{width:6px;height:6px;border-radius:50%;background:#3a3a3a;border:1px solid rgba(255,255,255,0.22);transition:background-color var(--t-theme) var(--ease)}body[data-theme="frost"] .dex-dot{background:#4e7ca8}body[data-theme="glacier"] .dex-dot{background:#3d8391}body[data-theme="permafrost"] .dex-dot{background:#535da1}body[data-theme="black-ice"] .dex-dot{background:#6a7887}.dex-menu{position:absolute;bottom:calc(100% + 8px);right:0;background:var(--bg);border:1px solid rgba(255,255,255,0.07);border-radius:3px;padding:4px;min-width:118px;display:flex;flex-direction:column;gap:1px;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity 0.2s ease,transform 0.2s var(--ease),background-color var(--t-theme) var(--ease);z-index:60}.dex-wrap.open .dex-menu{opacity:1;transform:translateY(0);pointer-events:auto}.dex-opt{background:none;border:none;color:var(--muted);font-family:var(--font-small);font-size:10px;letter-spacing:0.04em;padding:5px 8px;border-radius:2px;cursor:pointer;display:flex;align-items:center;gap:7px;text-align:left;white-space:nowrap;transition:background-color 0.2s ease,color 0.2s ease}.dex-opt:hover{background:rgba(255,255,255,0.05);color:var(--ink)}.dex-opt.active{background:var(--surface);color:var(--ink)}.dex-opt-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);border:1px solid rgba(255,255,255,0.2);flex-shrink:0}.dex-opt.active .dex-opt-dot{background:var(--ink);border-color:rgba(255,255,255,0.35)}@keyframes dexLinePopOut{0%{transform:scale(0.76) translateY(4px);opacity:0.45}60%{transform:scale(1.14) translateY(-2px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}@keyframes dexLinePopBack{0%{transform:scale(1.1) translateY(-2px);opacity:0.9}100%{transform:scale(1) translateY(0);opacity:0.52}}#dexGrid.line-mode .dex-sprite-card.line-only img{animation:dexLinePopOut 0.42s cubic-bezier(0.22,1.28,0.36,1) both}#dexGrid.species-return .dex-sprite-card.line-only img{animation:dexLinePopBack 0.34s cubic-bezier(0.32,0,0.67,1) both}.dex-sprite-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 8px;contain:layout style}.dex-sprite-card{position:relative;aspect-ratio:1 / 1;background:transparent;border:none;outline:none;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;overflow:visible;contain:layout style;content-visibility:auto;contain-intrinsic-size:84px 84px;transition:transform 0.22s var(--ease)}.dex-sprite-card:hover{transform:translateY(-3px);z-index:5}.dex-sprite-card.caught::before,#dexGrid.line-mode .dex-sprite-card.line-only::before{content:'';position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.48) 0%,rgba(152,224,255,0.24) 44%,rgba(255,232,145,0.08) 65%,transparent 74%);box-shadow:inset 0 0 0 1.5px rgba(215,245,255,0.45);opacity:0;transform:scale(0.45);pointer-events:none;will-change:transform,opacity}.dex-sprite-card.caught:hover::before,#dexGrid.line-mode .dex-sprite-card.line-only:hover::before{animation:gen5RingFlash 0.72s cubic-bezier(0.16,1,0.3,1) forwards}.dex-sprite-card img{position:relative;z-index:2;max-height:62px;max-width:68px;width:auto;height:auto;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;transition:transform 0.22s var(--ease),filter 0.24s var(--ease),opacity 0.24s var(--ease)}.dex-sprite-card.uncaught img{filter:brightness(0) saturate(0) drop-shadow(0 1px 1px rgba(255,255,255,0.06));opacity:0.52}.dex-sprite-card.uncaught:hover img{opacity:0.78;transform:scale(1.08)}.dex-sprite-card.caught img,#dexGrid.line-mode .dex-sprite-card.line-only img{filter:drop-shadow(0 4px 12px rgba(0,0,0,0.35));opacity:1}.dex-sprite-card.caught:hover img,#dexGrid.line-mode .dex-sprite-card.line-only:hover img{transform:translateY(-2px) scale(1.16);animation:gen5SpriteFlash 0.55s ease-out;filter:brightness(1.14) drop-shadow(0 0 12px rgba(185,235,255,0.55)) drop-shadow(0 8px 18px rgba(139,224,255,0.42))}.dex-progress-rail{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:25;display:none;flex-direction:column;align-items:center;gap:12px;pointer-events:none;user-select:none}body.dex-mode .dex-progress-rail{display:flex}.dex-vert-label{writing-mode:vertical-rl;text-orientation:mixed;font-family:var(--font-small);font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);opacity:0.85;white-space:nowrap}.dex-progress-track{width:3px;height:168px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);position:relative;overflow:hidden}.dex-progress-fill{position:absolute;bottom:0;left:0;width:100%;height:0%;border-radius:999px;background:linear-gradient(180deg,#b8f2ff 0%,#8be0ff 60%,color-mix(in srgb,var(--ink) 55%,#8be0ff) 100%);box-shadow:0 0 10px rgba(139,224,255,0.55);transition:height 0.45s cubic-bezier(0.22,1,0.36,1)}body.bounties-mode,body.monthly-mode{position:relative}body.bounties-mode .bounties-stage{padding-bottom:148px}.bounty-follower-wrap,.monthly-follower-wrap{display:none;position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;z-index:3;pointer-events:none}body.bounties-mode .bounty-follower-wrap,body.monthly-mode .monthly-follower-wrap{display:block}.monthly-placeholder-note{text-align:center;font-family:'IM Fell Double Pica',Georgia,serif;font-style:italic;font-size:12px;letter-spacing:0.03em;color:var(--muted);opacity:0.78;margin:0 auto 6px;padding:0 24px;pointer-events:none;user-select:none}.modal-follower-stage{position:relative;height:118px;border-radius:6px;overflow:hidden;background:transparent;box-shadow:none}.bounty-follower-stage{position:relative;width:100%;height:118px;border-radius:0;overflow:hidden;background:transparent;box-shadow:none}.snowground-terrain{position:absolute;left:0;right:0;bottom:0;width:100%;height:54px;display:block;pointer-events:none;z-index:2}.follower-actors-layer{position:absolute;inset:0;z-index:4;pointer-events:none}.follower-walker{position:absolute;left:0;bottom:16px;width:56px;height:56px;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;cursor:pointer;will-change:transform}.follower-walker::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:30px;height:7px;border-radius:50%;background:radial-gradient( ellipse at center,rgba(22,46,74,0.44) 0%,rgba(46,86,126,0.22) 55%,transparent 78% );z-index:0;pointer-events:none;transition:transform 0.18s ease,opacity 0.18s ease}.follower-walker:hover::after{transform:translateX(-50%) scale(1.14);opacity:0.95}.follower-walker .follower-sprite,.follower-walker img{position:relative;z-index:1;filter:drop-shadow(0 3px 6px rgba(10,24,42,0.35))}.bounty-fav-btn{position:absolute;top:10px;right:10px;z-index:6;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:color-mix(in srgb,var(--bg) 42%,transparent);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);color:var(--muted);font-size:12px;line-height:1;cursor:pointer;transition:transform 0.25s var(--ease),color 0.25s ease,border-color 0.25s ease,box-shadow 0.35s ease}.bounty-fav-btn:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 28%,transparent);transform:scale(1.06)}.bounty-fav-btn.active{color:#ffffff;border-color:rgba(255,255,255,0.34);text-shadow:0 0 5px rgba(255,255,255,0.55);box-shadow:0 0 8px rgba(255,255,255,0.14)}.bounty-card{transition:transform 0.32s var(--ease),border-color 0.42s var(--ease),background-color 0.42s var(--ease),box-shadow 0.48s var(--ease)}.bounty-card.is-fav{border-color:rgba(255,255,255,0.32) !important;background:color-mix(in srgb,var(--surface) 50%,rgba(255,255,255,0.025));box-shadow:0 6px 20px rgba(0,0,0,0.28),0 0 12px rgba(235,248,255,0.11),inset 0 0 14px rgba(255,255,255,0.05)}@keyframes dexBountyEdgePulse{0%,100%{filter:brightness(0) drop-shadow(0 0 1.5px rgba(255,255,255,0.42)) drop-shadow(0 0 4px rgba(184,242,255,0.26))}50%{filter:brightness(0) drop-shadow(0 0 2px rgba(255,255,255,0.65)) drop-shadow(0 0 6px rgba(184,242,255,0.42))}}.dex-sprite-card.uncaught.has-bounty img{opacity:0.84;animation:dexBountyEdgePulse 4.2s ease-in-out infinite}.dex-sprite-card.uncaught.has-bounty:hover img{opacity:0.96;transform:scale(1.08)}.dex-owner-tooltip{padding:6px 10px !important;border-radius:4px !important;background:color-mix(in srgb,var(--bg) 82%,transparent) !important;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent) !important;box-shadow:0 4px 14px rgba(0,0,0,0.28) !important;backdrop-filter:blur(6px);transform:translate(-50%,calc(-100% - 6px)) !important;transition:opacity 0.22s ease !important}.dex-owner-tooltip .tip-bounty-head{display:block;font-family:var(--font-small);font-size:8.5px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#ffffff;opacity:0.92;margin-bottom:2px;text-shadow:none}.dex-owner-tooltip .tip-bounty-reward{display:block;font-family:'IM Fell Double Pica',Georgia,serif;font-size:12px;color:color-mix(in srgb,var(--ink) 86%,transparent)}.dex-sprite-card.caught::before,#dexGrid.line-mode .dex-sprite-card.line-only::before{display:none !important;animation:none !important}.dex-sprite-card.caught:hover img,#dexGrid.line-mode .dex-sprite-card.line-only:hover img{transform:translateY(-2px) scale(1.12);animation:none !important;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.35)) !important}.bounty-card:hover .bounty-sprite-stage img{filter:drop-shadow(0 6px 14px rgba(0,0,0,0.55)) !important}.modal.trainer-card-modal{align-items:stretch;justify-content:flex-start;padding:0;background:radial-gradient(ellipse 80% 52% at 50% 8%,rgba(28,36,46,0.34) 0%,transparent 65%),color-mix(in srgb,var(--bg) 94%,#090b0e 6%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow-y:auto}.modal-card.trainer-card-shell{position:relative;width:100%;max-width:none;min-height:100vh;margin:0;padding:64px 48px 168px;border:none;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;box-sizing:border-box}.tc-header{text-align:center;margin-bottom:30px}.tc-name{font-family:'ShinyShowcaseTitle','Fraunces','Cormorant Garamond',Georgia,serif !important;font-size:clamp(46px,5.2vw,66px);font-weight:400 !important;font-style:normal;letter-spacing:0.025em !important;line-height:1.02;color:var(--ink);margin:0 0 10px;text-shadow:0 4px 24px rgba(184,242,255,0.12)}.tc-subtitle{font-family:var(--font-small);font-size:9px;letter-spacing:0.24em;text-transform:uppercase;color:var(--muted);opacity:0.78}.tc-stats-band{width:100%;max-width:780px;padding:22px 16px 24px;border-top:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 24px;text-align:center;margin-bottom:30px}.tc-stat-cell{display:flex;flex-direction:column;align-items:center;gap:5px}.tc-stat-label{font-family:var(--font-small);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);opacity:0.72}.tc-stat-val{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.02em;color:var(--ink)}.tc-stat-val.is-upper{text-transform:uppercase;letter-spacing:0.05em;font-size:12.5px}.tc-showcase-section{width:100%;max-width:960px;display:flex;flex-direction:column;align-items:center}.tc-showcase-kicker{font-family:var(--font-small);font-size:8.5px;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);opacity:0.78;margin-bottom:24px;text-align:center}.tc-showcase-grid{width:100%;max-width:920px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:26px 18px;justify-items:center;align-items:center}.tc-showcase-grid .trophy-cell{position:relative;display:flex;align-items:center;justify-content:center;width:74px;height:74px;cursor:pointer}@keyframes tcShinyJump{0%,100%{transform:translateY(-3px) scale(1.13)}32%{transform:translateY(-19px) scale(1.18)}58%{transform:translateY(-4px) scale(1.12)}78%{transform:translateY(-11px) scale(1.15)}}.tc-showcase-grid .trophy-cell.tc-shiny-jumped img{animation:tcShinyJump 0.62s cubic-bezier(0.22,1.25,0.36,1) !important}@keyframes tcAsciiBubbleIn{0%{opacity:0;transform:translate(-50%,6px) scale(0.92)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}.tc-ascii-bubble{position:fixed;z-index:160;padding:6px 11px;border-radius:7px;background:color-mix(in srgb,var(--bg) 88%,rgba(16,26,38,0.94));border:1px solid color-mix(in srgb,var(--ink) 18%,rgba(184,242,255,0.42));box-shadow:0 10px 24px rgba(0,0,0,0.45),0 0 14px rgba(184,242,255,0.22);backdrop-filter:blur(8px);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.2;letter-spacing:0.03em;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,0);animation:tcAsciiBubbleIn 0.22s cubic-bezier(0.22,1.25,0.36,1) forwards;transition:opacity 0.24s ease}.tc-ascii-bubble::after{content:'';position:absolute;left:50%;bottom:-5px;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:color-mix(in srgb,var(--bg) 88%,rgba(16,26,38,0.94));border-right:1px solid color-mix(in srgb,var(--ink) 18%,rgba(184,242,255,0.42));border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,rgba(184,242,255,0.42))}.tc-ascii-bubble.hiding{opacity:0}.tc-showcase-grid .trophy-cell img{max-width:66px;max-height:66px;width:auto;height:auto;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}.tc-follower-wrap{position:fixed;left:0;right:0;bottom:0;width:100%;z-index:12;pointer-events:none}.tc-follower-stage{position:relative;width:100%;height:118px;overflow:hidden;background:transparent}@media (max-width:960px){.tc-showcase-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 12px}}@media (max-width:640px){.modal-card.trainer-card-shell{padding:56px 20px 156px}.tc-stats-band{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.tc-showcase-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 10px}}.trophy-grid,.modal-trophy-grid,.tc-showcase-grid{overflow:visible !important}.modal-trophy-grid{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(74px,1fr)) !important;gap:14px 12px !important;align-items:center;justify-items:center;width:100%}.modal-trophy-grid .trophy-cell{position:relative;display:flex;align-items:center;justify-content:center;width:74px;height:74px;cursor:pointer}.modal-trophy-grid .trophy-cell img{max-width:64px;max-height:64px;width:auto;height:auto;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}#track .trophy-cell,.modal-trophy-grid .trophy-cell,.tc-showcase-grid .trophy-cell{position:relative;overflow:visible !important;isolation:isolate;transition:transform 0.34s cubic-bezier(0.22,1,0.36,1)}#track .trophy-cell::before,.modal-trophy-grid .trophy-cell::before,.tc-showcase-grid .trophy-cell::before{content:'' !important;display:block !important;position:absolute !important;inset:-26px !important;width:auto !important;height:auto !important;border-radius:50% !important;background:radial-gradient( circle at 50% 52%,rgba(235,250,255,0.24) 0%,rgba(155,226,255,0.12) 34%,rgba(139,224,255,0.04) 56%,transparent 74% ) !important;box-shadow:none !important;filter:blur(8px);opacity:0;transform:scale(0.76);transform-origin:center;pointer-events:none;z-index:1;animation:none !important;transition:opacity 0.38s cubic-bezier(0.22,1,0.36,1),transform 0.42s cubic-bezier(0.22,1,0.36,1)}#track .trophy-cell:hover,.modal-trophy-grid .trophy-cell:hover,.tc-showcase-grid .trophy-cell:hover{z-index:8}#track .trophy-cell:hover::before,.modal-trophy-grid .trophy-cell:hover::before,.tc-showcase-grid .trophy-cell:hover::before{opacity:1;transform:scale(1)}#track .trophy-cell img,.modal-trophy-grid .trophy-cell img,.tc-showcase-grid .trophy-cell img{position:relative;z-index:2;transition:transform 0.34s cubic-bezier(0.22,1,0.36,1),filter 0.38s cubic-bezier(0.22,1,0.36,1);will-change:transform,filter}#track .trophy-cell:hover img,.modal-trophy-grid .trophy-cell:hover img,.tc-showcase-grid .trophy-cell:hover img{transform:translateY(-3px) scale(1.13) !important;filter:brightness(1.08) drop-shadow(0 0 3px rgba(255,255,255,0.55)) drop-shadow(0 0 9px rgba(175,234,255,0.34)) drop-shadow(0 6px 14px rgba(0,0,0,0.45)) !important}.best-hunt-modal{max-width:780px !important;width:min(94vw,780px);padding:38px 44px 30px !important}.best-hunt-modal .modal-head{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:nowrap;margin-bottom:28px;padding-bottom:14px;border-bottom:none !important}.best-hunt-title-group{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start}.best-hunt-title{font-family:'ShinyShowcaseTitle','Fraunces','Cormorant Garamond',Georgia,serif !important;font-size:clamp(38px,4.4vw,54px) !important;font-weight:400 !important;letter-spacing:0.025em !important;line-height:1 !important;white-space:nowrap !important;color:var(--ink);text-shadow:0 4px 20px rgba(139,224,255,0.08);animation:dexHeadingSemiGlow 6.4s ease-in-out infinite;margin:0}.best-hunt-title-line{height:1px;width:100%;margin-top:9px;background:linear-gradient( 90deg,color-mix(in srgb,var(--ink) 42%,rgba(139,224,255,0.45)) 0%,color-mix(in srgb,var(--ink) 20%,rgba(139,224,255,0.25)) 68%,transparent 100% );animation:dexLineSemiGlow 6.4s ease-in-out infinite}.best-hunt-mon-header{font-family:'IM Fell Double Pica',Georgia,serif;font-size:21px !important;letter-spacing:0.03em;color:var(--ink);white-space:nowrap;text-align:right}.best-hunt-hero{display:flex;align-items:center;gap:28px;padding:12px 6px;margin:12px 0 28px;border-radius:0;background:transparent !important;border:none !important;box-shadow:none !important}.best-hunt-hero img{width:88px;height:88px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.55));flex-shrink:0}.best-hunt-spot-title{font-family:'Cinzel',Georgia,serif;font-size:25px;font-weight:600;color:var(--ink);margin:4px 0 8px}.best-hunt-spot-sub{font-family:'IM Fell Double Pica',Georgia,serif;font-size:16px;color:var(--muted)}.best-hunt-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px;padding:8px 6px;margin-bottom:28px}.best-hunt-stat-box{padding:6px 2px;border-radius:0;background:transparent !important;border:none !important;box-shadow:none !important}.best-hunt-stat-label{display:block;font-family:var(--font-small);font-size:9.5px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.best-hunt-stat-val{font-family:'IM Fell Double Pica',Georgia,serif;font-size:18px;color:var(--ink)}.best-hunt-dropdown-wrap{margin-top:8px;margin-bottom:22px;padding:0 6px}.best-hunt-dropdown-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-radius:0;background:transparent !important;border:none !important;border-bottom:1px dashed color-mix(in srgb,var(--ink) 12%,transparent) !important;color:var(--ink);font-family:var(--font-small);font-size:10.5px;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:color 0.25s ease,border-color 0.25s ease}.best-hunt-dropdown-toggle:hover{color:#b8f2ff;border-bottom-color:color-mix(in srgb,var(--ink) 30%,rgba(139,224,255,0.45)) !important;background:transparent !important}.best-hunt-chevron{display:inline-block;font-size:11px;color:var(--muted);transition:transform 0.34s cubic-bezier(0.22,1,0.36,1),color 0.25s ease}.best-hunt-dropdown-wrap.open .best-hunt-chevron{transform:rotate(180deg);color:var(--ink)}.best-hunt-dropdown-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 0.36s cubic-bezier(0.22,1,0.36,1),opacity 0.28s ease,margin-top 0.36s cubic-bezier(0.22,1,0.36,1);margin-top:0}.best-hunt-dropdown-wrap.open .best-hunt-dropdown-body{grid-template-rows:1fr;opacity:1;margin-top:14px}.best-hunt-dropdown-inner{overflow:hidden}.best-hunt-alt-list{display:flex;flex-direction:column;gap:14px}.best-hunt-alt-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 4px;border-radius:0;background:transparent !important;border:none !important;box-shadow:none !important;font-family:'IM Fell Double Pica',Georgia,serif;font-size:15px;color:var(--ink)}.best-hunt-alt-left{display:flex;flex-direction:column;gap:3px}.best-hunt-alt-season{font-size:13px;color:var(--muted)}.best-hunt-alt-right{text-align:right;white-space:nowrap;font-size:15px}@media (max-width:960px){.dex-stage,.hunt-stage,.bounties-stage,.monthly-stage{padding:84px 28px 96px 168px}.monthly-stage{padding-left:224px;padding-bottom:168px}.bounty-poster-shell{padding:24px 20px 22px}.dex-sprite-grid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px 6px}.dex-progress-rail{right:12px}.dex-progress-track{height:120px}}.im-mark{cursor:pointer;position:relative}.im-drawer-backdrop{position:fixed;inset:0;z-index:88;background:rgba(6,9,13,0.34);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity 0.36s var(--ease)}.im-drawer-backdrop.open{opacity:1;pointer-events:auto}.im-drawer{position:fixed;top:0;left:0;bottom:0;width:min(334px,86vw);z-index:92;padding:40px 64px 36px 24px;display:flex;flex-direction:column;justify-content:center;background:transparent;transform:translateX(-100%);transition:transform 0.48s cubic-bezier(0.22,1,0.36,1);user-select:none;pointer-events:none;will-change:transform}.im-drawer.open{transform:translateX(0);pointer-events:auto}.im-drawer.dragging-drawer{transition:none !important;pointer-events:auto}.im-drawer-curve-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;filter:drop-shadow(16px 0 34px rgba(0,0,0,0.48))}.im-drawer-curve-fill{fill:color-mix(in srgb,var(--bg) 93%,rgba(20,28,38,0.96))}.im-drawer-curve-stroke{fill:none;stroke:color-mix(in srgb,var(--ink) 16%,rgba(184,242,255,0.28));stroke-width:1.35}.im-drawer-bulge-handle{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:52px;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:grab;color:var(--ink);font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:600;letter-spacing:-0.02em;line-height:1;transition:transform 0.25s var(--ease),text-shadow 0.25s ease}.im-drawer-bulge-handle:active{cursor:grabbing}.im-drawer-bulge-handle:hover{transform:translateY(-50%) scale(1.06);text-shadow:0 0 14px rgba(184,242,255,0.55)}.im-drawer-bulge-handle .rot-m{display:inline-block;transform:rotate(-90deg);margin-left:1px}.im-drawer-inner{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px}.im-drawer-kicker{font-family:var(--font-small);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);padding:0 14px 10px;opacity:0.82}.im-drawer-list{display:flex;flex-direction:column;gap:14px}.im-drawer-item{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:999px;background:transparent;border:none;outline:none;color:var(--muted);text-align:left;cursor:pointer;transition:color 0.22s ease,background 0.24s ease,box-shadow 0.26s ease,transform 0.26s var(--ease)}.im-drawer-item:hover,.im-drawer-item:focus-visible{color:#ffffff;background:linear-gradient( 90deg,rgba(255,255,255,0.15) 0%,rgba(255,255,255,0.085) 52%,rgba(255,255,255,0.025) 100% );box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);transform:translateX(4px)}.im-drawer-item.active{color:#0b0d10;background:linear-gradient(135deg,#ffffff 0%,#ededed 100%);box-shadow:0 8px 24px rgba(0,0,0,0.45),0 0 18px rgba(255,255,255,0.34);transform:translateX(6px)}.im-drawer-item-left{display:flex;flex-direction:column;gap:3px;min-width:0}.im-drawer-title{font-family:'Cinzel',Georgia,serif;font-size:12.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 92%,#b8f2ff 8%);transition:color 0.22s ease,text-shadow 0.22s ease}.im-drawer-item:hover .im-drawer-title,.im-drawer-item:focus-visible .im-drawer-title{color:#ffffff;text-shadow:0 0 14px rgba(255,255,255,0.36)}.im-drawer-item.active .im-drawer-title{color:#080a0c;text-shadow:none}.im-drawer-sub{font-family:'IM Fell Double Pica',Georgia,serif;font-style:italic;font-size:11.5px;line-height:1.25;letter-spacing:0.02em;color:var(--muted);transition:color 0.22s ease}.im-drawer-item:hover .im-drawer-sub,.im-drawer-item:focus-visible .im-drawer-sub{color:rgba(255,255,255,0.86)}.im-drawer-item.active .im-drawer-sub{color:#2b3036;font-weight:600}.im-drawer-idx{font-family:var(--font-small);font-size:8.5px;font-weight:600;letter-spacing:0.14em;color:var(--muted);opacity:0.75;flex-shrink:0;transition:color 0.22s ease,opacity 0.22s ease}.im-drawer-item:hover .im-drawer-idx,.im-drawer-item:focus-visible .im-drawer-idx{color:#ffffff;opacity:0.98}.im-drawer-item.active .im-drawer-idx{color:#0b0d10;opacity:0.9}body.extra-mode{overflow-y:auto !important;height:auto !important;min-height:100vh}body.extra-mode .stage{display:none !important}body.extra-mode .view-switch,body.extra-mode .search-box{opacity:0;pointer-events:none}body.extra-mode .wheel,body.extra-mode .radial-nav::before,body.extra-mode .radial-nav::after{opacity:0 !important;pointer-events:none !important;visibility:hidden !important}body.extra-mode .wheel .wheel-item{pointer-events:none !important}body.extra-mode .radial-nav{pointer-events:none !important}body.extra-mode .radial-nav .im-mark{pointer-events:auto !important;opacity:1 !important;visibility:visible !important}.extra-stage{display:none;max-width:960px;margin:0 auto;padding:88px 48px 104px 196px;position:relative;z-index:2;transition:opacity 0.24s var(--ease)}body.extra-mode .extra-stage{display:block}.extra-stage.fading{opacity:0}.extra-shell{position:relative;padding:42px 36px;border-radius:6px;background:linear-gradient( 180deg,color-mix(in srgb,var(--surface) 40%,transparent) 0%,color-mix(in srgb,var(--bg) 52%,transparent) 100% );border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:0 24px 60px rgba(0,0,0,0.34),inset 0 1px 0 color-mix(in srgb,var(--ink) 12%,transparent);backdrop-filter:blur(8px);text-align:center}.extra-kicker{display:block;font-family:var(--font-small);font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}.extra-heading{font-family:'Cinzel',Georgia,serif;font-size:clamp(22px,2.8vw,30px);font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}.extra-desc{font-family:'IM Fell Double Pica',Georgia,serif;font-style:italic;font-size:14.5px;color:var(--muted);max-width:520px;margin:0 auto}@media (max-width:960px){.extra-stage{padding:84px 28px 96px 168px}.im-drawer{padding:36px 74px 36px 22px}}
   </style>
 </head>
 <body data-theme="dark" class="antialiased selection:bg-white/10">
@@ -2285,6 +104,47 @@
     <div class="im-mark font-display" id="imMark">I<span class="rot-m">M</span></div>
     <div class="wheel" id="wheel"></div>
   </nav>
+
+  <!-- Secondary Slide-Out Drawer — Smooth Rounded Arc + IM Bulge -->
+  <div class="im-drawer-backdrop" id="imDrawerBackdrop" aria-hidden="true"></div>
+  <aside class="im-drawer" id="imDrawer" aria-label="Additional Navigation Drawer">
+    <svg class="im-drawer-curve-bg" viewBox="0 0 400 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        class="im-drawer-curve-fill"
+        d="M 0,0 L 244,0 C 296,95 330,260 338,412 C 340,438 354,448 375,459 C 402,473 402,527 375,541 C 354,552 340,562 338,588 C 330,740 296,905 244,1000 L 0,1000 Z"
+      />
+      <path
+        class="im-drawer-curve-stroke"
+        d="M 244,0 C 296,95 330,260 338,412 C 340,438 354,448 375,459 C 402,473 402,527 375,541 C 354,552 340,562 338,588 C 330,740 296,905 244,1000"
+      />
+    </svg>
+
+    <button type="button" class="im-drawer-bulge-handle" id="imDrawerClose" title="Close IM Menu" aria-label="Close IM Menu">
+      I<span class="rot-m">M</span>
+    </button>
+
+    <div class="im-drawer-inner">
+      <span class="im-drawer-kicker">IM</span>
+      <div class="im-drawer-list" id="imDrawerList"></div>
+    </div>
+  </aside>
+
+  <section class="extra-stage" id="extraStage" aria-label="Archive Section">
+    <header class="dex-hero-head" id="extraHeroHead">
+      <h1 class="dex-hero-title" id="extraHeroTitle">IM</h1>
+      <div class="dex-hero-line"></div>
+    </header>
+
+    <div class="extra-shell">
+      <span class="bounty-corner tl" aria-hidden="true"></span>
+      <span class="bounty-corner tr" aria-hidden="true"></span>
+      <span class="bounty-corner bl" aria-hidden="true"></span>
+      <span class="bounty-corner br" aria-hidden="true"></span>
+      <span class="extra-kicker" id="extraKicker">Section 01 · Placeholder</span>
+      <h2 class="extra-heading" id="extraHeading">Section Title</h2>
+      <p class="extra-desc" id="extraDesc">Placeholder view styled to match Team Winter.</p>
+    </div>
+  </section>
 
   <!-- Right-side Subtle Progress Rail for Shiny Dex -->
   <aside class="dex-progress-rail" id="dexProgressRail" aria-label="Shiny Dex Completion">
@@ -4213,7 +2073,21 @@
 
       let followerActors = [];
       let followerResizeObserver = null;
-      const missingSheetDexSet = new Set();
+      const MISSING_SHEETS_CACHE_KEY = 'winter_missing_sheets_v1';
+      const missingSheetDexSet = new Set((() => {
+        try {
+          const raw = localStorage.getItem(MISSING_SHEETS_CACHE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      })());
+      function persistMissingSheets() {
+        try {
+          localStorage.setItem(MISSING_SHEETS_CACHE_KEY, JSON.stringify(Array.from(missingSheetDexSet)));
+        } catch (_) {}
+      }
       const verifiedSheetDexSet = new Set();
       const resolvedSheetUrlByDex = new Map();
       const inflightProbeByDex = new Map();
@@ -4440,6 +2314,7 @@
             }
           } else {
             missingSheetDexSet.add(dexKey);
+            persistMissingSheets();
             for (let i = 0; i < waiters.length; i++) {
               switchActorToFallback(waiters[i].actor, waiters[i].mon);
             }
@@ -4607,22 +2482,29 @@
          GEN 5 SHINY SPARKLE HOVER FX
          ===================================================================== */
       let activeSparkleCell = null;
+      let sparkleAnchorDirty = false;
 
       function clearGen5Sparkles() {
         activeSparkleCell = null;
+        sparkleAnchorDirty = false;
         sparkleFx.replaceChildren();
       }
 
-      function updateSparkleAnchor() {
+      function updateSparkleAnchor(force = false) {
         if (!activeSparkleCell) return;
         if (!activeSparkleCell.isConnected) {
           clearGen5Sparkles();
           return;
         }
+        if (!force && !sparkleAnchorDirty) return;
+        sparkleAnchorDirty = false;
         const target = activeSparkleCell.querySelector('img') || activeSparkleCell;
         const r = target.getBoundingClientRect();
         sparkleFx.style.transform = `translate3d(${(r.left + r.width * 0.5).toFixed(1)}px, ${(r.top + r.height * 0.5).toFixed(1)}px, 0)`;
       }
+
+      window.addEventListener('scroll', () => { if (activeSparkleCell) sparkleAnchorDirty = true; }, { passive: true });
+      window.addEventListener('resize', () => { if (activeSparkleCell) sparkleAnchorDirty = true; }, { passive: true });
 
       function isSparkleEligibleDexCard(card) {
         if (!card || !card.classList.contains('dex-sprite-card')) return false;
@@ -4632,7 +2514,7 @@
 
       function triggerGen5ShinySparkle(cell) {
         activeSparkleCell = cell;
-        updateSparkleAnchor();
+        updateSparkleAnchor(true);
 
         const frag = document.createDocumentFragment();
         const ringCount = 10;
@@ -4693,7 +2575,7 @@
 
       document.addEventListener('pointerover', e => {
         const trophy = e.target.closest('.trophy-cell');
-        if (trophy && (trophy.closest('#track') || trophy.closest('.modal-trophy-grid'))) {
+        if (trophy && (trophy.closest('#track') || trophy.closest('.modal-trophy-grid') || trophy.closest('.tc-showcase-grid'))) {
           const img = trophy.querySelector('img');
           const dex = Number(trophy.dataset.dex || img?.dataset.dex);
           const bounty = dex ? ACTIVE_BOUNTY_BY_DEX.get(dex) : null;
@@ -4899,6 +2781,12 @@
         spawnSnowBurst(e.clientX, e.clientY);
       });
 
+      const SNOW_BUCKET_STYLES = [
+        'rgba(236, 247, 255, 0.22)',
+        'rgba(236, 247, 255, 0.33)',
+        'rgba(236, 247, 255, 0.44)'
+      ];
+
       function updateAndDrawSnow(dt, nowSec) {
         if ((isDexMode || isHuntMode || isBountiesMode || isMonthlyMode) && !prefersReducedMotion) {
           titleDripAccum += dt;
@@ -4911,10 +2799,15 @@
         if (!snowFlakes.length && !snowBursts.length && !titleSnowFlakes.length) return;
         snowCtx.clearRect(0, 0, snowW, snowH);
 
+        const b0 = [];
+        const b1 = [];
+        const b2 = [];
+        const driftTime = nowSec * 0.8;
+
         for (let i = 0; i < snowFlakes.length; i++) {
           const f = snowFlakes[i];
           f.y += f.vy * dt;
-          f.x += (f.vx + Math.sin(nowSec * 0.8 + f.phase) * (f.sway * 0.45)) * dt;
+          f.x += (f.vx + Math.sin(driftTime + f.phase) * (f.sway * 0.45)) * dt;
 
           if (f.y > snowH + 5) {
             f.y = -5;
@@ -4925,22 +2818,37 @@
             f.x = snowW + 5;
           }
 
+          if (f.alpha < 0.26) b0.push(f);
+          else if (f.alpha < 0.38) b1.push(f);
+          else b2.push(f);
+        }
+
+        const buckets = [b0, b1, b2];
+        for (let bIdx = 0; bIdx < 3; bIdx++) {
+          const list = buckets[bIdx];
+          if (!list.length) continue;
           snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, TWO_PI);
-          snowCtx.fillStyle = `rgba(236, 247, 255, ${f.alpha.toFixed(3)})`;
+          snowCtx.fillStyle = SNOW_BUCKET_STYLES[bIdx];
+          for (let i = 0; i < list.length; i++) {
+            const f = list[i];
+            snowCtx.moveTo(f.x + f.r, f.y);
+            snowCtx.arc(f.x, f.y, f.r, 0, TWO_PI);
+          }
           snowCtx.fill();
         }
 
         if (titleSnowFlakes.length) {
+          const titleWave = nowSec * 1.4;
           for (let i = titleSnowFlakes.length - 1; i >= 0; i--) {
             const t = titleSnowFlakes[i];
             t.age += dt;
             if (t.age >= t.maxAge || t.y > snowH + 10) {
-              titleSnowFlakes.splice(i, 1);
+              titleSnowFlakes[i] = titleSnowFlakes[titleSnowFlakes.length - 1];
+              titleSnowFlakes.pop();
               continue;
             }
             t.y += t.vy * dt;
-            t.x += (t.vx + Math.sin(nowSec * 1.4 + t.phase) * (t.sway * 0.35)) * dt;
+            t.x += (t.vx + Math.sin(titleWave + t.phase) * (t.sway * 0.35)) * dt;
             const lifeRatio = 1 - t.age / t.maxAge;
             const fadeIn = Math.min(1, t.age / 0.25);
             const a = t.alpha * fadeIn * lifeRatio;
@@ -4954,16 +2862,19 @@
 
         if (snowBursts.length) {
           const drag = Math.exp(-3.2 * dt);
+          const oneMinusDrag = 1 - drag;
+          const burstWave = nowSec * 1.1;
           for (let i = snowBursts.length - 1; i >= 0; i--) {
             const b = snowBursts[i];
             b.age += dt;
             b.vx *= drag;
-            b.vy = b.vy * drag + b.fallSpeed * (1 - drag);
-            b.x += (b.vx + Math.sin(nowSec * 1.1 + b.phase) * (b.sway * 0.4)) * dt;
+            b.vy = b.vy * drag + b.fallSpeed * oneMinusDrag;
+            b.x += (b.vx + Math.sin(burstWave + b.phase) * (b.sway * 0.4)) * dt;
             b.y += b.vy * dt;
 
             if ((b.maxAge > 0 && b.age >= b.maxAge) || b.y > snowH + 12 || b.x < -24 || b.x > snowW + 24) {
-              snowBursts.splice(i, 1);
+              snowBursts[i] = snowBursts[snowBursts.length - 1];
+              snowBursts.pop();
               continue;
             }
 
@@ -5011,6 +2922,7 @@
               if (Math.abs(targetScroll - currentX) < 0.05) currentX = targetScroll;
 
               track.style.transform = `translate3d(${-currentX.toFixed(2)}px, 0, 0)`;
+              if (activeSparkleCell) sparkleAnchorDirty = true;
 
               const mid = snowW * 0.52;
               for (let i = 0; i < cardEntries.length; i++) {
@@ -5198,7 +3110,7 @@
       let activeDialPointerId = null;
 
       radialNav.addEventListener('pointerdown', e => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || isExtraMode) return;
         isDialPointerDown = true;
         didDialDrag = false;
         dragStartY = e.clientY;
@@ -5266,7 +3178,7 @@
       });
 
       radialNav.addEventListener('wheel', e => {
-        if (Math.abs(e.deltaY) < 4) return;
+        if (isExtraMode || Math.abs(e.deltaY) < 4) return;
         e.preventDefault();
         e.stopPropagation();
         const now = performance.now();
@@ -5553,18 +3465,20 @@
                 <span>Other Top Spots (${otherSpots.length})</span>
                 <span class="best-hunt-chevron">▾</span>
               </button>
-              <div class="best-hunt-dropdown-body" id="bestHuntDropdownBody">
+              <div class="best-hunt-dropdown-body">
                 <div class="best-hunt-dropdown-inner">
                   <div class="best-hunt-alt-list">
-                    ${otherSpots.map(s => {
-                      const altSeason = s.isAllSeasons ? 'All Seasons' : s.orderedSeasons.join(', ');
+                    ${otherSpots.map(alt => {
+                      const altSeason = alt.isAllSeasons ? 'All Seasons' : alt.orderedSeasons.join(', ');
                       return `
                         <div class="best-hunt-alt-row">
                           <div class="best-hunt-alt-left">
-                            <span>${escapeAttr(s.routeName)} <span style="color:var(--muted)">(${escapeAttr(s.region)})</span></span>
-                            <span class="best-hunt-alt-season">${escapeAttr(altSeason)} · ${escapeAttr(s.timeLabel)}</span>
+                            <span>${escapeAttr(alt.routeName)} (${escapeAttr(alt.region)})</span>
+                            <span class="best-hunt-alt-season">${escapeAttr(altSeason)} · ${escapeAttr(alt.timeLabel)}</span>
                           </div>
-                          <div class="best-hunt-alt-right">${escapeAttr(s.kindLabel)} · ${escapeAttr(s.defaultRateStr)}</div>
+                          <div class="best-hunt-alt-right">
+                            <span>${escapeAttr(alt.kindLabel)} · ${escapeAttr(alt.defaultRateStr)}</span>
+                          </div>
                         </div>
                       `;
                     }).join('')}
@@ -5579,41 +3493,52 @@
           </div>
         `);
         modalCard.classList.add('best-hunt-modal');
+        initFollowerRoam([{ dex: Number(best.dex), name: best.name || speciesName, best: false }], 'modalFollowerStage');
 
-        const ddWrap = $('bestHuntDropdown');
-        const ddBtn = $('bestHuntDropdownBtn');
-        if (ddWrap && ddBtn) {
-          ddBtn.addEventListener('click', () => {
-            const isOpen = ddWrap.classList.toggle('open');
-            ddBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const dropdownWrap = $('bestHuntDropdown');
+        const dropdownBtn = $('bestHuntDropdownBtn');
+        if (dropdownWrap && dropdownBtn) {
+          dropdownBtn.addEventListener('click', () => {
+            const isOpen = dropdownWrap.classList.toggle('open');
+            dropdownBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           });
         }
-
-        const followerMons = [{ dex: Number(best.dex), name: best.name, best: false }];
-        if (Number(best.dex) !== Number(dex)) {
-          followerMons.unshift({ dex: Number(dex), name: speciesName, best: false });
-        }
-        initFollowerRoam(followerMons, 'modalFollowerStage');
       }
 
-      document.addEventListener('dblclick', e => {
-        const card = e.target.closest('.dex-sprite-card, .monthly-shiny-item');
-        if (!card) return;
+      dexGrid.addEventListener('dblclick', e => {
+        const cell = e.target.closest('.dex-sprite-card');
+        if (!cell) return;
         e.preventDefault();
         e.stopPropagation();
-        const dex = Number(card.dataset.dex);
+        const dex = Number(cell.dataset.dex);
         if (!dex) return;
         const entry = dexEntries[dex - 1];
-        const monName = card.dataset.monName || entry?.name || DEX_KNOWN_NAME.get(dex) || `#${dex}`;
-        openBestHuntLocationWindow(dex, monName);
+        const fallbackName = entry?.name || DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`;
+        openBestHuntLocationWindow(dex, fallbackName);
       });
 
-      function closeModal() {
-        modalCard.classList.remove('best-hunt-modal');
-        stopFollowerRoam();
+      function openModal(html, options = {}) {
         clearGen5Sparkles();
-        modal.classList.remove('open');
-        document.body.classList.remove('modal-open');
+        hideOwnerTooltip();
+        if (typeof hideMoveTooltip === 'function') hideMoveTooltip();
+        const isTc = Boolean(options.trainerCard);
+        modal.classList.toggle('trainer-card-modal', isTc);
+        modalCard.classList.remove('best-hunt-modal');
+        modalCard.classList.toggle('trainer-card-shell', isTc);
+        const closeBtnHtml = isTc ? '' : `<button class="modal-close" id="closeModal" aria-label="Close">&times;</button>`;
+        modalCard.innerHTML = closeBtnHtml + html;
+        modal.classList.add('open');
+        const closeBtn = $('closeModal');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', closeModal, { once: true });
+        }
+      }
+
+      function closeModal() {
+        clearGen5Sparkles();
+        stopFollowerRoam();
+        modal.classList.remove('open', 'trainer-card-modal');
+        modalCard.classList.remove('trainer-card-shell');
         if (isBountiesMode) {
           initBountyFollowerRoam();
         } else if (isMonthlyMode) {
@@ -5621,80 +3546,283 @@
         }
       }
 
-      function openModal(html) {
-        clearGen5Sparkles();
-        modalCard.innerHTML = html;
-        modal.classList.add('open');
-        document.body.classList.add('modal-open');
-      }
-
-      $('openInfo').addEventListener('click', () => openModal(
-        `<div class="modal-head"><h2 class="font-display">Winter</h2><span class="modal-meta font-mono">Shiny Trophy Archive</span></div><p class="modal-copy font-sans leading-relaxed">Curated member shiny collections, active team bounties, and route encounter tables.</p><p class="modal-meta font-mono mt-3">Click any member showcase card to inspect their full shiny trophy case.</p>`
-      ));
-
-      cards.forEach((c, i) => c.addEventListener('click', () => {
-        const s = SHOWCASES[i];
-        const shinies = s.shinies || [];
+      track.addEventListener('click', e => {
+        if (e.detail > 1) return;
+        const c = e.target.closest('.card');
+        if (!c) return;
+        const s = SHOWCASES.find(item => item.idx === c.dataset.idx);
+        if (!s) return;
         const p = s.profile || {};
+        const shinies = s.shinies || [];
         const bestMon = shinies.find(m => m.best);
-        const favShiny = p.favShiny || (bestMon ? bestMon.name : shinies[0]?.name || '—');
-        const outfitOrRegion = p.outfit || p.Outfit || p.region || '—';
-        const discordHref = p.discord ? (p.discord.startsWith('http') ? p.discord : `https://${p.discord}`) : '#';
+        const favShiny = p.favoriteShiny || p.favShiny || (bestMon ? bestMon.name : (shinies[0]?.name || '—'));
+        const joiningDate = p.joined || '—';
+        const teamRank = p.rank || 'Member';
+        const outfit = p.outfit || '—';
+        const discordUser = p.discord || p.discordUser || '—';
 
         openModal(`
-          <div class="modal-head">
-            <h2 class="font-display">${escapeAttr(s.member)}</h2>
-            <span class="modal-meta font-mono">Team Winter · Profile</span>
-          </div>
+          <header class="tc-header">
+            <h2 class="tc-name">${escapeAttr(s.member)}</h2>
+            <div class="tc-subtitle">TEAM WINTER · PROFILE</div>
+          </header>
 
-          <div class="member-profile-grid">
-            <div class="profile-stat">
-              <span class="profile-stat-label font-mono">Joining Date</span>
-              <span class="profile-stat-val font-num">${escapeAttr(p.joined || '—')}</span>
+          <section class="tc-stats-band" aria-label="Trainer Profile Summary">
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">JOINING DATE</span>
+              <strong class="tc-stat-val is-upper">${escapeAttr(joiningDate)}</strong>
             </div>
-            <div class="profile-stat">
-              <span class="profile-stat-label font-mono">Team Rank</span>
-              <span class="profile-stat-val font-sans">${escapeAttr(p.rank || 'Member')}</span>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">TEAM RANK</span>
+              <strong class="tc-stat-val">${escapeAttr(teamRank)}</strong>
             </div>
-            <div class="profile-stat">
-              <span class="profile-stat-label font-mono">Total Shinies</span>
-              <span class="profile-stat-val font-num tabular-nums">${shinies.length}</span>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">TOTAL SHINIES</span>
+              <strong class="tc-stat-val">${shinies.length}</strong>
             </div>
-            <div class="profile-stat">
-              <span class="profile-stat-label font-mono">Fav Shiny</span>
-              <span class="profile-stat-val font-sans">${escapeAttr(favShiny)}</span>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">FAV SHINY</span>
+              <strong class="tc-stat-val">${escapeAttr(favShiny)}</strong>
             </div>
-            <div class="profile-stat">
-              <span class="profile-stat-label font-mono">Outfit</span>
-              <span class="profile-stat-val font-sans">${escapeAttr(outfitOrRegion)}</span>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">OUTFIT</span>
+              <strong class="tc-stat-val">${escapeAttr(outfit)}</strong>
             </div>
-            <div class="profile-stat">
-              <span class="profile-stat-label font-mono">Discord Link</span>
-              ${p.discord
-                ? `<a class="profile-stat-link font-sans" href="${escapeAttr(discordHref)}" target="_blank" rel="noopener noreferrer">${escapeAttr(p.discordLabel || p.discord)}</a>`
-                : `<span class="profile-stat-val font-sans">—</span>`
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">DISCORD USER</span>
+              <strong class="tc-stat-val">${escapeAttr(discordUser)}</strong>
+            </div>
+          </section>
+
+          <section class="tc-showcase-section" aria-label="Trainer Shiny Showcase">
+            <div class="tc-showcase-kicker">SHINY SHOWCASE</div>
+            <div class="tc-showcase-grid">
+              ${shinies.map(mon => `
+                <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
+                  ${renderSpriteImg(mon)}
+                  <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <div class="tc-follower-wrap">
+            <div class="tc-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Followers"></div>
+          </div>
+        `, { trainerCard: true });
+        initFollowerRoam(shinies, 'modalFollowerStage');
+
+        const HAPPY_ASCII_POOL = [
+          '(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧',
+          '(っ˘ڡ˘ς)',
+          '٩(ˊᗜˋ*)و',
+          '(≧◡≦) ♡',
+          'ヽ(・∀・)ﾉ',
+          '(★^O^★)',
+          '(✿◠‿◠)',
+          '(o˘◡˘o) ♪',
+          '✧*｡٩(ˊᗜˋ*)و✧*｡',
+          '(ˆ‿ˆ)ノ♡',
+          '(｡♥‿♥｡)',
+          '＼(＾O＾)／'
+        ];
+
+        const tcGrid = modalCard.querySelector('.tc-showcase-grid');
+        let tcHoverTimer = null;
+        let tcHoveredCell = null;
+        let tcRightClickCount = 0;
+        let tcRightClickCell = null;
+        let tcRightClickResetTimer = null;
+        let tcBubbleEl = null;
+        let tcBubbleFadeTimer = null;
+        let tcBubbleRemoveTimer = null;
+
+        function clearTcHoverTimer() {
+          if (tcHoverTimer) {
+            clearTimeout(tcHoverTimer);
+            tcHoverTimer = null;
+          }
+        }
+
+        function removeTcBubble(immediate = false) {
+          clearTimeout(tcBubbleFadeTimer);
+          clearTimeout(tcBubbleRemoveTimer);
+          tcBubbleFadeTimer = null;
+          tcBubbleRemoveTimer = null;
+          if (!tcBubbleEl) return;
+          const el = tcBubbleEl;
+          tcBubbleEl = null;
+          if (immediate) {
+            el.remove();
+            return;
+          }
+          el.classList.add('hiding');
+          setTimeout(() => el.remove(), 260);
+        }
+
+        function positionTcBubble(cell) {
+          if (!tcBubbleEl || !cell || !cell.isConnected) return;
+          const r = cell.getBoundingClientRect();
+          tcBubbleEl.style.left = `${(r.left + r.width * 0.5).toFixed(1)}px`;
+          tcBubbleEl.style.top = `${Math.max(10, r.top - 36).toFixed(1)}px`;
+        }
+
+        function showTcHappyAsciiBubble(cell) {
+          removeTcBubble(true);
+          const emoji = HAPPY_ASCII_POOL[Math.floor(Math.random() * HAPPY_ASCII_POOL.length)];
+          const bubble = document.createElement('div');
+          bubble.className = 'tc-ascii-bubble';
+          bubble.textContent = emoji;
+          document.body.appendChild(bubble);
+          tcBubbleEl = bubble;
+          positionTcBubble(cell);
+
+          tcBubbleFadeTimer = setTimeout(() => {
+            if (!tcBubbleEl) return;
+            tcBubbleEl.classList.add('hiding');
+            tcBubbleRemoveTimer = setTimeout(() => {
+              removeTcBubble(true);
+            }, 260);
+          }, 2100);
+        }
+
+        if (tcGrid) {
+          tcGrid.addEventListener('pointerover', ev => {
+            const cell = ev.target.closest('.trophy-cell');
+            if (!cell || !tcGrid.contains(cell) || cell === tcHoveredCell) return;
+            if (ev.relatedTarget && cell.contains(ev.relatedTarget)) return;
+            clearTcHoverTimer();
+            tcHoveredCell = cell;
+            tcHoverTimer = setTimeout(() => {
+              if (tcHoveredCell === cell && cell.isConnected) {
+                cell.classList.remove('tc-shiny-jumped');
+                void cell.offsetWidth;
+                cell.classList.add('tc-shiny-jumped');
+                const img = cell.querySelector('img');
+                if (img) {
+                  img.addEventListener('animationend', () => {
+                    cell.classList.remove('tc-shiny-jumped');
+                  }, { once: true });
+                }
               }
-            </div>
-          </div>
+            }, 1000);
+          });
 
-          <div class="modal-section-label font-mono">Shiny Showcase</div>
-          <div class="modal-trophy-grid">
-            ${shinies.map(mon => `
-              <div class="modal-trophy-item trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
-                ${renderSpriteImg(mon)}
-              </div>
-            `).join('')}
-          </div>
+          tcGrid.addEventListener('pointerout', ev => {
+            if (!tcHoveredCell) return;
+            const cell = ev.target.closest('.trophy-cell');
+            if (cell === tcHoveredCell && (!ev.relatedTarget || !cell.contains(ev.relatedTarget))) {
+              clearTcHoverTimer();
+              tcHoveredCell = null;
+            }
+          });
 
-          <div class="modal-follower-wrap">
-            <div class="modal-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Followers"></div>
+          tcGrid.addEventListener('contextmenu', ev => {
+            const cell = ev.target.closest('.trophy-cell');
+            if (!cell || !tcGrid.contains(cell)) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+
+            if (tcRightClickCell === cell) {
+              tcRightClickCount += 1;
+            } else {
+              tcRightClickCell = cell;
+              tcRightClickCount = 1;
+            }
+
+            clearTimeout(tcRightClickResetTimer);
+            tcRightClickResetTimer = setTimeout(() => {
+              tcRightClickCount = 0;
+              tcRightClickCell = null;
+            }, 700);
+
+            if (tcRightClickCount >= 2) {
+              tcRightClickCount = 0;
+              tcRightClickCell = null;
+              clearTimeout(tcRightClickResetTimer);
+              showTcHappyAsciiBubble(cell);
+            }
+          });
+        }
+
+        const onTcScrollOrClose = () => {
+          if (tcBubbleEl && tcHoveredCell) {
+            positionTcBubble(tcHoveredCell);
+          }
+        };
+        window.addEventListener('scroll', onTcScrollOrClose, { passive: true });
+        const onTcClickSideClose = ev => {
+          if (!modal.classList.contains('open') || !modalCard.classList.contains('trainer-card-shell')) return;
+          if (ev.target === modal) {
+            clearTcHoverTimer();
+            clearTimeout(tcRightClickResetTimer);
+            removeTcBubble(true);
+            window.removeEventListener('scroll', onTcScrollOrClose);
+            modalCard.removeEventListener('click', onTcClickSideClose);
+            closeModal();
+            return;
+          }
+          if (ev.target === modalCard) {
+            const interactiveEl = ev.target.closest(
+              '.tc-header, .tc-stats-band, .tc-showcase-section, .trophy-cell, .follower-walker'
+            );
+            if (!interactiveEl) {
+              const cardRect = modalCard.getBoundingClientRect();
+              const innerWidth = Math.min(960, cardRect.width);
+              const leftEdge = cardRect.left + (cardRect.width - innerWidth) * 0.5;
+              const rightEdge = leftEdge + innerWidth;
+              if (ev.clientX < leftEdge || ev.clientX > rightEdge) {
+                clearTcHoverTimer();
+                clearTimeout(tcRightClickResetTimer);
+                removeTcBubble(true);
+                window.removeEventListener('scroll', onTcScrollOrClose);
+                modalCard.removeEventListener('click', onTcClickSideClose);
+                closeModal();
+              }
+            }
+          }
+        };
+
+        modalCard.addEventListener('click', onTcClickSideClose);
+        modal.addEventListener('click', ev => {
+          if (ev.target === modal || ev.target.closest('#closeModal')) {
+            clearTcHoverTimer();
+            clearTimeout(tcRightClickResetTimer);
+            removeTcBubble(true);
+            window.removeEventListener('scroll', onTcScrollOrClose);
+            modalCard.removeEventListener('click', onTcClickSideClose);
+          }
+        }, { once: true });
+      });
+
+      $('openInfo').addEventListener('click', () => {
+        openModal(`
+          <div class="modal-head">
+            <h2 class="modal-title font-display">Team Winter · Info</h2>
+            <span class="modal-tag font-sans tracking-[0.06em]">PokéMMO Team</span>
+          </div>
+          <p class="modal-copy font-sans leading-relaxed">Team Winter (IM) is a dedicated PokéMMO shiny hunting team showcasing member encounters, trophy hunts, and rare OT finds across every region.</p>
+          <div class="modal-meta font-sans">
+            <div><span>Tag</span><strong>[IM] Team Winter</strong></div>
+            <div><span>Focus</span><strong>5x Hordes · Eggs · Rare Singles</strong></div>
+            <div><span>Active Roster</span><strong>${SHOWCASES.length} Showcased Hunters</strong></div>
           </div>
         `);
-        initFollowerRoam(shinies);
-      }));
+      });
 
       modal.addEventListener('click', e => {
         if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (typeof closeImDrawer === 'function') closeImDrawer();
+          closeModal();
+          closeThemeMenu();
+          closeDexMenu();
+          hideOwnerTooltip();
+          if (typeof hideMoveTooltip === 'function') hideMoveTooltip();
+        }
       });
 
       document.addEventListener('click', e => {
@@ -5702,67 +3830,352 @@
         if (!dexWrap.contains(e.target)) closeDexMenu();
       });
 
-      document.addEventListener('keydown', e => {
-        const isTyping = document.activeElement === searchInput || document.activeElement === huntPokemonSearch;
-        if (e.key === 'Escape') {
-          closeThemeMenu();
-          closeDexMenu();
-          closeModal();
-          if (document.activeElement === searchInput) {
-            searchInput.value = '';
-            query = '';
-            searchBox.classList.remove('active');
-            searchInput.blur();
-            applyFilter(true);
+      const gmtClock = $('gmtClock');
+      function updateClock() {
+        const d = new Date();
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        const ss = String(d.getUTCSeconds()).padStart(2, '0');
+        gmtClock.textContent = `GMT ${hh}:${mm}:${ss}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      
+      /* =====================================================================
+         IM SECONDARY DRAWER — SMOOTH CURVED SLIDE-OUT + DRAG GESTURES
+         ===================================================================== */
+      const IM_DRAWER_ITEMS = [
+        {
+          id: 'winter',
+          idx: '01',
+          title: 'Winter',
+          sub: 'Team overview, active roster, and how to join',
+          desc: 'Explore the Team Winter (IM) team overview, active member roster, and requirements to join.'
+        },
+        {
+          id: 'team-events',
+          idx: '02',
+          title: 'Team Events',
+          sub: 'Current, past, future, and Team Shiny Wars archive',
+          desc: 'Browse current, past, and upcoming team events alongside the Team Shiny Wars archive.'
+        },
+        {
+          id: 'shinies',
+          idx: '03',
+          title: 'Shinies',
+          sub: 'Team shiny showcase & dex',
+          desc: 'Return to the main Showcase radial dial, Shiny Dex, Bounties, and Hunt Locations.',
+          isMainShinies: true
+        },
+        {
+          id: 'useful-tools',
+          idx: '04',
+          title: 'Useful Tools',
+          sub: 'Work in progress',
+          desc: 'Team utilities, encounter calculators, and shiny hunting tools are currently in development.'
+        },
+        {
+          id: 'rules-changelogs',
+          idx: '05',
+          title: 'Rules & Changelogs',
+          sub: 'Guidelines, site updates, terms of use & contacts',
+          desc: 'Read team guidelines, site changelogs, terms of use, and officer contact details.'
+        }
+      ];
+
+      const imDrawer = $('imDrawer');
+      const imDrawerBackdrop = $('imDrawerBackdrop');
+      const imDrawerClose = $('imDrawerClose');
+      const imDrawerList = $('imDrawerList');
+      const extraStage = $('extraStage');
+      const extraHeroTitle = $('extraHeroTitle');
+      const extraKicker = $('extraKicker');
+      const extraHeading = $('extraHeading');
+      const extraDesc = $('extraDesc');
+
+      let isExtraMode = false;
+      let activeExtraId = 'shinies';
+      let extraFilterTimer = null;
+
+      function renderImDrawerList() {
+        if (!imDrawerList) return;
+        imDrawerList.innerHTML = IM_DRAWER_ITEMS.map(item => `
+          <button
+            type="button"
+            class="im-drawer-item${activeExtraId === item.id ? ' active' : ''}"
+            data-extra-id="${escapeAttr(item.id)}"
+          >
+            <span class="im-drawer-item-left">
+              <span class="im-drawer-title">${escapeAttr(item.title)}</span>
+              <span class="im-drawer-sub">${escapeAttr(item.sub)}</span>
+            </span>
+            <span class="im-drawer-idx">${escapeAttr(item.idx)}</span>
+          </button>
+        `).join('');
+      }
+
+      renderImDrawerList();
+
+      function setImDrawerState(open) {
+        if (!imDrawer || !imDrawerBackdrop) return;
+        imDrawer.style.transform = '';
+        imDrawerBackdrop.style.opacity = '';
+        imDrawer.classList.toggle('open', open);
+        imDrawerBackdrop.classList.toggle('open', open);
+        imDrawerBackdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+
+      function openImDrawer() {
+        clearGen5Sparkles();
+        hideOwnerTooltip();
+        if (typeof hideMoveTooltip === 'function') hideMoveTooltip();
+        closeThemeMenu();
+        closeDexMenu();
+        renderImDrawerList();
+        setImDrawerState(true);
+      }
+
+      function closeImDrawer() {
+        setImDrawerState(false);
+      }
+
+      function exitExtraMode(restoreDefaultShowcase = false) {
+        isExtraMode = false;
+        document.body.classList.remove('extra-mode');
+        extraStage.classList.remove('fading');
+        if (restoreDefaultShowcase) {
+          const defaultIdx = Math.max(0, wheelItems.findIndex(b => b.dataset.cat === 'all'));
+          layoutWheel(defaultIdx, false);
+          activeCat = 'all';
+        }
+        applyFilter(true);
+      }
+
+      function activateExtraSection(itemId) {
+        const item = IM_DRAWER_ITEMS.find(x => x.id === itemId);
+        if (!item) return;
+
+        activeExtraId = item.id;
+        renderImDrawerList();
+        closeImDrawer();
+
+        if (item.isMainShinies) {
+          if (isExtraMode) {
+            exitExtraMode(true);
+          } else {
+            const defaultIdx = Math.max(0, wheelItems.findIndex(b => b.dataset.cat === 'all'));
+            selectWheelIndex(defaultIdx, true);
           }
-          if (document.activeElement === huntPokemonSearch) {
-            huntPokemonSearch.value = '';
-            huntSearchClear.classList.remove('visible');
-            huntPokemonSearch.blur();
-            currentHuntPage = 1;
-            renderHuntLocations();
-          }
-        } else if (!isTyping && !modal.classList.contains('open')) {
-          if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            selectWheelIndex(activeWheelIdx + 1, true);
-          } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            selectWheelIndex(activeWheelIdx - 1, true);
-          } else if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode) {
-            if (e.key === 'ArrowRight') { e.preventDefault(); window.scrollBy({ top: 180, behavior: 'smooth' }); }
-            if (e.key === 'ArrowLeft')  { e.preventDefault(); window.scrollBy({ top: -180, behavior: 'smooth' }); }
+          return;
+        }
+
+        clearTimeout(filterTimer);
+        clearTimeout(extraFilterTimer);
+        clearGen5Sparkles();
+        hideOwnerTooltip();
+        if (typeof hideMoveTooltip === 'function') hideMoveTooltip();
+
+        extraStage.classList.add('fading');
+        extraFilterTimer = setTimeout(() => {
+          isExtraMode = true;
+          isDexMode = false;
+          isHuntMode = false;
+          isBountiesMode = false;
+          isMonthlyMode = false;
+
+          document.body.classList.remove('dex-mode', 'hunt-mode', 'bounties-mode', 'monthly-mode');
+          document.body.classList.add('extra-mode');
+
+          const bountyStageEl = $('bountyFollowerStage');
+          if (bountyStageEl) bountyStageEl.innerHTML = '';
+          const monthlyStageEl = $('monthlyFollowerStage');
+          if (monthlyStageEl) monthlyStageEl.innerHTML = '';
+          stopFollowerRoam();
+
+          extraHeroTitle.textContent = item.title;
+          extraKicker.textContent = `IM · Section ${item.idx}`;
+          extraHeading.textContent = item.title;
+          extraDesc.textContent = item.desc;
+
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          document.body.style.height = 'auto';
+
+          requestAnimationFrame(() => {
+            extraStage.classList.remove('fading');
+          });
+        }, 160);
+      }
+
+      /* Left-edge & IM mark swipe-to-open gesture */
+      let edgeDragPointerId = null;
+      let edgeDragStartX = 0;
+      let edgeDragStartY = 0;
+      let edgeDragActive = false;
+      let suppressNextImClick = false;
+
+      function startImDrawerOpenDrag(e) {
+        if (e.button !== 0 || imDrawer.classList.contains('open')) return;
+        const onImMark = Boolean(e.target.closest('#imMark'));
+        const onLeftEdge = e.clientX <= 26;
+        if (!onImMark && !onLeftEdge) return;
+
+        if (onImMark) {
+          e.stopPropagation();
+        }
+        edgeDragPointerId = e.pointerId;
+        edgeDragStartX = e.clientX;
+        edgeDragStartY = e.clientY;
+        edgeDragActive = false;
+      }
+
+      function moveImDrawerOpenDrag(e) {
+        if (edgeDragPointerId === null || e.pointerId !== edgeDragPointerId) return;
+        const dx = e.clientX - edgeDragStartX;
+        const dy = e.clientY - edgeDragStartY;
+
+        if (!edgeDragActive) {
+          if (dx > 10 && Math.abs(dx) > Math.abs(dy) * 0.9) {
+            edgeDragActive = true;
+            suppressNextImClick = true;
+            imDrawer.classList.add('dragging-drawer');
+            imDrawerBackdrop.classList.add('open');
+          } else if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)) {
+            edgeDragPointerId = null;
+            return;
+          } else {
+            return;
           }
         }
+
+        const drawerW = imDrawer.offsetWidth || 334;
+        const progress = Math.max(0, Math.min(1, dx / drawerW));
+        const tx = -drawerW * (1 - progress);
+        imDrawer.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+        imDrawerBackdrop.style.opacity = progress.toFixed(3);
+      }
+
+      function endImDrawerOpenDrag(e) {
+        if (edgeDragPointerId === null || e.pointerId !== edgeDragPointerId) return;
+        const wasDragging = edgeDragActive;
+        const dx = e.clientX - edgeDragStartX;
+        edgeDragPointerId = null;
+        edgeDragActive = false;
+        imDrawer.classList.remove('dragging-drawer');
+
+        if (!wasDragging) return;
+        const drawerW = imDrawer.offsetWidth || 334;
+        setImDrawerState(dx > drawerW * 0.28);
+      }
+
+      window.addEventListener('pointerdown', startImDrawerOpenDrag, true);
+      window.addEventListener('pointermove', moveImDrawerOpenDrag, { passive: true });
+      window.addEventListener('pointerup', endImDrawerOpenDrag);
+      window.addEventListener('pointercancel', endImDrawerOpenDrag);
+
+      /* Drawer bulge handle & surface swipe-to-close gesture */
+      let closeDragPointerId = null;
+      let closeDragStartX = 0;
+      let closeDragStartY = 0;
+      let closeDragActive = false;
+      let suppressNextCloseClick = false;
+
+      imDrawer.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || !imDrawer.classList.contains('open')) return;
+        closeDragPointerId = e.pointerId;
+        closeDragStartX = e.clientX;
+        closeDragStartY = e.clientY;
+        closeDragActive = false;
       });
 
-      const huntFavFilterBtn = $('huntFavFilterBtn');
-      if (huntFavFilterBtn) {
-        huntFavFilterBtn.addEventListener('click', () => {
-          onlyFavHunts = !onlyFavHunts;
-          huntFavFilterBtn.classList.toggle('active', onlyFavHunts);
-          currentHuntPage = 1;
-          renderHuntLocations();
+      window.addEventListener('pointermove', e => {
+        if (closeDragPointerId === null || e.pointerId !== closeDragPointerId) return;
+        const dx = e.clientX - closeDragStartX;
+        const dy = e.clientY - closeDragStartY;
+
+        if (!closeDragActive) {
+          if (dx < -10 && Math.abs(dx) > Math.abs(dy) * 0.9) {
+            closeDragActive = true;
+            suppressNextCloseClick = true;
+            imDrawer.classList.add('dragging-drawer');
+          } else if (Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx)) {
+            closeDragPointerId = null;
+            return;
+          } else {
+            return;
+          }
+        }
+
+        const drawerW = imDrawer.offsetWidth || 334;
+        const clampedDx = Math.min(0, Math.max(-drawerW, dx));
+        const progress = 1 + clampedDx / drawerW;
+        imDrawer.style.transform = `translate3d(${clampedDx.toFixed(1)}px, 0, 0)`;
+        imDrawerBackdrop.style.opacity = Math.max(0, progress).toFixed(3);
+      }, { passive: true });
+
+      function endImDrawerCloseDrag(e) {
+        if (closeDragPointerId === null || e.pointerId !== closeDragPointerId) return;
+        const wasDragging = closeDragActive;
+        const dx = e.clientX - closeDragStartX;
+        closeDragPointerId = null;
+        closeDragActive = false;
+        imDrawer.classList.remove('dragging-drawer');
+
+        if (!wasDragging) return;
+        const drawerW = imDrawer.offsetWidth || 334;
+        setImDrawerState(dx > -drawerW * 0.28);
+      }
+
+      window.addEventListener('pointerup', endImDrawerCloseDrag);
+      window.addEventListener('pointercancel', endImDrawerCloseDrag);
+
+      imMark.addEventListener('click', e => {
+        e.stopPropagation();
+        if (suppressNextImClick) {
+          suppressNextImClick = false;
+          return;
+        }
+        openImDrawer();
+      });
+
+      imDrawerClose.addEventListener('click', e => {
+        e.stopPropagation();
+        if (suppressNextCloseClick) {
+          suppressNextCloseClick = false;
+          return;
+        }
+        closeImDrawer();
+      });
+
+      imDrawerBackdrop.addEventListener('click', closeImDrawer);
+
+      imDrawerList.addEventListener('click', e => {
+        if (suppressNextCloseClick) {
+          suppressNextCloseClick = false;
+          return;
+        }
+        const btn = e.target.closest('.im-drawer-item');
+        if (!btn) return;
+        activateExtraSection(btn.dataset.extraId);
+      });
+
+      const brandLink = document.querySelector('.brand');
+      if (brandLink) {
+        brandLink.addEventListener('click', e => {
+          e.preventDefault();
+          closeImDrawer();
+          activeExtraId = 'shinies';
+          renderImDrawerList();
+          if (isExtraMode) {
+            exitExtraMode(true);
+          } else {
+            const defaultIdx = Math.max(0, wheelItems.findIndex(b => b.dataset.cat === 'all'));
+            selectWheelIndex(defaultIdx, true);
+          }
         });
       }
 
-      const clockEl = $('gmtClock');
-      const gmtFmt = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'UTC', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-      });
-      let lastClockText = '';
-      const updateClock = () => {
-        const nextText = `GMT ${gmtFmt.format(new Date())}`;
-        if (nextText !== lastClockText) {
-          lastClockText = nextText;
-          clockEl.textContent = nextText;
-        }
-      };
-      setInterval(updateClock, 1000);
-      updateClock();
-
-      window.addEventListener('resize', resize);
-      window.addEventListener('load', resize);
+      window.addEventListener('resize', resize, { passive: true });
       resize();
       requestAnimationFrame(tick);
     })();
