@@ -31,7 +31,7 @@
     #winterPaneWinter .winter-editorial {
       max-width: 1520px;
       margin: 0 auto;
-      padding: 6px 20px 64px;
+      padding: 6px 20px 76px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -47,36 +47,40 @@
 
     @font-face {
       font-family: "NewYorkLocal";
-      src: url("newyork.woff2") format("woff2");
-      font-weight: normal;
+      src:
+        url("./font/NewYork.woff2") format("woff2"),
+        url("./font/NewYork.otf") format("opentype"),
+        url("newyork.woff2") format("woff2");
+      font-weight: 400;
       font-style: normal;
       font-display: swap;
     }
 
     @font-face {
       font-family: "MichromaLocal";
-      src: url("Michroma.woff2") format("woff2");
-      font-weight: normal;
+      src:
+        url("/font/Michroma.woff2") format("woff2"),
+        url("./font/Michroma.woff2") format("woff2"),
+        url("Michroma.woff2") format("woff2");
+      font-weight: 400;
       font-style: normal;
       font-display: swap;
     }
 
-    /* Match Shiny Dex (.dex-hero-title) font (newyork.woff2) & glow */
+    /* Match Shiny Dex (.dex-hero-title) font (./font/NewYork.woff2) & glow */
     #winterPaneWinter .winter-main-heading {
       margin: 0;
       white-space: nowrap;
-      font-family: "NewYorkLocal", "New York", "Cinzel", "Cormorant Garamond", Georgia, serif;
-      font-weight: 500;
-      font-size: clamp(1.85rem, 3.6vw, 2.95rem);
-      line-height: 1.1;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-strong, #f4f9ff);
-      text-shadow:
-        0 0 18px rgba(210, 240, 255, 0.42),
-        0 0 38px rgba(140, 206, 255, 0.24),
-        0 0 64px rgba(110, 185, 255, 0.14),
-        0 2px 14px rgba(0, 0, 0, 0.55);
+      text-transform: none;
+      font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: clamp(2.05rem, 3.9vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: 0.025em;
+      color: var(--ink, #f4f9ff);
+      text-shadow: 0 4px 20px rgba(139, 224, 255, 0.08);
+      animation: dexHeadingSemiGlow 6.4s ease-in-out infinite;
     }
 
     #winterPaneWinter .winter-hero-line {
@@ -86,43 +90,70 @@
       background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.48), transparent);
     }
 
-    /* Michroma.woff2 subheading */
+    /* Michroma.woff2 subheading — kept on a single line */
     #winterPaneWinter .winter-lead-sub {
       margin: 46px 0 0;
-      font-family: "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      max-width: none;
+      white-space: nowrap;
+      font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
       font-weight: 400;
-      font-size: clamp(0.95rem, 1.45vw, 1.14rem);
+      font-size: clamp(0.82rem, 1.38vw, 1.18rem);
       line-height: 1.55;
-      letter-spacing: 0.07em;
+      letter-spacing: clamp(0.03em, 0.065vw, 0.07em);
       color: rgba(226, 243, 255, 0.9);
       text-shadow: 0 0 14px rgba(175, 224, 255, 0.22);
     }
 
-    /* More space between subheading and body text, centered in page */
+    /* Editorial prose measure & vertical rhythm, centered in page */
     #winterPaneWinter .winter-intro-italic {
-      margin: 32px auto 0;
+      margin: 36px auto 0;
       width: 100%;
-      max-width: 840px;
+      max-width: 72ch;
+      padding: 0 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 24px;
       text-align: center;
     }
 
-    /* Scaled up body text size, dim menu-subtext color, centered */
+    /* Elegant editorial proportions for IM Fell Double Pica body copy */
     #winterPaneWinter .winter-intro-italic p,
     #winterPaneWinter .winter-offer-body p {
       margin: 0 auto;
       width: 100%;
+      max-width: 64ch;
       text-align: center;
+      text-wrap: balance;
       font-family: "IM Fell Double Pica", Georgia, serif;
-      font-style: italic;
+      font-style: normal;
       font-weight: 400;
-      font-size: 1.38rem;
-      line-height: 1.74;
-      letter-spacing: 0.016em;
-      color: rgba(214, 232, 248, 0.56);
+      font-size: clamp(1.18rem, 1.48vw, 1.36rem);
+      line-height: 1.85;
+      letter-spacing: 0.018em;
+      word-spacing: 0.03em;
+      color: rgba(218, 236, 252, 0.64);
+      font-kerning: normal;
+      font-variant-ligatures: common-ligatures contextual;
+    }
+
+    /* Subtle frosted hairline separator between paragraphs */
+    #winterPaneWinter .winter-intro-italic p + p,
+    #winterPaneWinter .winter-offer-body p + p {
+      position: relative;
+      padding-top: 22px;
+    }
+
+    #winterPaneWinter .winter-intro-italic p + p::before,
+    #winterPaneWinter .winter-offer-body p + p::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(196, 232, 255, 0.26), transparent);
     }
 
     /* Per-character sweeping icy glow across body text */
@@ -135,7 +166,7 @@
 
     @keyframes winterCharGlow {
       0%, 10%, 100% {
-        color: rgba(214, 232, 248, 0.56);
+        color: rgba(218, 236, 252, 0.64);
         text-shadow: none;
       }
       4.5% {
@@ -153,12 +184,12 @@
     }
 
     /* ADJUST IMAGE POSITION HERE:
-       - Change the first number in margin (54px) to move the image further down or up
+       - Change the first number in margin (56px) to move the image further down or up
        - Change the third number in margin (0px) to adjust space below the image
        - Change translate(0px, 0px) for fine horizontal / vertical nudging */
     #winterPaneWinter .winter-art-figure {
       position: relative;
-      margin: 54px auto 0px;
+      margin: -46px auto 0px;
       transform: translate(0px, 0px);
       width: min(100%, 720px);
       border: none !important;
@@ -192,9 +223,10 @@
 
     /* Matching Michroma.woff2 subheading and generous spacing for What We Offer */
     #winterPaneWinter .winter-offer-section {
-      margin: 54px auto 0;
+      margin: 58px auto 0;
       width: 100%;
-      max-width: 840px;
+      max-width: 72ch;
+      padding: 0 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -202,16 +234,29 @@
     }
 
     #winterPaneWinter .winter-sub-heading {
+      position: relative;
       margin: 0;
-      font-family: "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      padding-bottom: 16px;
+      font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
       font-weight: 400;
-      font-size: clamp(1.16rem, 1.85vw, 1.44rem);
+      font-size: clamp(1.22rem, 1.9vw, 1.5rem);
       line-height: 1.42;
-      letter-spacing: 0.075em;
+      letter-spacing: 0.085em;
       color: rgba(232, 246, 255, 0.94);
       text-shadow:
         0 0 18px rgba(185, 228, 255, 0.28),
         0 0 34px rgba(130, 198, 255, 0.14);
+    }
+
+    #winterPaneWinter .winter-sub-heading::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.38), transparent);
     }
 
     #winterPaneWinter .winter-offer-body {
@@ -220,8 +265,20 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 22px;
       text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      #winterPaneWinter .winter-lead-sub {
+        white-space: normal;
+        max-width: 34ch;
+        line-height: 1.65;
+      }
+      #winterPaneWinter .winter-intro-italic,
+      #winterPaneWinter .winter-offer-section {
+        padding: 0 6px;
+      }
     }
   </style>
 </head>
@@ -3452,28 +3509,31 @@
       renderWinterRoaster();
 
       function initWinterBodyCharGlow() {
-        const bodyParagraphs = document.querySelectorAll(
-          '#winterPaneWinter .winter-intro-italic p, #winterPaneWinter .winter-offer-body p'
+        const bodyContainers = document.querySelectorAll(
+          '#winterPaneWinter .winter-intro-italic, #winterPaneWinter .winter-offer-body'
         );
-        bodyParagraphs.forEach(p => {
-          if (p.dataset.charGlowReady === '1') return;
-          p.dataset.charGlowReady = '1';
-          const text = p.textContent.replace(/\s+/g, ' ').trim();
-          const frag = document.createDocumentFragment();
+        bodyContainers.forEach(container => {
+          if (container.dataset.charGlowReady === '1') return;
+          container.dataset.charGlowReady = '1';
           let charIdx = 0;
-          for (const ch of text) {
-            if (ch === ' ') {
-              frag.appendChild(document.createTextNode(' '));
-            } else {
-              const span = document.createElement('span');
-              span.className = 'winter-glow-char';
-              span.style.setProperty('--ci', String(charIdx++));
-              span.textContent = ch;
-              frag.appendChild(span);
+          const paragraphs = container.querySelectorAll('p');
+          paragraphs.forEach(p => {
+            const text = p.textContent.replace(/\s+/g, ' ').trim();
+            const frag = document.createDocumentFragment();
+            for (const ch of text) {
+              if (ch === ' ') {
+                frag.appendChild(document.createTextNode(' '));
+              } else {
+                const span = document.createElement('span');
+                span.className = 'winter-glow-char';
+                span.style.setProperty('--ci', String(charIdx++));
+                span.textContent = ch;
+                frag.appendChild(span);
+              }
             }
-          }
-          p.textContent = '';
-          p.appendChild(frag);
+            p.textContent = '';
+            p.appendChild(frag);
+          });
         });
       }
 
