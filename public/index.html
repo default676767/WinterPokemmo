@@ -29,7 +29,7 @@
   <style>
     /* Scoped typography, spacing, borderless art, and localized snow for Winter section */
     #winterPaneWinter .winter-editorial {
-      max-width: 1020px;
+      max-width: 1520px;
       margin: 0 auto;
       padding: 6px 20px 64px;
       text-align: center;
@@ -45,54 +45,72 @@
       margin-bottom: 0;
     }
 
-    /* Match .dex-hero-title size, font, and glow */
+    @font-face {
+      font-family: "NewYorkLocal";
+      src: url("newyork.woff2") format("woff2");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "MichromaLocal";
+      src: url("Michroma.woff2") format("woff2");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Match Shiny Dex (.dex-hero-title) font (newyork.woff2) & glow */
     #winterPaneWinter .winter-main-heading {
       margin: 0;
-      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
-      font-weight: 600;
-      font-size: clamp(2.15rem, 4.3vw, 3.25rem);
-      line-height: 1.12;
+      white-space: nowrap;
+      font-family: "NewYorkLocal", "New York", "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(1.85rem, 3.6vw, 2.95rem);
+      line-height: 1.1;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-strong, #f4f9ff);
       text-shadow:
-        0 0 22px rgba(196, 232, 255, 0.34),
-        0 0 46px rgba(132, 198, 255, 0.18),
+        0 0 18px rgba(210, 240, 255, 0.42),
+        0 0 38px rgba(140, 206, 255, 0.24),
+        0 0 64px rgba(110, 185, 255, 0.14),
         0 2px 14px rgba(0, 0, 0, 0.55);
     }
 
     #winterPaneWinter .winter-hero-line {
-      width: min(260px, 56%);
+      width: min(500px, 56%);
       height: 1px;
       margin: 14px auto 0;
       background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.48), transparent);
     }
 
-    /* More space between main heading and 2nd subheading */
+    /* Michroma.woff2 subheading */
     #winterPaneWinter .winter-lead-sub {
       margin: 46px 0 0;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-weight: 600;
-      font-size: clamp(1.06rem, 1.65vw, 1.26rem);
-      line-height: 1.45;
-      letter-spacing: 0.05em;
+      font-family: "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      font-weight: 400;
+      font-size: clamp(0.95rem, 1.45vw, 1.14rem);
+      line-height: 1.55;
+      letter-spacing: 0.07em;
       color: rgba(226, 243, 255, 0.9);
       text-shadow: 0 0 14px rgba(175, 224, 255, 0.22);
     }
 
     /* More space between subheading and body text, centered in page */
     #winterPaneWinter .winter-intro-italic {
-      margin: 28px auto 0;
+      margin: 32px auto 0;
       width: 100%;
-      max-width: 780px;
+      max-width: 840px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
       text-align: center;
     }
 
-    /* IM Fell Double Pica italic scaled up >1.25x (from 0.96rem to 1.22rem), dim menu-subtext color, centered */
+    /* Scaled up body text size, dim menu-subtext color, centered */
     #winterPaneWinter .winter-intro-italic p,
     #winterPaneWinter .winter-offer-body p {
       margin: 0 auto;
@@ -101,8 +119,8 @@
       font-family: "IM Fell Double Pica", Georgia, serif;
       font-style: italic;
       font-weight: 400;
-      font-size: 1.22rem;
-      line-height: 1.72;
+      font-size: 1.38rem;
+      line-height: 1.74;
       letter-spacing: 0.016em;
       color: rgba(214, 232, 248, 0.56);
     }
@@ -172,11 +190,11 @@
       z-index: 2;
     }
 
-    /* Larger What We Offer subheading and matching generous spacing to body text */
+    /* Matching Michroma.woff2 subheading and generous spacing for What We Offer */
     #winterPaneWinter .winter-offer-section {
-      margin: 52px auto 0;
+      margin: 54px auto 0;
       width: 100%;
-      max-width: 780px;
+      max-width: 840px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -185,11 +203,11 @@
 
     #winterPaneWinter .winter-sub-heading {
       margin: 0;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-weight: 600;
-      font-size: clamp(1.32rem, 2.15vw, 1.64rem);
-      line-height: 1.38;
-      letter-spacing: 0.055em;
+      font-family: "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.16rem, 1.85vw, 1.44rem);
+      line-height: 1.42;
+      letter-spacing: 0.075em;
       color: rgba(232, 246, 255, 0.94);
       text-shadow:
         0 0 18px rgba(185, 228, 255, 0.28),
@@ -197,12 +215,12 @@
     }
 
     #winterPaneWinter .winter-offer-body {
-      margin: 28px auto 0;
+      margin: 30px auto 0;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
       text-align: center;
     }
   </style>
