@@ -629,9 +629,10 @@ body.extra-mode .radial-nav .im-mark {
    ========================================================================== */
 .winter-stage {
   display: none;
-  max-width: 1120px;
+  max-width: 1520px;
+  width: 100%;
   margin: 0 auto;
-  padding: 96px 72px 124px 236px;
+  padding: 96px 36px 124px 212px;
   position: relative;
   z-index: 2;
   transition: opacity 0.24s var(--ease);
@@ -3025,11 +3026,56 @@ body.monthly-mode .monthly-follower-wrap {
   filter: drop-shadow(0 3px 6px rgba(10, 24, 42, 0.35));
 }
 
-/* Best Spot Modal */
+/* Best Spot Full-Page Minimalistic View (No Outlines / Borders) */
+.modal.best-spot-page-modal {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  background: radial-gradient(ellipse 80% 52% at 50% 8%, rgba(28, 36, 46, 0.34) 0%, transparent 65%), color-mix(in srgb, var(--bg) 94%, #090b0e 6%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow-y: auto;
+}
+
 .best-hunt-modal {
-  max-width: 780px !important;
-  width: min(94vw, 780px);
-  padding: 38px 44px 30px !important;
+  position: relative;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+  max-height: none !important;
+  margin: 0;
+  padding: 64px 48px 168px !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.best-hunt-modal > * {
+  width: 100%;
+  max-width: 780px;
+}
+
+.best-hunt-modal .modal-follower-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.best-hunt-modal *,
+.best-hunt-modal *::before,
+.best-hunt-modal *::after {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .best-hunt-modal .modal-head {
@@ -3153,19 +3199,17 @@ body.monthly-mode .monthly-follower-wrap {
   padding: 12px 4px;
   background: transparent;
   border: none;
-  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent);
-  color: var(--ink);
+  color: var(--muted);
   font-family: var(--font-small);
   font-size: 10.5px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.25s ease, border-color 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 .best-hunt-dropdown-toggle:hover {
-  color: #b8f2ff;
-  border-bottom-color: color-mix(in srgb, var(--ink) 30%, rgba(139, 224, 255, 0.45));
+  color: var(--ink);
 }
 
 .best-hunt-chevron {
@@ -3525,7 +3569,7 @@ body.monthly-mode .monthly-follower-wrap {
   }
 
   .winter-stage {
-    padding: 84px 28px 96px 176px;
+    padding: 84px 20px 96px 164px;
   }
 
   .monthly-stage {
