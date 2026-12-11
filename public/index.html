@@ -715,6 +715,1829 @@
         padding: 0 6px;
       }
     }
+
+
+
+    /* ==========================================================================
+       TRAINER CARD MODAL — Scrollable Page with PMD Sprites & Snow Floor at Bottom
+       ========================================================================== */
+    .modal.trainer-card-modal {
+      display: block !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 0 !important;
+    }
+
+    .modal-card.trainer-card-shell {
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      margin: 0 auto !important;
+      padding-bottom: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .modal-card.trainer-card-shell .tc-showcase-section {
+      flex: 1 0 auto !important;
+    }
+
+    .modal-card.trainer-card-shell .tc-follower-wrap {
+      margin-top: auto !important;
+      padding-top: 44px;
+      width: 100%;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .modal-card.trainer-card-shell .tc-follower-stage {
+      min-height: 92px;
+      height: 92px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       WINTER WARS — Top Live Scoreboard (Aligned with "Winter" & "Rules" Top Bar)
+       ========================================================================== */
+    .ww-top-scoreboard {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2.4vw, 28px);
+      pointer-events: auto;
+      user-select: none;
+    }
+
+    body.events-mode.ww-rules-visible .ww-top-scoreboard {
+      display: inline-flex !important;
+    }
+
+    .ww-score-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ww-score-team-tag {
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    .ww-score-side.fire .ww-score-team-tag {
+      color: #ff4d63;
+      text-shadow: 0 0 12px rgba(255, 56, 82, 0.58);
+    }
+
+    .ww-score-side.ice .ww-score-team-tag {
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(175, 232, 255, 0.58);
+    }
+
+    .ww-score-num-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 2px 8px;
+    }
+
+    .ww-score-val {
+      display: inline-block;
+      font-family: "Bebas Neue", "JetBrains Mono", sans-serif;
+      font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+      line-height: 1;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.28s ease;
+    }
+
+    .ww-score-side.fire .ww-score-val {
+      color: #ff4d63;
+      text-shadow:
+        0 0 14px rgba(255, 56, 82, 0.75),
+        0 0 28px rgba(255, 30, 56, 0.45);
+    }
+
+    .ww-score-side.ice .ww-score-val {
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.78),
+        0 0 28px rgba(170, 226, 255, 0.52);
+    }
+
+    @keyframes wwScoreBump {
+      0% {
+        transform: scale(1) translateY(0);
+      }
+      40% {
+        transform: scale(1.34) translateY(-3px);
+      }
+      100% {
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .ww-score-val.ww-score-pop {
+      animation: wwScoreBump 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ww-score-delta {
+      position: absolute;
+      top: -12px;
+      right: -8px;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      animation: wwDeltaFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ww-score-side.fire .ww-score-delta {
+      color: #ff8594;
+      text-shadow: 0 0 10px rgba(255, 56, 82, 0.9);
+    }
+
+    .ww-score-side.ice .ww-score-delta {
+      color: #c8f0ff;
+      text-shadow: 0 0 10px rgba(170, 226, 255, 0.95);
+    }
+
+    @keyframes wwDeltaFloat {
+      0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.8);
+      }
+      22% {
+        opacity: 1;
+        transform: translateY(0) scale(1.06);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.95);
+      }
+    }
+
+    .ww-score-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ww-score-btn {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .ww-score-side.fire .ww-score-btn {
+      border: 1px solid rgba(255, 77, 99, 0.34);
+      background: rgba(255, 42, 68, 0.14);
+      color: #ff8a99;
+    }
+
+    .ww-score-side.fire .ww-score-btn:hover {
+      background: rgba(255, 42, 68, 0.28);
+      color: #ffffff;
+      transform: translateY(-1px) scale(1.06);
+    }
+
+    .ww-score-side.ice .ww-score-btn {
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.11);
+      color: #e6f7ff;
+    }
+
+    .ww-score-side.ice .ww-score-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      transform: translateY(-1px) scale(1.06);
+    }
+
+    .ww-score-btn:active {
+      transform: scale(0.94) !important;
+    }
+
+    .ww-score-sep {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.44;
+    }
+
+    @media (max-width: 760px) {
+      .ww-score-team-tag {
+        display: none;
+      }
+      .ww-top-scoreboard {
+        gap: 10px;
+      }
+    }
+
+    /* ==========================================================================
+       WINTER WARS — 3-Column Drag & Drop (Team Fire · Players · Team Ice) + Particles
+       ========================================================================== */
+    #eventsPaneWars {
+      max-width: 1220px !important;
+      padding-top: 8px;
+    }
+
+    .ww-wars-hero {
+      margin-bottom: 28px !important;
+    }
+
+    .ww-arena {
+      --ww-players-w: 270px;
+      --ww-arena-gap: clamp(18px, 2.4vw, 28px);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: var(--ww-arena-gap);
+      width: 100%;
+      margin: 0 auto;
+      transition: gap 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* When Players pool collapses, Team Fire & Team Ice keep their exact width and glide smoothly toward center-left & center-right */
+    .ww-arena.players-collapsed {
+      --ww-players-w: 0px;
+      gap: 0px;
+    }
+
+    .ww-col {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 24px 20px 26px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.3s ease,
+        opacity 0.44s ease;
+    }
+
+    /* Locked exact width on Team Fire & Team Ice — never shrinks or grows regardless of Players state */
+    .ww-col-fire,
+    .ww-col-ice {
+      flex: 0 0 320px !important;
+      width: 320px !important;
+      min-width: 320px !important;
+      max-width: 320px !important;
+    }
+
+    /* Team Fire Column — Vibrant Popping Crimson-Red Tone */
+    .ww-col-fire {
+      background: linear-gradient(180deg, rgba(255, 42, 68, 0.13) 0%, rgba(210, 20, 42, 0.06) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 110, 125, 0.22) !important;
+    }
+
+    .ww-col-fire.drag-over {
+      background: linear-gradient(180deg, rgba(255, 56, 82, 0.22) 0%, rgba(225, 25, 50, 0.11) 100%);
+      transform: translateY(-2px);
+    }
+
+    /* Team Ice Column — Crisp White-Dominant Frost with Subtle Blue Accent */
+    .ww-col-ice {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.115) 0%, rgba(215, 240, 255, 0.05) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+    }
+
+    .ww-col-ice.drag-over {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(220, 244, 255, 0.095) 100%);
+      transform: translateY(-2px);
+    }
+
+    /* Center Players Pool Column — Ultra-Subtle Transparent Glass Tint + Progressive Shrink & Collapse */
+    .ww-col-players {
+      flex: 0 0 var(--ww-players-w);
+      width: var(--ww-players-w);
+      min-width: 0;
+      padding-left: 16px;
+      padding-right: 16px;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 2.4%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 0.9%, transparent) 100%
+      );
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink, #f4f9ff) 8%, transparent) !important;
+      transition:
+        flex-basis 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.28s ease;
+    }
+
+    .ww-col-players.drag-over {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 5.5%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 2.2%, transparent) 100%
+      );
+    }
+
+    .ww-arena.players-collapsed .ww-col-players {
+      flex-basis: 0px;
+      width: 0px;
+      opacity: 0;
+      padding-left: 0;
+      padding-right: 0;
+      transform: scaleX(0.82) scaleY(0.96);
+      pointer-events: none;
+    }
+
+    /* Central divider spacing between Team Fire & Team Ice once Players collapses */
+    .ww-arena.players-collapsed .ww-col-fire {
+      margin-right: clamp(14px, 2vw, 24px);
+    }
+    .ww-arena.players-collapsed .ww-col-ice {
+      margin-left: clamp(14px, 2vw, 24px);
+    }
+
+    .ww-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ww-col-head {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 11%, transparent);
+    }
+
+    .ww-col-fire .ww-col-head {
+      border-bottom-color: rgba(255, 72, 92, 0.34);
+    }
+
+    .ww-col-ice .ww-col-head {
+      border-bottom-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .ww-col-title {
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.24rem, 1.8vw, 1.56rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .ww-col-fire .ww-col-title {
+      color: #ff4d63;
+      text-shadow:
+        0 0 14px rgba(255, 56, 82, 0.65),
+        0 0 28px rgba(255, 30, 56, 0.38);
+    }
+
+    .ww-col-ice .ww-col-title {
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.62),
+        0 0 24px rgba(170, 226, 255, 0.35);
+    }
+
+    .ww-col-players .ww-col-title {
+      color: var(--ink, #f4f9ff);
+      opacity: 0.92;
+    }
+
+    .ww-col-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.68;
+      color: var(--ink, #f4f9ff);
+      white-space: nowrap;
+    }
+
+    .ww-drop-list {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 280px;
+    }
+
+    .ww-player-pill {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 3.5%, transparent);
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 500;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      color: var(--ink, #f4f9ff);
+      cursor: grab;
+      user-select: none;
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.26s ease,
+        text-shadow 0.26s ease;
+    }
+
+    /* Main menu / IM drawer directional hover gradient */
+    .ww-player-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 6.5%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .ww-drop-list:hover .ww-player-pill {
+      opacity: 0.56;
+    }
+
+    .ww-drop-list .ww-player-pill:hover {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.022);
+      text-shadow: 0 0 14px color-mix(in srgb, var(--ink, #f4f9ff) 28%, transparent);
+    }
+
+    .ww-drop-list .ww-player-pill:hover::before {
+      opacity: 1;
+    }
+
+    .ww-player-name {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: center;
+      white-space: nowrap;
+      transition: justify-content 0.35s ease;
+    }
+
+    /* Right-side individual points + small "+" button (appears once teams are distributed & VS pops) */
+    .ww-player-pts-box {
+      position: relative;
+      z-index: 2;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
+
+    .ww-arena.players-collapsed .ww-col-fire .ww-player-pill,
+    .ww-arena.players-collapsed .ww-col-ice .ww-player-pill {
+      justify-content: space-between;
+      text-align: left;
+      padding-left: 16px;
+      padding-right: 12px;
+    }
+
+    .ww-arena.players-collapsed .ww-col-fire .ww-player-name,
+    .ww-arena.players-collapsed .ww-col-ice .ww-player-name {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    .ww-arena.players-collapsed .ww-col-fire .ww-player-pts-box,
+    .ww-arena.players-collapsed .ww-col-ice .ww-player-pts-box {
+      display: inline-flex;
+      animation: wwPtsSlideIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--ww-row-idx, 0) * 32ms + 120ms);
+    }
+
+    @keyframes wwPtsSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(12px) scale(0.86);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    .ww-player-pts-val {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      min-width: 24px;
+      text-align: right;
+      display: inline-block;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+    }
+
+    .ww-col-fire .ww-player-pts-val {
+      color: #ff9aa6;
+      text-shadow: 0 0 8px rgba(255, 56, 82, 0.45);
+    }
+
+    .ww-col-ice .ww-player-pts-val {
+      color: #d8f3ff;
+      text-shadow: 0 0 8px rgba(175, 232, 255, 0.45);
+    }
+
+    @keyframes wwMemberPtsPop {
+      0% {
+        transform: scale(1) translateY(0);
+      }
+      42% {
+        transform: scale(1.36) translateY(-2px);
+      }
+      100% {
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .ww-player-pts-val.ww-pts-pop {
+      animation: wwMemberPtsPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ww-player-add-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition:
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .ww-player-add-btn svg {
+      width: 10px;
+      height: 10px;
+      display: block;
+    }
+
+    .ww-col-fire .ww-player-add-btn {
+      border: 1px solid rgba(255, 92, 112, 0.38);
+      background: rgba(255, 42, 68, 0.18);
+      color: #ff9aa6;
+    }
+
+    .ww-col-fire .ww-player-add-btn:hover {
+      background: rgba(255, 42, 68, 0.36);
+      border-color: rgba(255, 130, 146, 0.72);
+      color: #ffffff;
+      transform: scale(1.16) rotate(90deg);
+    }
+
+    .ww-col-ice .ww-player-add-btn {
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.14);
+      color: #e6f7ff;
+    }
+
+    .ww-col-ice .ww-player-add-btn:hover {
+      background: rgba(255, 255, 255, 0.30);
+      border-color: rgba(255, 255, 255, 0.76);
+      color: #ffffff;
+      transform: scale(1.16) rotate(90deg);
+    }
+
+    .ww-player-add-btn:active {
+      transform: scale(0.92) !important;
+    }
+
+    .ww-member-delta {
+      position: absolute;
+      right: 12px;
+      top: 2px;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.64rem;
+      pointer-events: none;
+      z-index: 5;
+      animation: wwDeltaFloat 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ww-col-fire .ww-member-delta {
+      color: #ff9aa6;
+      text-shadow: 0 0 8px rgba(255, 56, 82, 0.9);
+    }
+
+    .ww-col-ice .ww-member-delta {
+      color: #d8f3ff;
+      text-shadow: 0 0 8px rgba(175, 232, 255, 0.9);
+    }
+
+    /* Tab-entry staggered cascade animation for player rows */
+    @keyframes wwRowCascadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .ww-player-pill.ww-cascade-in {
+      animation: wwRowCascadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--ww-idx, 0) * 38ms);
+    }
+
+    /* Pop-in settle animation when a player is dropped into a team */
+    @keyframes wwPlayerAssignPop {
+      0% {
+        opacity: 0.35;
+        transform: scale(0.88) translateY(-6px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.04) translateY(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .ww-player-pill.ww-just-assigned {
+      animation: wwPlayerAssignPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Center Players pool subtle transparent pill tint */
+    .ww-col-players .ww-player-pill {
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 2.8%, transparent);
+    }
+
+    /* Leader Crown Badge on the side with glowing aura */
+    .ww-leader-crown {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      animation: wwCrownGlow 2.4s ease-in-out infinite;
+    }
+
+    .ww-leader-crown svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ww-col-fire .ww-leader-crown {
+      color: #ff6b7d;
+      filter:
+        drop-shadow(0 0 5px rgba(255, 68, 92, 0.95))
+        drop-shadow(0 0 11px rgba(255, 195, 110, 0.75));
+    }
+
+    .ww-col-ice .ww-leader-crown {
+      color: #ffffff;
+      filter:
+        drop-shadow(0 0 5px rgba(255, 255, 255, 0.98))
+        drop-shadow(0 0 12px rgba(175, 230, 255, 0.78));
+    }
+
+    .ww-col-players .ww-leader-crown {
+      color: #fde68a;
+      filter:
+        drop-shadow(0 0 5px rgba(253, 230, 138, 0.9))
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.65));
+    }
+
+    @keyframes wwCrownGlow {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        opacity: 0.9;
+      }
+      50% {
+        transform: translateY(-1px) scale(1.1);
+        opacity: 1;
+      }
+    }
+
+    .ww-player-pill.is-leader {
+      font-weight: 600;
+      letter-spacing: 0.045em;
+    }
+
+    .ww-player-pill:active,
+    .ww-player-pill.dragging {
+      cursor: grabbing;
+      opacity: 0.52;
+      transform: scale(0.98);
+    }
+
+    .ww-col-fire .ww-player-pill {
+      background: rgba(255, 46, 74, 0.16);
+      color: #fff0f2;
+    }
+
+    .ww-col-fire .ww-player-pill.is-leader {
+      background: rgba(255, 46, 74, 0.24);
+      box-shadow: inset 0 0 14px rgba(255, 65, 90, 0.24) !important;
+      color: #ffffff;
+    }
+
+    .ww-col-fire .ww-player-pill::before {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 86, 108, 0.30) 0%,
+        rgba(255, 46, 74, 0.14) 55%,
+        transparent 100%
+      );
+    }
+
+    .ww-col-ice .ww-player-pill {
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+    }
+
+    .ww-col-ice .ww-player-pill.is-leader {
+      background: rgba(255, 255, 255, 0.21);
+      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.24) !important;
+      color: #ffffff;
+    }
+
+    .ww-col-ice .ww-player-pill::before {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(195, 238, 255, 0.12) 55%,
+        transparent 100%
+      );
+    }
+
+    .ww-empty-hint {
+      margin: auto;
+      padding: 18px 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .ww-controls-bar {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .ww-arena.players-collapsed + .ww-controls-bar,
+    .ww-controls-bar.is-hidden {
+      display: none !important;
+    }
+
+    .ww-reset-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 18%, transparent);
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 5%, transparent);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.76;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ww-reset-btn:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 10%, transparent);
+    }
+
+    @media (max-width: 980px) {
+      .ww-arena,
+      .ww-arena.players-collapsed {
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .ww-col-fire,
+      .ww-col-ice {
+        flex: 0 0 auto !important;
+        width: 320px !important;
+        min-width: 320px !important;
+        max-width: 320px !important;
+      }
+      .ww-col-players {
+        flex: 0 0 auto;
+        width: 270px;
+      }
+      .ww-arena.players-collapsed .ww-col-fire,
+      .ww-arena.players-collapsed .ww-col-ice {
+        margin-left: 0;
+        margin-right: 0;
+      }
+      .ww-arena.players-collapsed .ww-col-players {
+        display: none;
+      }
+      .ww-col {
+        min-height: 240px;
+      }
+    }
+
+
+    /* Pop-out VS Emblem between Team Fire & Team Ice when teams are fully split */
+    .ww-vs-divider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 0;
+      opacity: 0;
+      overflow: visible;
+      pointer-events: none;
+      transform: scale(0.35) rotate(-14deg);
+      transition:
+        width 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.38s ease,
+        transform 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 6;
+    }
+
+    .ww-arena.players-collapsed .ww-vs-divider {
+      width: 72px;
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .ww-vs-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(1.38rem, 2.2vw, 1.85rem);
+      letter-spacing: 0.08em;
+      background: linear-gradient(125deg, #ff586e 0%, #ffffff 50%, #9ee4ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 0 12px rgba(255, 74, 98, 0.55))
+        drop-shadow(0 0 16px rgba(175, 232, 255, 0.65));
+      animation: wwVsPulse 2.8s ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes wwVsPulse {
+      0%, 100% {
+        transform: scale(1);
+        filter:
+          drop-shadow(0 0 10px rgba(255, 74, 98, 0.52))
+          drop-shadow(0 0 14px rgba(175, 232, 255, 0.6));
+      }
+      50% {
+        transform: scale(1.1);
+        filter:
+          drop-shadow(0 0 18px rgba(255, 74, 98, 0.85))
+          drop-shadow(0 0 22px rgba(210, 245, 255, 0.9));
+      }
+    }
+
+    /* Top-right Rules Button visibility (only in Winter Wars) */
+    #openInfo {
+      display: none !important;
+    }
+    body.events-mode.ww-rules-visible #openInfo {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Winter Wars Rules — Full-Page Cardless Editorial Layout */
+    .modal.ww-rules-page-modal {
+      display: block !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 0 !important;
+      background: color-mix(in srgb, var(--bg, #070d14) 84%, transparent) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+    }
+
+    .modal-card.ww-rules-modal {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      margin: 0 !important;
+      padding: 84px clamp(24px, 6vw, 88px) 120px !important;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      box-sizing: border-box !important;
+      text-align: center;
+    }
+
+    .ww-rules-close-bar {
+      position: fixed;
+      top: 22px;
+      right: 28px;
+      z-index: 30;
+    }
+
+    .ww-rules-back-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 18%, transparent);
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 6%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      cursor: pointer;
+      transition: transform 0.22s ease, background-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .ww-rules-back-btn:hover {
+      transform: translateY(-1px);
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 13%, transparent);
+    }
+
+    .ww-rules-header {
+      width: min(100%, 960px);
+      text-align: center;
+      padding-bottom: 34px;
+      margin-bottom: 48px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent);
+    }
+
+    .ww-rules-kicker {
+      display: block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.62;
+      margin-bottom: 12px;
+      color: var(--ink, #f4f9ff);
+    }
+
+    .ww-rules-title {
+      margin: 0;
+      font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+      letter-spacing: 0.03em;
+      color: var(--ink, #f4f9ff);
+      text-shadow: 0 4px 20px rgba(139, 224, 255, 0.12);
+    }
+
+    .ww-rules-date-pill {
+      display: inline-block;
+      margin-top: 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.84;
+    }
+
+    .ww-rules-grid {
+      width: min(100%, 980px);
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .ww-rules-block {
+      padding: 0;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      text-align: left;
+    }
+
+    .ww-rules-sec-title {
+      position: relative;
+      margin: 0 0 24px;
+      padding-bottom: 14px;
+      font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.02rem, 1.5vw, 1.24rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.95;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 12%, transparent);
+    }
+
+    .ww-rules-prose {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      font-family: "IM Fell Double Pica", Georgia, serif;
+      font-size: clamp(1.14rem, 1.42vw, 1.3rem);
+      line-height: 1.88;
+      letter-spacing: 0.016em;
+      word-spacing: 0.03em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.84;
+    }
+
+    .ww-rules-prose p {
+      margin: 0;
+    }
+
+    .ww-rules-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .ww-rules-list li {
+      position: relative;
+      padding-left: 24px;
+      margin: 0;
+    }
+
+    .ww-rules-list li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      top: 0;
+      color: #a5e6ff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.05em;
+      line-height: 1.75;
+      text-shadow: 0 0 10px rgba(165, 230, 255, 0.45);
+    }
+
+    .ww-rules-prose strong {
+      font-weight: 600;
+      color: #ffffff;
+      opacity: 1;
+    }
+
+    .ww-points-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px 64px;
+    }
+
+    .ww-pts-table {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ww-pts-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 0 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 9%, transparent);
+      font-family: "IM Fell Double Pica", Georgia, serif;
+      font-size: clamp(1.08rem, 1.3vw, 1.22rem);
+      letter-spacing: 0.015em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.88;
+    }
+
+    .ww-pts-val {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 500;
+      font-size: 0.84rem;
+      letter-spacing: 0.08em;
+      color: #a5e6ff;
+      white-space: nowrap;
+    }
+
+    .ww-donator-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 56px;
+      margin-top: 26px;
+    }
+
+    .ww-donator-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 0 11px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 9%, transparent);
+      font-family: "IM Fell Double Pica", Georgia, serif;
+      font-size: clamp(1.08rem, 1.3vw, 1.22rem);
+      color: var(--ink, #f4f9ff);
+      opacity: 0.96;
+    }
+
+    .ww-donator-item > span:first-child {
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, #fff6c9 0%, #ffd86b 55%, #f5b938 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #ffd86b;
+      filter:
+        drop-shadow(0 0 8px rgba(255, 214, 102, 0.58))
+        drop-shadow(0 0 18px rgba(245, 180, 48, 0.34));
+    }
+
+    .ww-donator-amt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      opacity: 0.82;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .ww-captains-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px 48px;
+      padding-top: 4px;
+    }
+
+    .ww-captain-chip {
+      font-family: "Cinzel", serif;
+      font-weight: 600;
+      font-size: clamp(1.05rem, 1.4vw, 1.24rem);
+      letter-spacing: 0.08em;
+    }
+
+    .ww-captain-chip.fire {
+      color: #ff6b7d;
+      text-shadow: 0 0 16px rgba(255, 62, 88, 0.45);
+    }
+
+    .ww-captain-chip.ice {
+      color: #ffffff;
+      text-shadow: 0 0 16px rgba(185, 232, 255, 0.5);
+    }
+
+    @media (max-width: 680px) {
+      .ww-points-two-col,
+      .ww-donator-grid {
+        grid-template-columns: 1fr;
+      }
+      .ww-arena.players-collapsed .ww-vs-divider {
+        width: auto;
+        height: 44px;
+      }
+    }
+
+    /* ==========================================================================
+       EVENTS MODE — Radial Dial Visibility & Stage Layout
+       ========================================================================== */
+    body.events-mode #radialNav,
+    body.events-mode #winterRadialNav,
+    body.events-mode .track,
+    body.events-mode #dexStage,
+    body.events-mode #dexProgressRail,
+    body.events-mode #bountiesStage,
+    body.events-mode .bounty-follower-wrap,
+    body.events-mode #monthlyStage,
+    body.events-mode .monthly-follower-wrap,
+    body.events-mode #huntStage,
+    body.events-mode #winterStage,
+    body.events-mode #extraStage,
+    body.events-mode .view-switch,
+    body.events-mode #dexWrap {
+      display: none !important;
+    }
+
+    .events-radial-nav {
+      display: none;
+    }
+
+    body.events-mode .events-radial-nav {
+      display: flex !important;
+    }
+
+    .events-stage {
+      display: none;
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      min-height: 100vh;
+      padding: 96px 24px 110px;
+      box-sizing: border-box;
+      opacity: 1;
+      transition: opacity 0.22s ease;
+    }
+
+    body.events-mode .events-stage {
+      display: block;
+    }
+
+    .events-stage.fading {
+      opacity: 0;
+    }
+
+    .events-pane {
+      display: none;
+      max-width: 980px;
+      margin: 0 auto;
+      text-align: center;
+      animation: eventsPaneFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .events-pane.active {
+      display: block;
+    }
+
+    @keyframes eventsPaneFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .events-sub-meta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px auto 40px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.6;
+    }
+
+    .events-meta-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.65;
+    }
+
+    /* --------------------------------------------------------------------------
+       UPCOMING EVENTS — Featured Latest Event + Future Events Below
+       -------------------------------------------------------------------------- */
+    .upcoming-latest-label,
+    .upcoming-future-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto 20px;
+      font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.78;
+    }
+
+    .upcoming-label-line {
+      width: 42px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink, #f4f9ff) 36%, transparent), transparent);
+    }
+
+    .upcoming-latest-card {
+      position: relative;
+      overflow: hidden;
+      width: min(100%, 840px);
+      margin: 0 auto 52px;
+      padding: 34px 36px 32px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 5.5%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-align: center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease;
+    }
+
+    .upcoming-latest-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 6%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .upcoming-latest-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .upcoming-latest-card:hover::before {
+      opacity: 1;
+    }
+
+    .event-badge-row {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .event-pill-tag {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 9%, transparent);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.92;
+    }
+
+    .event-latest-title {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.48rem, 2.4vw, 2.05rem);
+      letter-spacing: 0.06em;
+      color: var(--ink, #f4f9ff);
+      text-shadow: 0 0 20px color-mix(in srgb, var(--ink, #f4f9ff) 24%, transparent);
+    }
+
+    .event-latest-desc {
+      position: relative;
+      z-index: 1;
+      margin: 14px auto 0;
+      max-width: 640px;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.78;
+    }
+
+    .event-latest-meta-grid {
+      position: relative;
+      z-index: 1;
+      margin: 26px auto 0;
+      padding-top: 20px;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      border-top: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 12%, transparent);
+    }
+
+    .event-meta-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .event-meta-k {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.52;
+    }
+
+    .event-meta-v {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.95;
+    }
+
+    .upcoming-future-list {
+      width: min(100%, 840px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .future-event-row {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 24px;
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      text-align: left;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    }
+
+    .future-event-row::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 6.5%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .upcoming-future-list:hover .future-event-row {
+      opacity: 0.56;
+    }
+
+    .upcoming-future-list .future-event-row:hover {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.012);
+    }
+
+    .upcoming-future-list .future-event-row:hover::before {
+      opacity: 1;
+    }
+
+    .future-event-date,
+    .future-event-body,
+    .future-event-reward {
+      position: relative;
+      z-index: 1;
+    }
+
+    .future-event-date {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.68;
+    }
+
+    .future-event-title {
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: 1.12rem;
+      letter-spacing: 0.05em;
+      color: var(--ink, #f4f9ff);
+    }
+
+    .future-event-sub {
+      margin: 4px 0 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.86rem;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.68;
+    }
+
+    .future-event-reward {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    /* --------------------------------------------------------------------------
+       ARCHIVE EVENTS — Scrollable Chronological History of Past Team Events
+       -------------------------------------------------------------------------- */
+    .archive-events-list {
+      width: min(100%, 840px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .archive-event-card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px 26px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      text-align: left;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    }
+
+    .archive-event-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 6.5%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .archive-events-list:hover .archive-event-card {
+      opacity: 0.56;
+    }
+
+    .archive-events-list .archive-event-card:hover {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+
+    .archive-events-list .archive-event-card:hover::before {
+      opacity: 1;
+    }
+
+    .archive-card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .archive-card-date {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.58;
+    }
+
+    .archive-card-type {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.76;
+    }
+
+    .archive-card-title {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: 1.22rem;
+      letter-spacing: 0.05em;
+      color: var(--ink, #f4f9ff);
+    }
+
+    .archive-card-desc {
+      position: relative;
+      z-index: 1;
+      margin: 8px 0 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.58;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.74;
+    }
+
+    .archive-card-foot {
+      position: relative;
+      z-index: 1;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 10%, transparent);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.84;
+    }
+
+    /* --------------------------------------------------------------------------
+       WINTER WARS — Competitive Team Shiny Wars Records
+       -------------------------------------------------------------------------- */
+    .winter-wars-grid {
+      width: min(100%, 840px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .winter-war-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px 28px;
+      border-radius: 15px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 5%, transparent);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      text-align: left;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    }
+
+    .winter-war-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 6.5%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .winter-war-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .winter-war-card:hover::before {
+      opacity: 1;
+    }
+
+    .winter-war-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .winter-war-title {
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: 1.32rem;
+      letter-spacing: 0.05em;
+      color: var(--ink, #f4f9ff);
+    }
+
+    .winter-war-rank {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.88;
+    }
+
+    .winter-war-desc {
+      position: relative;
+      z-index: 1;
+      margin: 10px 0 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.76;
+    }
+
+    .winter-war-stats {
+      position: relative;
+      z-index: 1;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 10%, transparent);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 28px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.82;
+    }
+
+    @media (max-width: 720px) {
+      .event-latest-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .future-event-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body data-theme="dark" class="antialiased selection:bg-white/10">
@@ -742,7 +2565,35 @@
           </svg>
         </button>
       </div>
-      <button class="pill-btn font-sans font-medium tracking-[0.02em]" id="openInfo">Info</button>
+
+      <!-- Winter Wars Live Scoreboard (Centered at Top Bar height between Winter & Rules) -->
+      <div class="ww-top-scoreboard" id="wwTopScoreboard" aria-label="Winter Wars Live Score">
+        <div class="ww-score-side fire">
+          <div class="ww-score-controls">
+            <button type="button" class="ww-score-btn" data-score-team="fire" data-score-delta="1" title="Add +1 point to Team Fire">+1</button>
+            <button type="button" class="ww-score-btn" data-score-team="fire" data-score-delta="5" title="Add +5 points to Team Fire">+5</button>
+          </div>
+          <span class="ww-score-team-tag">Fire</span>
+          <div class="ww-score-num-wrap" id="wwFireScoreWrap">
+            <span class="ww-score-val" id="wwFireScoreVal">0</span>
+          </div>
+        </div>
+
+        <span class="ww-score-sep">LIVE</span>
+
+        <div class="ww-score-side ice">
+          <div class="ww-score-num-wrap" id="wwIceScoreWrap">
+            <span class="ww-score-val" id="wwIceScoreVal">0</span>
+          </div>
+          <span class="ww-score-team-tag">Ice</span>
+          <div class="ww-score-controls">
+            <button type="button" class="ww-score-btn" data-score-team="ice" data-score-delta="1" title="Add +1 point to Team Ice">+1</button>
+            <button type="button" class="ww-score-btn" data-score-team="ice" data-score-delta="5" title="Add +5 points to Team Ice">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="pill-btn font-sans font-medium tracking-[0.02em]" id="openInfo">Rules</button>
     </header>
 
     <footer class="bottom-bar">
@@ -797,6 +2648,12 @@
   <nav class="radial-nav winter-radial-nav" id="winterRadialNav" aria-label="Winter Category Wheel">
     <div class="im-mark font-display" id="winterImMark">I<span class="rot-m">M</span></div>
     <div class="wheel" id="winterWheel"></div>
+  </nav>
+
+  <!-- Events Radial Dial (Team Events Mode — Archive, Upcoming, Winter Wars) -->
+  <nav class="radial-nav events-radial-nav" id="eventsRadialNav" aria-label="Team Events Category Wheel">
+    <div class="im-mark font-display" id="eventsImMark">I<span class="rot-m">M</span></div>
+    <div class="wheel" id="eventsWheel"></div>
   </nav>
 
   <!-- Secondary Slide-Out Drawer — Smooth Rounded Arc + IM Bulge -->
@@ -922,6 +2779,94 @@
           <a href="https://discord.gg/hDJ7RqpC3d" target="_blank" rel="noopener noreferrer" class="bounty-action-btn">Join Discord</a>
           <a href="https://shinyboard.net/teams/IM" target="_blank" rel="noopener noreferrer" class="bounty-action-btn">Shinyboard [IM]</a>
         </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Events Section (Controlled by Events Radial Dial: Archive, Upcoming, Winter Wars) -->
+  <section class="events-stage" id="eventsStage" aria-label="Team Events">
+    <!-- Tab: Archive (All Old Team Events Scrolling Down) -->
+    <div class="events-pane" id="eventsPaneArchive" data-events-pane="archive">
+      <header class="dex-hero-head">
+        <h1 class="dex-hero-title">Archive</h1>
+        <div class="dex-hero-line"></div>
+      </header>
+      <div class="events-sub-meta">
+        <span id="archiveEventCount">Past Team Events</span>
+        <span class="events-meta-dot" aria-hidden="true"></span>
+        <span>Chronological Log</span>
+      </div>
+      <div class="archive-events-list" id="archiveEventsList"></div>
+    </div>
+
+    <!-- Tab: Upcoming (Default Active Tab — Latest Event Featured + Future Events Below) -->
+    <div class="events-pane active" id="eventsPaneUpcoming" data-events-pane="upcoming">
+      <header class="dex-hero-head">
+        <h1 class="dex-hero-title">Upcoming</h1>
+        <div class="dex-hero-line"></div>
+      </header>
+      <div class="events-sub-meta">
+        <span>Team Winter Schedule</span>
+        <span class="events-meta-dot" aria-hidden="true"></span>
+        <span>GMT / UTC</span>
+      </div>
+
+      <div class="upcoming-latest-label">
+        <span class="upcoming-label-line" aria-hidden="true"></span>
+        <span>Latest Event</span>
+        <span class="upcoming-label-line" aria-hidden="true"></span>
+      </div>
+      <div id="upcomingLatestSlot"></div>
+
+      <div class="upcoming-future-label">
+        <span class="upcoming-label-line" aria-hidden="true"></span>
+        <span>Future Events</span>
+        <span class="upcoming-label-line" aria-hidden="true"></span>
+      </div>
+      <div class="upcoming-future-list" id="upcomingFutureList"></div>
+    </div>
+
+    <!-- Tab: Winter Wars -->
+    <div class="events-pane" id="eventsPaneWars" data-events-pane="winter-wars">
+      <header class="dex-hero-head ww-wars-hero">
+        <h1 class="dex-hero-title">Teams</h1>
+        <div class="dex-hero-line"></div>
+      </header>
+
+      <div class="ww-arena" id="wwArena">
+        <!-- Left Column: Team Fire -->
+        <section class="ww-col ww-col-fire" data-team="fire" aria-label="Team Fire">
+          <canvas class="ww-fx-canvas" id="wwFireCanvas" aria-hidden="true"></canvas>
+          <header class="ww-col-head">
+            <h2 class="ww-col-title">Team Fire</h2>
+            <span class="ww-col-count" id="wwFireCount">0 Players</span>
+          </header>
+          <div class="ww-drop-list" id="wwFireList" data-team="fire"></div>
+        </section>
+
+        <!-- Center Column: Unassigned Pool (No "Players" header above; collapses when empty) -->
+        <section class="ww-col ww-col-players" id="wwPlayersCol" data-team="players" aria-label="Unassigned Roster">
+          <div class="ww-drop-list" id="wwPlayersList" data-team="players"></div>
+        </section>
+
+        <!-- Center Pop-out VS Emblem (Appears when Teams are fully split) -->
+        <div class="ww-vs-divider" id="wwVsDivider" aria-hidden="true">
+          <span class="ww-vs-badge">VS</span>
+        </div>
+
+        <!-- Right Column: Team Ice -->
+        <section class="ww-col ww-col-ice" data-team="ice" aria-label="Team Ice">
+          <canvas class="ww-fx-canvas" id="wwIceCanvas" aria-hidden="true"></canvas>
+          <header class="ww-col-head">
+            <h2 class="ww-col-title">Team Ice</h2>
+            <span class="ww-col-count" id="wwIceCount">0 Players</span>
+          </header>
+          <div class="ww-drop-list" id="wwIceList" data-team="ice"></div>
+        </section>
+      </div>
+      <div class="ww-controls-bar" id="wwControlsBar">
+        <button type="button" class="ww-reset-btn" id="wwResetBtn">Reset Rosters</button>
       </div>
     </div>
   </section>
@@ -3278,6 +5223,7 @@
       let isBountiesMode = false;
       let isMonthlyMode = false;
       let isWinterMode = false;
+      let isEventsMode = false;
       let isExtraMode = false;
       let activeCat = CATEGORIES.find(c => c.default)?.id || 'all';
       let query = '';
@@ -3285,7 +5231,7 @@
       let lastTime = performance.now();
 
       function cacheCardHorizontalPositions() {
-        if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isExtraMode) return;
+        if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) return;
         for (let i = 0; i < cardEntries.length; i++) {
           const entry = cardEntries[i];
           if (!entry.visible) continue;
@@ -3393,23 +5339,26 @@
         if (snowBursts.length > MAX_BURST_FLAKES) snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
       }
 
-      function spawnSnowBurst(cx, cy, maxLifeSec = 0) {
+      function spawnSnowBurst(cx, cy, maxLifeSec = 0, palette = 'ice') {
         if (prefersReducedMotion) return;
-        const count = maxLifeSec > 0 ? 18 : 26;
+        const isFire = palette === 'fire';
+        const count = isFire ? 26 : (maxLifeSec > 0 ? 18 : 26);
         for (let i = 0; i < count; i++) {
-          const angle = (TWO_PI * i) / count + (Math.random() - 0.5) * 0.45;
-          const speed = maxLifeSec > 0 ? (42 + Math.random() * 125) : (55 + Math.random() * 195);
+          const angle = (TWO_PI * i) / count + (Math.random() - 0.5) * 0.48;
+          const speed = maxLifeSec > 0 ? (48 + Math.random() * 135) : (55 + Math.random() * 195);
           snowBursts.push({
             x: cx + (Math.random() - 0.5) * 6,
             y: cy + (Math.random() - 0.5) * 6,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - (14 + Math.random() * 18),
-            fallSpeed: 18 + Math.random() * 24,
-            r: 1.2 + Math.random() * 1.9,
+            vy: Math.sin(angle) * speed - (isFire ? (26 + Math.random() * 24) : (14 + Math.random() * 18)),
+            fallSpeed: isFire ? -(14 + Math.random() * 22) : (18 + Math.random() * 24),
+            r: isFire ? (1.4 + Math.random() * 2.2) : (1.2 + Math.random() * 1.9),
             phase: Math.random() * TWO_PI,
             sway: 12 + Math.random() * 16,
-            alpha: 0.48 + Math.random() * 0.42,
-            age: 0, maxAge: maxLifeSec
+            alpha: isFire ? (0.68 + Math.random() * 0.30) : (0.48 + Math.random() * 0.42),
+            age: 0,
+            maxAge: maxLifeSec,
+            palette: isFire ? (Math.random() < 0.35 ? 'fire-hot' : 'fire') : 'ice'
           });
         }
         if (snowBursts.length > MAX_BURST_FLAKES) snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
@@ -3517,7 +5466,13 @@
 
             snowCtx.beginPath();
             snowCtx.arc(b.x, b.y, b.r, 0, TWO_PI);
-            snowCtx.fillStyle = `rgba(240, 249, 255, ${a.toFixed(3)})`;
+            if (b.palette === 'fire-hot') {
+              snowCtx.fillStyle = `rgba(255, 118, 134, ${a.toFixed(3)})`;
+            } else if (b.palette === 'fire') {
+              snowCtx.fillStyle = `rgba(255, 38, 66, ${a.toFixed(3)})`;
+            } else {
+              snowCtx.fillStyle = `rgba(240, 249, 255, ${a.toFixed(3)})`;
+            }
             snowCtx.fill();
           }
         }
@@ -3593,7 +5548,7 @@
       function resize() {
         initSnow();
         initWinterArtSnow();
-        if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isExtraMode) {
+        if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) {
           document.body.style.height = 'auto';
           if (isBountiesMode) syncFollowerBounds($('bountyFollowerStage'));
           if (isMonthlyMode) syncFollowerBounds($('monthlyFollowerStage'));
@@ -3611,7 +5566,7 @@
         if (!document.hidden) {
           const nowSec = now * 0.001;
 
-          if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode && !isWinterMode && !isExtraMode) {
+          if (!isGrid && !isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode && !isWinterMode && !isEventsMode && !isExtraMode) {
             const targetScroll = window.scrollY;
             const delta = targetScroll - currentX;
 
@@ -3638,6 +5593,7 @@
           updateFollowerActors(dt, nowSec);
           updateAndDrawSnow(dt, nowSec);
           updateAndDrawWinterArtSnow(dt, nowSec);
+          updateAndDrawWinterWarsParticles(dt, nowSec);
         }
 
         requestAnimationFrame(tick);
@@ -3895,7 +5851,7 @@
         imEl: $('imMark'),
         wheelContainer: wheelEl,
         items: CATEGORIES,
-        isEnabled: () => !isWinterMode && !isExtraMode,
+        isEnabled: () => !isWinterMode && !isEventsMode && !isExtraMode,
         onSelect: (nextCat, changed) => {
           if (changed || nextCat !== activeCat) {
             activeCat = nextCat;
@@ -4137,7 +6093,7 @@
       let viewSwitching = false;
 
       function switchViewMode(targetGrid) {
-        if (isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isExtraMode || isGrid === targetGrid || viewSwitching) return;
+        if (isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode || isGrid === targetGrid || viewSwitching) return;
         viewSwitching = true;
         clearGen5Sparkles();
 
@@ -4428,11 +6384,14 @@
         hideMoveTooltip();
         const isTc = Boolean(options.trainerCard);
         const isBestSpot = Boolean(options.bestSpotPage);
+        const isRules = Boolean(options.rulesModal);
         modal.classList.toggle('trainer-card-modal', isTc);
         modal.classList.toggle('best-spot-page-modal', isBestSpot);
+        modal.classList.toggle('ww-rules-page-modal', isRules);
         modalCard.classList.toggle('best-hunt-modal', isBestSpot);
         modalCard.classList.toggle('trainer-card-shell', isTc);
-        const closeBtnHtml = (isTc || isBestSpot) ? '' : `<button class="modal-close" id="closeModal" aria-label="Close">&times;</button>`;
+        modalCard.classList.toggle('ww-rules-modal', isRules);
+        const closeBtnHtml = (isTc || isBestSpot || isRules) ? '' : `<button class="modal-close" id="closeModal" aria-label="Close">&times;</button>`;
         modalCard.innerHTML = closeBtnHtml + html;
         modal.classList.add('open');
         modalCard.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
@@ -4443,8 +6402,8 @@
       function closeModal() {
         clearGen5Sparkles();
         stopFollowerRoam();
-        modal.classList.remove('open', 'trainer-card-modal', 'best-spot-page-modal');
-        modalCard.classList.remove('trainer-card-shell', 'best-hunt-modal');
+        modal.classList.remove('open', 'trainer-card-modal', 'best-spot-page-modal', 'ww-rules-page-modal');
+        modalCard.classList.remove('trainer-card-shell', 'best-hunt-modal', 'ww-rules-modal');
         if (isBountiesMode) initBountyFollowerRoam();
         else if (isMonthlyMode) initMonthlyFollowerRoam();
       }
@@ -4680,17 +6639,108 @@
 
       $('openInfo').addEventListener('click', () => {
         openModal(`
-          <div class="modal-head">
-            <h2 class="modal-title font-display">Team Winter · Info</h2>
-            <span class="modal-tag font-sans tracking-[0.06em]">PokéMMO Team</span>
+          <div class="ww-rules-close-bar">
+            <button type="button" class="ww-rules-back-btn" id="wwRulesBackBtn">&larr; Back to Winter Wars</button>
           </div>
-          <p class="modal-copy font-sans leading-relaxed">Team Winter (IM) is a dedicated PokéMMO shiny hunting team showcasing member encounters, trophy hunts, and rare OT finds across every region.</p>
-          <div class="modal-meta font-sans">
-            <div><span>Tag</span><strong>[IM] Team Winter</strong></div>
-            <div><span>Focus</span><strong>5x Hordes · Eggs · Rare Singles</strong></div>
-            <div><span>Active Roster</span><strong>${SHOWCASES.length} Showcased Hunters</strong></div>
+
+          <header class="ww-rules-header">
+            <span class="ww-rules-kicker">Team Winter [IM] &middot; Official Event</span>
+            <h1 class="ww-rules-title">Winter Wars &middot; Rules &amp; Details</h1>
+            <div class="ww-rules-date-pill">Dec 15, 2026 00:00 AM EST &mdash; Dec 23, 2026 11:59 PM EST</div>
+          </header>
+
+          <div class="ww-rules-grid">
+            <section class="ww-rules-block">
+              <h2 class="ww-rules-sec-title">Event Overview &amp; Registration</h2>
+              <div class="ww-rules-prose">
+                <ul class="ww-rules-list">
+                  <li><strong>Schedule:</strong> Runs for nine full days from <strong>December 15, 2026 at 00:00 AM EST</strong> through <strong>December 23, 2026 at 11:59 PM EST</strong>, with official team drafts held prior to kickoff.</li>
+                  <li><strong>Eligibility:</strong> Open exclusively to in-game members of <strong>[IM] Winter</strong>; formal registration is required before hunting.</li>
+                  <li><strong>Entry Fee:</strong> Send an in-game mail with <strong>250,000 Pok&eacute;yen</strong> to <strong>&ldquo;ImABank&rdquo;</strong> using the subject <strong>&ldquo;Shiny War Entry&rdquo;</strong> (100% goes into the winning team prize pool).</li>
+                  <li><strong>Late Sign-Ups:</strong> Open after drafts and event start until <strong>December 19</strong>, provided the late entrant pairs up with another late participant to keep both rosters balanced.</li>
+                  <li><strong>Verification &amp; Live Scoreboard:</strong> Post all shiny catches in the designated Discord channel with the encounter method and an uncropped screenshot clearly showing your <strong>Original Trainer (OT)</strong>, <strong>Encounter Date</strong>, and <strong>Encounter Time</strong>.</li>
+                  <li><strong>Tiebreaker (Buzzer Beater):</strong> If both teams finish tied when time expires, the war enters sudden death where the first team to encounter a shiny wins.</li>
+                </ul>
+              </div>
+            </section>
+
+            <div class="ww-points-two-col">
+              <section class="ww-rules-block">
+                <h2 class="ww-rules-sec-title">Base Points System</h2>
+                <div class="ww-pts-table">
+                  <div class="ww-pts-row"><span>Legendary Shiny</span><span class="ww-pts-val">+25 PTS</span></div>
+                  <div class="ww-pts-row"><span>Alpha Shiny (Wild)</span><span class="ww-pts-val">+15 PTS</span></div>
+                  <div class="ww-pts-row"><span>Egg Shiny</span><span class="ww-pts-val">+6 PTS</span></div>
+                  <div class="ww-pts-row"><span>Single Encounter Shiny</span><span class="ww-pts-val">+5 PTS</span></div>
+                  <div class="ww-pts-row"><span>Fossil Revived</span><span class="ww-pts-val">+5 PTS</span></div>
+                  <div class="ww-pts-row"><span>Double Encounter (Lure / Dark Grass)</span><span class="ww-pts-val">+4 PTS</span></div>
+                  <div class="ww-pts-row"><span>Shiny Zorua (Wild)</span><span class="ww-pts-val">+4 PTS</span></div>
+                  <div class="ww-pts-row"><span>3x Horde Shiny</span><span class="ww-pts-val">+2 PTS</span></div>
+                  <div class="ww-pts-row"><span>5x Horde Shiny</span><span class="ww-pts-val">+1 PT</span></div>
+                  <div class="ww-pts-row"><span>Mysterious Ball</span><span class="ww-pts-val">0 PTS</span></div>
+                </div>
+              </section>
+
+              <section class="ww-rules-block">
+                <h2 class="ww-rules-sec-title">Bonus Modifiers</h2>
+                <div class="ww-pts-table">
+                  <div class="ww-pts-row"><span>Secret Shiny</span><span class="ww-pts-val">+2 PTS</span></div>
+                  <div class="ww-pts-row"><span>Safari Shiny</span><span class="ww-pts-val">+2 PTS</span></div>
+                  <div class="ww-pts-row"><span>Honey Tree / Headbutt</span><span class="ww-pts-val">+2 PTS</span></div>
+                  <div class="ww-pts-row"><span>Lure Rarity</span><span class="ww-pts-val">+2 PTS</span></div>
+                  <div class="ww-pts-row"><span>Rock Smash</span><span class="ww-pts-val">+1 PT</span></div>
+                  <div class="ww-pts-row"><span>Bonus Days (Revealed Live)</span><span class="ww-pts-val">+1 PT</span></div>
+                </div>
+              </section>
+            </div>
+
+            <section class="ww-rules-block">
+              <h2 class="ww-rules-sec-title">Scoring Clarifications</h2>
+              <div class="ww-rules-prose">
+                <ul class="ww-rules-list">
+                  <li><strong>Standard Fishing, Honey Tree &amp; Headbutt:</strong> Scored as <strong>Single Encounters</strong> plus their applicable bonus modifier.</li>
+                  <li><strong>Horde Overrides:</strong> If any of the above methods yield a horde, they are scored instead as a <strong>3x Horde</strong> or <strong>Double Encounter</strong>.</li>
+                  <li><strong>Chum Bucket Fishing:</strong> Always counts as a <strong>3x Horde</strong> encounter.</li>
+                  <li><strong>Non-Stacking Rule:</strong> Fishing and Safari bonuses do not stack.</li>
+                  <li><strong>Failed Shinies:</strong> Any failed shiny encounter awards <strong>0 points</strong>.</li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="ww-rules-block">
+              <h2 class="ww-rules-sec-title">Prize Pool &amp; Community Donations</h2>
+              <div class="ww-rules-prose">
+                <ul class="ww-rules-list">
+                  <li><strong>Winning Team Split:</strong> The winning roster divides the entire combined pool of player entry fees and community donations, scaling with total war sign-ups.</li>
+                  <li><strong>Individual MVP Awards:</strong> Two MVPs&mdash;<strong>Most Shinies</strong> and <strong>Most Points</strong>&mdash;each earn <strong>5,000,000 Pok&eacute;yen</strong> plus an equal split of Woken&rsquo;s 20 Shiny Charms.</li>
+                  <li><strong>How to Donate:</strong> Send an in-game mail to <strong>&ldquo;ImABank&rdquo;</strong> with the subject line <strong>&ldquo;War Donation&rdquo;</strong>.</li>
+                </ul>
+              </div>
+              <div class="ww-donator-grid">
+                <div class="ww-donator-item"><span>Default</span><span class="ww-donator-amt">30,000,000 Pok&eacute;yen</span></div>
+                <div class="ww-donator-item"><span>Woken</span><span class="ww-donator-amt">2,250,000 Pok&eacute;yen + 20 Charms</span></div>
+                <div class="ww-donator-item"><span>Velenosk</span><span class="ww-donator-amt">2,000,000 Pok&eacute;yen</span></div>
+                <div class="ww-donator-item"><span>Shini</span><span class="ww-donator-amt">1,000 RP + 30 Myst Balls &rsquo;24</span></div>
+                <div class="ww-donator-item"><span>Fellanred</span><span class="ww-donator-amt">1,000,000 Pok&eacute;yen</span></div>
+                <div class="ww-donator-item"><span>Koekiee</span><span class="ww-donator-amt">1,000,000 Pok&eacute;yen</span></div>
+                <div class="ww-donator-item"><span>Crying</span><span class="ww-donator-amt">1,000 RP</span></div>
+                <div class="ww-donator-item"><span>Kengzol</span><span class="ww-donator-amt">500 RP</span></div>
+                <div class="ww-donator-item"><span>CuteCorvino</span><span class="ww-donator-amt">250,000 Pok&eacute;yen</span></div>
+              </div>
+            </section>
+
+            <section class="ww-rules-block">
+              <h2 class="ww-rules-sec-title">Team Captains</h2>
+              <div class="ww-captains-row">
+                <span class="ww-captain-chip fire">&#9813; Febas &middot; Team Fire</span>
+                <span class="ww-captain-chip ice">&#9813; Brownie &middot; Team Ice</span>
+              </div>
+            </section>
           </div>
-        `);
+        `, { rulesModal: true });
+
+        const backBtn = $('wwRulesBackBtn');
+        if (backBtn) backBtn.addEventListener('click', closeModal, { once: true });
       });
 
       modal.addEventListener('click', e => {
@@ -4818,11 +6868,719 @@
         setImDrawerState(false);
       }
 
+      const EVENTS_DIAL_ITEMS = [
+        { id: 'archive', label: 'Archive' },
+        { id: 'upcoming', label: 'Upcoming', default: true },
+        { id: 'winter-wars', label: 'Winter Wars' }
+      ];
+
+      const DEFAULT_UPCOMING_EVENTS = [
+        {
+          title: 'Solstice Frost Hunt · 5x Horde Rush',
+          tag: 'Latest · Next Up',
+          date: 'Dec 20, 2026 · 18:00 GMT',
+          location: 'Unova · Giant Chasm',
+          reward: '3,000 RP + Shiny Charm',
+          desc: 'Team-wide 2-hour shiny catch race in Giant Chasm. Highest IV nature bonus and first OT shiny claim top prizes.'
+        },
+        {
+          title: 'New Year Midnight Safari & Metronome Tournament',
+          tag: 'Future · Team Social',
+          date: 'Jan 03, 2027 · 20:00 GMT',
+          location: 'Kanto Safari Zone / Vermilion Ch. 4',
+          reward: '2,500 RP + 1.5M Pokéyen',
+          desc: 'Double-header community night starting with a 1-hour Safari catch-off followed by a bracketed Metronome battle.'
+        },
+        {
+          title: 'Glacial Hide & Seek + Trivia Night',
+          tag: 'Future · Mini-Event',
+          date: 'Jan 17, 2027 · 19:00 GMT',
+          location: 'Sinnoh · Snowpoint & Mt. Coronet',
+          reward: '1,500 RP + Vanity Prizes',
+          desc: 'Track down hidden officers across Sinnoh routes and answer PokeMMO lore & shiny trivia rounds in team chat.'
+        },
+        {
+          title: 'February Sweet Scent Swarm Marathon',
+          tag: 'Future · Group Hunt',
+          date: 'Feb 07, 2027 · 17:00 GMT',
+          location: 'Hoenn · Route 119 & Meteor Falls',
+          reward: '2,000 RP + Leppa Stacks',
+          desc: 'Coordinated team horde leppa-share marathon with live Discord voice hangouts and bonus point targets.'
+        }
+      ];
+
+      const DEFAULT_ARCHIVE_EVENTS = [
+        {
+          date: 'Nov 22, 2026',
+          type: 'Catch Event',
+          title: 'Autumn Harvest Shiny Catch-Off',
+          desc: 'Members competed across Johto & Unova routes for highest total IV score and rare species bonuses.',
+          winner: 'Winner · Woken',
+          reward: '2,500 RP'
+        },
+        {
+          date: 'Oct 31, 2026',
+          type: 'Seasonal Special',
+          title: 'Haunted Pumpking & Ghost Horde Night',
+          desc: 'Halloween group hunt and spooky swarm raid featuring Chandelure & Duskull line targets.',
+          winner: 'Winner · Soaked',
+          reward: '2,000 RP + Vanity'
+        },
+        {
+          date: 'Sep 14, 2026',
+          type: 'PvP & Fun',
+          title: 'Randoms & Little Cup Bracket',
+          desc: 'Single-elimination casual team tournament hosted in Vermilion Ch. 4 with live commentary.',
+          winner: 'Champion · Winter Council',
+          reward: '1,500 RP'
+        },
+        {
+          date: 'Aug 09, 2026',
+          type: 'Group Hunt',
+          title: 'Summer Tide Water-Type Marathon',
+          desc: 'Coordinated 5x surf horde hunt targeting Lapras, Tentacruel, and Staryu lines.',
+          winner: 'Top Hunter · Default',
+          reward: '2,000 RP'
+        },
+        {
+          date: 'Jun 28, 2026',
+          type: 'Founding Event',
+          title: 'Team Winter [IM] Inaugural Hunt',
+          desc: 'Our founding community hunt celebrating the formation of Team Winter and our first shared OT shinies.',
+          winner: 'Community Milestone',
+          reward: '1,000 RP'
+        }
+      ];
+
+      const DEFAULT_WINTER_WARS = [
+        {
+          title: 'Official PokeMMO Shiny Wars · Season Placement',
+          rank: 'Ranked Placement · [IM]',
+          desc: 'Team Winter competed against top PokeMMO shiny hunting guilds in an intense multi-week OT shiny marathon, securing an official leaderboard placement.',
+          stats: ['Format · Official Team Shiny Wars', 'Roster · Full [IM] Lineup', 'Highlight · Multi-Phase Rare OT Finds']
+        },
+        {
+          title: 'Winter Civil War · Frostbite vs. Blizzard',
+          rank: 'Internal Team War',
+          desc: 'Two balanced squads drafted from the active Team Winter roster battled head-to-head over 10 days with tiered point multipliers for rare singles and eggs.',
+          stats: ['Winning Squad · Team Blizzard', 'Duration · 10 Days', 'MVP · Highest OT Point Total']
+        },
+        {
+          title: 'Pre-Season Warmup · Weekend Blitz War',
+          rank: '48-Hour Sprint',
+          desc: 'Fast-paced weekend shiny war testing route coordination, charm rotations, and live Discord callouts ahead of official wars.',
+          stats: ['Format · 48h Weekend Blitz', 'Focus · 5x Hordes & Phenos', 'Status · Completed']
+        }
+      ];
+
+      const eventsStage = $('eventsStage');
+      const eventsPanes = Array.from(document.querySelectorAll('.events-pane'));
+      let activeEventsTab = 'upcoming';
+
+      function renderEventsSection() {
+        const upcomingData = Array.isArray(DATA.upcomingEvents) && DATA.upcomingEvents.length
+          ? DATA.upcomingEvents
+          : DEFAULT_UPCOMING_EVENTS;
+        const archiveData = Array.isArray(DATA.archiveEvents) && DATA.archiveEvents.length
+          ? DATA.archiveEvents
+          : DEFAULT_ARCHIVE_EVENTS;
+        const warsData = Array.isArray(DATA.winterWars) && DATA.winterWars.length
+          ? DATA.winterWars
+          : DEFAULT_WINTER_WARS;
+
+        const latestSlot = $('upcomingLatestSlot');
+        const futureList = $('upcomingFutureList');
+        if (latestSlot && upcomingData.length) {
+          const latest = upcomingData[0];
+          latestSlot.innerHTML = `
+            <article class="upcoming-latest-card">
+              <div class="event-badge-row">
+                <span class="event-pill-tag">${escapeAttr(latest.tag || 'Latest Event')}</span>
+              </div>
+              <h2 class="event-latest-title">${escapeAttr(latest.title)}</h2>
+              <p class="event-latest-desc">${escapeAttr(latest.desc || '')}</p>
+              <div class="event-latest-meta-grid">
+                <div class="event-meta-cell">
+                  <span class="event-meta-k">Date &amp; Time</span>
+                  <span class="event-meta-v">${escapeAttr(latest.date || 'TBA')}</span>
+                </div>
+                <div class="event-meta-cell">
+                  <span class="event-meta-k">Location</span>
+                  <span class="event-meta-v">${escapeAttr(latest.location || 'TBA')}</span>
+                </div>
+                <div class="event-meta-cell">
+                  <span class="event-meta-k">Prize Pool</span>
+                  <span class="event-meta-v">${escapeAttr(latest.reward || 'TBA')}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        if (futureList) {
+          const futureItems = upcomingData.slice(1);
+          futureList.innerHTML = futureItems.length
+            ? futureItems.map(ev => `
+                <article class="future-event-row">
+                  <div class="future-event-date">${escapeAttr(ev.date || 'TBA')}</div>
+                  <div class="future-event-body">
+                    <h3 class="future-event-title">${escapeAttr(ev.title)}</h3>
+                    <p class="future-event-sub">${escapeAttr(ev.location ? `${ev.location} · ${ev.desc || ''}` : (ev.desc || ''))}</p>
+                  </div>
+                  <div class="future-event-reward">${escapeAttr(ev.reward || '')}</div>
+                </article>
+              `).join('')
+            : '<p class="winter-join-intro">More future events will be announced soon in Discord.</p>';
+        }
+
+        const archiveList = $('archiveEventsList');
+        const archiveCountEl = $('archiveEventCount');
+        if (archiveCountEl) archiveCountEl.textContent = `${archiveData.length} Archived Events`;
+        if (archiveList) {
+          archiveList.innerHTML = archiveData.map(ev => `
+            <article class="archive-event-card">
+              <div class="archive-card-top">
+                <span class="archive-card-date">${escapeAttr(ev.date || '')}</span>
+                <span class="archive-card-type">${escapeAttr(ev.type || 'Team Event')}</span>
+              </div>
+              <h3 class="archive-card-title">${escapeAttr(ev.title)}</h3>
+              <p class="archive-card-desc">${escapeAttr(ev.desc || '')}</p>
+              <div class="archive-card-foot">
+                <span>${escapeAttr(ev.winner || 'Team Winter')}</span>
+                <span>${escapeAttr(ev.reward || '')}</span>
+              </div>
+            </article>
+          `).join('');
+        }
+
+      }
+
+      renderEventsSection();
+
+      /* ======================================================================
+         WINTER WARS — 3-Column Drag & Drop + Rose Red Embers & Ice Snow Particles
+         ====================================================================== */
+      const DEFAULT_WW_FIRE = ['Febas'];
+      const DEFAULT_WW_ICE = ['Brownie'];
+      const WW_LEADERS = new Set(['febas', 'brownie']);
+      const WW_CROWN_SVG = `<span class="ww-leader-crown" title="Team Leader" aria-label="Team Leader"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm1.5-2.5L2.5 7.5l5.4 4.1L12 5l4.1 6.6 5.4-4.1-2 8H4.5z"/></svg></span>`;
+
+      const DEFAULT_WW_PLAYERS = [
+        'Yooh', 'Soaked', 'Woken', 'Kairo', 'Vexen',
+        'Solace', 'Riven', 'Zeph', 'Nyx', 'Aether',
+        'Cinder', 'Frosty', 'Lyra', 'Dusk', 'Sora', 'Orion'
+      ];
+
+      let wwState = {
+        fire: [...DEFAULT_WW_FIRE],
+        players: [...DEFAULT_WW_PLAYERS],
+        ice: [...DEFAULT_WW_ICE]
+      };
+      const wwPlayerPoints = new Map();
+      const getPlayerPts = name => wwPlayerPoints.get(String(name).trim().toLowerCase()) || 0;
+      const setPlayerPts = (name, pts) => wwPlayerPoints.set(String(name).trim().toLowerCase(), Math.max(0, pts));
+      const WW_PLUS_SVG = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="2" x2="6" y2="10"/><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
+      let draggedPlayerName = null;
+      let draggedFromTeam = null;
+
+      const wwArena = $('wwArena');
+      const wwFireList = $('wwFireList');
+      const wwPlayersList = $('wwPlayersList');
+      const wwIceList = $('wwIceList');
+      const wwFireCount = $('wwFireCount');
+      const wwPlayersCount = $('wwPlayersCount');
+      const wwIceCount = $('wwIceCount');
+
+      function openTrainerCardByMemberName(memberName) {
+        const clean = String(memberName || '').trim();
+        if (!clean) return;
+        const lower = clean.toLowerCase();
+
+        // Check if a matching showcase card exists on the main track
+        const matchShowcase = SHOWCASES.find(
+          item => String(item.member || '').trim().toLowerCase() === lower
+        );
+        if (matchShowcase) {
+          const matchingCard = cards.find(c => c.dataset.idx === matchShowcase.idx);
+          if (matchingCard) {
+            matchingCard.click();
+            return;
+          }
+        }
+
+        // Also check Monthly Showcase entries for any logged shinies
+        const monthlyEntry = MONTHLY_LOG.find(
+          entry => String(entry.member || '').trim().toLowerCase() === lower
+        );
+        const fallbackShinies = monthlyEntry && Array.isArray(monthlyEntry.shinies)
+          ? monthlyEntry.shinies
+          : [];
+        const favShiny = fallbackShinies[0]?.name || '—';
+
+        openModal(`
+          <header class="tc-header">
+            <h2 class="tc-name">${escapeAttr(clean)}</h2>
+            <div class="tc-subtitle">TEAM WINTER · PROFILE</div>
+          </header>
+
+          <section class="tc-stats-band" aria-label="Trainer Profile Summary">
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">JOINING DATE</span>
+              <strong class="tc-stat-val is-upper">—</strong>
+            </div>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">TEAM RANK</span>
+              <strong class="tc-stat-val">Member</strong>
+            </div>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">TOTAL SHINIES</span>
+              <strong class="tc-stat-val">${fallbackShinies.length}</strong>
+            </div>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">FAV SHINY</span>
+              <strong class="tc-stat-val">${escapeAttr(favShiny)}</strong>
+            </div>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">OUTFIT</span>
+              <strong class="tc-stat-val">—</strong>
+            </div>
+            <div class="tc-stat-cell">
+              <span class="tc-stat-label">DISCORD USER</span>
+              <strong class="tc-stat-val">${escapeAttr(clean)}</strong>
+            </div>
+          </section>
+
+          <section class="tc-showcase-section" aria-label="Trainer Shiny Showcase">
+            <div class="tc-showcase-kicker">SHINY SHOWCASE</div>
+            <div class="tc-showcase-grid">
+              ${fallbackShinies.length
+                ? fallbackShinies.map(mon => `
+                    <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
+                      ${renderSpriteImg(mon)}
+                      <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
+                    </div>
+                  `).join('')
+                : `<p class="modal-copy font-sans" style="grid-column: 1 / -1; text-align: center; opacity: 0.65;">No showcased shinies linked yet.</p>`
+              }
+            </div>
+          </section>
+
+          <div class="tc-follower-wrap">
+            <div class="tc-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Followers"></div>
+          </div>
+        `, { trainerCard: true });
+        if (fallbackShinies.length) {
+          initFollowerRoam(fallbackShinies, 'modalFollowerStage');
+        }
+      }
+
+      function renderWinterWarsBoard(options = {}) {
+        if (!wwFireList || !wwPlayersList || !wwIceList) return;
+        const { cascade = false, assignedPlayer = '' } = options;
+        const assignedLower = String(assignedPlayer || '').trim().toLowerCase();
+
+        const renderPills = (list, teamKey, emptyText, colOffset = 0) => {
+          if (!list.length) {
+            return `<div class="ww-empty-hint">${escapeAttr(emptyText)}</div>`;
+          }
+          return list.map((name, idx) => {
+            const lower = String(name).trim().toLowerCase();
+            const isLeader = WW_LEADERS.has(lower);
+            const isJustAssigned = assignedLower && lower === assignedLower;
+            const pts = getPlayerPts(name);
+            const animClasses = [
+              isLeader ? 'is-leader' : '',
+              cascade ? 'ww-cascade-in' : '',
+              isJustAssigned ? 'ww-just-assigned' : ''
+            ].filter(Boolean).join(' ');
+            const styleParts = [`--ww-row-idx:${idx}`];
+            if (cascade) styleParts.push(`--ww-idx:${colOffset + idx}`);
+            const styleAttr = ` style="${styleParts.join(';')}"`;
+            const ptsHtml = (teamKey === 'fire' || teamKey === 'ice')
+              ? `<span class="ww-player-pts-box"><span class="ww-player-pts-val" data-pts-for="${escapeAttr(name)}">${pts}</span><button type="button" class="ww-player-add-btn" data-add-player="${escapeAttr(name)}" data-add-team="${escapeAttr(teamKey)}" title="Add +1 point to ${escapeAttr(name)}" aria-label="Add +1 point to ${escapeAttr(name)}">${WW_PLUS_SVG}</button></span>`
+              : '';
+            return `
+              <div class="ww-player-pill ${animClasses}"${styleAttr} draggable="true" data-player="${escapeAttr(name)}" data-from="${escapeAttr(teamKey)}" title="${isLeader ? 'Team Leader · ' : ''}Double-click to view ${escapeAttr(name)}'s Trainer Card">
+                <span class="ww-player-name">${escapeAttr(name)}${isLeader ? WW_CROWN_SVG : ''}</span>${ptsHtml}
+              </div>
+            `;
+          }).join('');
+        };
+
+        wwFireList.innerHTML = renderPills(wwState.fire, 'fire', 'Drop Fire Players Here', 0);
+        wwPlayersList.innerHTML = renderPills(wwState.players, 'players', 'All Assigned', 1);
+        wwIceList.innerHTML = renderPills(wwState.ice, 'ice', 'Drop Ice Players Here', 0);
+
+        if (wwFireCount) wwFireCount.textContent = `${wwState.fire.length} Player${wwState.fire.length === 1 ? '' : 's'}`;
+        if (wwPlayersCount) wwPlayersCount.textContent = `${wwState.players.length} Left`;
+        if (wwIceCount) wwIceCount.textContent = `${wwState.ice.length} Player${wwState.ice.length === 1 ? '' : 's'}`;
+
+        if (wwArena) {
+          const remaining = wwState.players.length;
+          const totalPool = DEFAULT_WW_PLAYERS.length;
+          if (remaining === 0) {
+            wwArena.style.setProperty('--ww-players-w', '0px');
+            wwArena.classList.add('players-collapsed');
+            if (wwControlsBar) wwControlsBar.classList.add('is-hidden');
+          } else {
+            // Smoothly step down Players column width from 270px to 198px as players are split, keeping names single-line
+            const ratio = Math.min(1, remaining / Math.max(1, totalPool));
+            const dynamicW = Math.round(198 + ratio * 72);
+            wwArena.style.setProperty('--ww-players-w', `${dynamicW}px`);
+            wwArena.classList.remove('players-collapsed');
+            if (wwControlsBar) wwControlsBar.classList.remove('is-hidden');
+          }
+        }
+
+        requestAnimationFrame(initWinterWarsParticles);
+      }
+
+      function moveWinterWarPlayer(playerName, fromTeam, toTeam, dropX, dropY) {
+        if (!playerName || !wwState[fromTeam] || !wwState[toTeam] || fromTeam === toTeam) return;
+        const idx = wwState[fromTeam].indexOf(playerName);
+        if (idx === -1) return;
+        wwState[fromTeam].splice(idx, 1);
+        wwState[toTeam].push(playerName);
+        const pts = getPlayerPts(playerName);
+        if (pts > 0) {
+          if (fromTeam === 'fire' || fromTeam === 'ice') animateWinterWarScore(fromTeam, -pts);
+          if (toTeam === 'fire' || toTeam === 'ice') animateWinterWarScore(toTeam, pts);
+        }
+        if (typeof dropX === 'number' && typeof dropY === 'number') {
+          spawnSnowBurst(dropX, dropY, 0.85);
+        }
+        renderWinterWarsBoard({ assignedPlayer: playerName });
+      }
+
+      if (wwArena) {
+        wwArena.addEventListener('dragstart', e => {
+          const pill = e.target.closest('.ww-player-pill');
+          if (!pill) return;
+          draggedPlayerName = pill.dataset.player;
+          draggedFromTeam = pill.dataset.from;
+          pill.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', draggedPlayerName);
+          }
+        });
+
+        wwArena.addEventListener('dragend', e => {
+          const pill = e.target.closest('.ww-player-pill');
+          if (pill) pill.classList.remove('dragging');
+          wwArena.querySelectorAll('.ww-col').forEach(col => col.classList.remove('drag-over'));
+          draggedPlayerName = null;
+          draggedFromTeam = null;
+        });
+
+        wwArena.querySelectorAll('.ww-col').forEach(col => {
+          col.addEventListener('dragover', e => {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            col.classList.add('drag-over');
+          });
+
+          col.addEventListener('dragleave', e => {
+            if (!col.contains(e.relatedTarget)) {
+              col.classList.remove('drag-over');
+            }
+          });
+
+          col.addEventListener('drop', e => {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            const targetTeam = col.dataset.team;
+            if (draggedPlayerName && draggedFromTeam && targetTeam) {
+              moveWinterWarPlayer(draggedPlayerName, draggedFromTeam, targetTeam, e.clientX, e.clientY);
+            }
+          });
+        });
+
+        wwArena.addEventListener('click', e => {
+          const addBtn = e.target.closest('.ww-player-add-btn');
+          if (!addBtn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const playerName = addBtn.dataset.addPlayer;
+          const team = addBtn.dataset.addTeam;
+          if (!playerName || (team !== 'fire' && team !== 'ice')) return;
+
+          const nextPts = getPlayerPts(playerName) + 1;
+          setPlayerPts(playerName, nextPts);
+
+          const pill = addBtn.closest('.ww-player-pill');
+          const ptsEl = pill ? pill.querySelector('.ww-player-pts-val') : null;
+          if (ptsEl) {
+            ptsEl.textContent = String(nextPts);
+            ptsEl.classList.remove('ww-pts-pop');
+            void ptsEl.offsetWidth;
+            ptsEl.classList.add('ww-pts-pop');
+          }
+
+          if (pill) {
+            const floatBadge = document.createElement('span');
+            floatBadge.className = 'ww-member-delta';
+            floatBadge.textContent = '+1';
+            floatBadge.addEventListener('animationend', () => floatBadge.remove(), { once: true });
+            pill.appendChild(floatBadge);
+          }
+
+          animateWinterWarScore(team, 1);
+        });
+
+        wwArena.addEventListener('dblclick', e => {
+          if (e.target.closest('.ww-player-add-btn')) return;
+          const pill = e.target.closest('.ww-player-pill');
+          if (!pill) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openTrainerCardByMemberName(pill.dataset.player);
+        });
+      }
+
+      const wwControlsBar = $('wwControlsBar');
+      const wwResetBtn = $('wwResetBtn');
+      if (wwResetBtn) {
+        wwResetBtn.addEventListener('click', () => {
+          wwPlayerPoints.clear();
+          if (wwScores.fire > 0) animateWinterWarScore('fire', -wwScores.fire);
+          if (wwScores.ice > 0) animateWinterWarScore('ice', -wwScores.ice);
+          wwState = {
+            fire: [...DEFAULT_WW_FIRE],
+            players: [...DEFAULT_WW_PLAYERS],
+            ice: [...DEFAULT_WW_ICE]
+          };
+          renderWinterWarsBoard({ cascade: true });
+        });
+      }
+
+      /* Live Score State & Rolling Number + Floating Delta Animation */
+      const wwScores = { fire: 0, ice: 0 };
+      const wwScoreAnimFrames = { fire: 0, ice: 0 };
+
+      function animateWinterWarScore(team, delta) {
+        if (team !== 'fire' && team !== 'ice') return;
+        const startVal = wwScores[team];
+        const targetVal = Math.max(0, startVal + delta);
+        wwScores[team] = targetVal;
+
+        const valEl = $(team === 'fire' ? 'wwFireScoreVal' : 'wwIceScoreVal');
+        const wrapEl = $(team === 'fire' ? 'wwFireScoreWrap' : 'wwIceScoreWrap');
+        if (!valEl) return;
+
+        // Trigger bump scale animation
+        valEl.classList.remove('ww-score-pop');
+        void valEl.offsetWidth;
+        valEl.classList.add('ww-score-pop');
+
+        // Spawn floating +N delta badge
+        if (wrapEl && delta !== 0) {
+          const badge = document.createElement('span');
+          badge.className = 'ww-score-delta';
+          badge.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+          badge.addEventListener('animationend', () => badge.remove(), { once: true });
+          wrapEl.appendChild(badge);
+
+          const rect = wrapEl.getBoundingClientRect();
+          if (team === 'fire' && targetVal > startVal) {
+            spawnSnowBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 0.85, 'fire');
+          } else {
+            spawnSnowBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 0.7, 'ice');
+          }
+        }
+
+        // Smooth counting roll animation from startVal to targetVal
+        if (wwScoreAnimFrames[team]) cancelAnimationFrame(wwScoreAnimFrames[team]);
+        const duration = 420;
+        const startTime = performance.now();
+
+        function stepCount(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const current = Math.round(startVal + (targetVal - startVal) * eased);
+          valEl.textContent = String(current);
+          if (t < 1) {
+            wwScoreAnimFrames[team] = requestAnimationFrame(stepCount);
+          } else {
+            valEl.textContent = String(targetVal);
+            wwScoreAnimFrames[team] = 0;
+          }
+        }
+
+        wwScoreAnimFrames[team] = requestAnimationFrame(stepCount);
+      }
+
+      const wwTopScoreboard = $('wwTopScoreboard');
+      if (wwTopScoreboard) {
+        wwTopScoreboard.addEventListener('click', e => {
+          const btn = e.target.closest('.ww-score-btn');
+          if (!btn) return;
+          const team = btn.dataset.scoreTeam;
+          const delta = Number(btn.dataset.scoreDelta || 1);
+          animateWinterWarScore(team, delta);
+        });
+      }
+
+      renderWinterWarsBoard();
+
+      /* Localized Fire Red Embers (Left) & Winter Ice Snow (Right) Particle Canvases */
+      const wwFireCanvas = $('wwFireCanvas');
+      const wwIceCanvas = $('wwIceCanvas');
+      const wwFireCtx = wwFireCanvas ? wwFireCanvas.getContext('2d', { alpha: true }) : null;
+      const wwIceCtx = wwIceCanvas ? wwIceCanvas.getContext('2d', { alpha: true }) : null;
+      let wwFireW = 0, wwFireH = 0, wwFireParticles = [];
+      let wwIceW = 0, wwIceH = 0, wwIceParticles = [];
+
+      function initWinterWarsParticles() {
+        if (wwFireCanvas && wwFireCtx) {
+          const rect = wwFireCanvas.parentElement.getBoundingClientRect();
+          const w = Math.max(1, Math.round(rect.width || 360));
+          const h = Math.max(1, Math.round(rect.height || 460));
+          if (w !== wwFireW || h !== wwFireH || !wwFireParticles.length) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            wwFireW = w;
+            wwFireH = h;
+            wwFireCanvas.width = Math.round(w * dpr);
+            wwFireCanvas.height = Math.round(h * dpr);
+            wwFireCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = prefersReducedMotion ? 0 : 68;
+            wwFireParticles = Array.from({ length: count }, () => ({
+              x: Math.random() * wwFireW,
+              y: Math.random() * wwFireH,
+              r: 1.0 + Math.random() * 2.1,
+              vy: -(22 + Math.random() * 36),
+              vx: -10 + Math.random() * 20,
+              phase: Math.random() * TWO_PI,
+              sway: 14 + Math.random() * 18,
+              alpha: 0.32 + Math.random() * 0.48,
+              hot: Math.random() < 0.35
+            }));
+          }
+        }
+
+        if (wwIceCanvas && wwIceCtx) {
+          const rect = wwIceCanvas.parentElement.getBoundingClientRect();
+          const w = Math.max(1, Math.round(rect.width || 360));
+          const h = Math.max(1, Math.round(rect.height || 460));
+          if (w !== wwIceW || h !== wwIceH || !wwIceParticles.length) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            wwIceW = w;
+            wwIceH = h;
+            wwIceCanvas.width = Math.round(w * dpr);
+            wwIceCanvas.height = Math.round(h * dpr);
+            wwIceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const count = prefersReducedMotion ? 0 : 88;
+            wwIceParticles = Array.from({ length: count }, (_, idx) => {
+              const big = (idx % 3) === 0;
+              return {
+                x: Math.random() * wwIceW,
+                y: Math.random() * wwIceH,
+                r: big ? (1.8 + Math.random() * 1.6) : (0.9 + Math.random() * 1.4),
+                vy: big ? (18 + Math.random() * 18) : (26 + Math.random() * 26),
+                vx: -8 + Math.random() * 16,
+                phase: Math.random() * TWO_PI,
+                sway: 12 + Math.random() * 16,
+                alpha: big ? (0.34 + Math.random() * 0.28) : (0.46 + Math.random() * 0.38)
+              };
+            });
+          }
+        }
+      }
+
+      function updateAndDrawWinterWarsParticles(dt, nowSec) {
+        if (!isEventsMode || activeEventsTab !== 'winter-wars') return;
+
+        if (wwFireCanvas && wwFireCtx && wwFireParticles.length) {
+          const pRect = wwFireCanvas.parentElement.getBoundingClientRect();
+          if (Math.round(pRect.width) !== wwFireW || Math.round(pRect.height) !== wwFireH) {
+            initWinterWarsParticles();
+          }
+          wwFireCtx.clearRect(0, 0, wwFireW, wwFireH);
+          const wave = nowSec * 1.4;
+          for (let i = 0; i < wwFireParticles.length; i++) {
+            const p = wwFireParticles[i];
+            p.y += p.vy * dt;
+            p.x += (p.vx + Math.sin(wave + p.phase) * (p.sway * 0.5)) * dt;
+            if (p.y < -6) {
+              p.y = wwFireH + 6;
+              p.x = Math.random() * wwFireW;
+            } else if (p.x < -6) {
+              p.x = wwFireW + 6;
+            } else if (p.x > wwFireW + 6) {
+              p.x = -6;
+            }
+            const verticalFade = Math.min(1, p.y / (wwFireH * 0.45));
+            const a = p.alpha * Math.max(0.08, verticalFade);
+            wwFireCtx.beginPath();
+            wwFireCtx.arc(p.x, p.y, p.r, 0, TWO_PI);
+            wwFireCtx.fillStyle = p.hot
+              ? `rgba(255, 92, 112, ${a.toFixed(3)})`
+              : `rgba(255, 34, 62, ${a.toFixed(3)})`;
+            wwFireCtx.fill();
+          }
+        }
+
+        if (wwIceCanvas && wwIceCtx && wwIceParticles.length) {
+          const pRect = wwIceCanvas.parentElement.getBoundingClientRect();
+          if (Math.round(pRect.width) !== wwIceW || Math.round(pRect.height) !== wwIceH) {
+            initWinterWarsParticles();
+          }
+          wwIceCtx.clearRect(0, 0, wwIceW, wwIceH);
+          const wave = nowSec * 1.05;
+          for (let i = 0; i < wwIceParticles.length; i++) {
+            const s = wwIceParticles[i];
+            s.y += s.vy * dt;
+            s.x += (s.vx + Math.sin(wave + s.phase) * (s.sway * 0.48)) * dt;
+            if (s.y > wwIceH + 6) {
+              s.y = -6;
+              s.x = Math.random() * wwIceW;
+            } else if (s.x < -6) {
+              s.x = wwIceW + 6;
+            } else if (s.x > wwIceW + 6) {
+              s.x = -6;
+            }
+            wwIceCtx.beginPath();
+            wwIceCtx.arc(s.x, s.y, s.r, 0, TWO_PI);
+            wwIceCtx.fillStyle = (i % 4 === 0)
+              ? `rgba(198, 236, 255, ${s.alpha.toFixed(3)})`
+              : `rgba(255, 255, 255, ${s.alpha.toFixed(3)})`;
+            wwIceCtx.fill();
+          }
+        }
+      }
+
+      function setEventsSubTab(tabId) {
+        activeEventsTab = tabId || 'upcoming';
+        document.body.classList.toggle('ww-rules-visible', isEventsMode && activeEventsTab === 'winter-wars');
+        eventsPanes.forEach(pane => {
+          pane.classList.toggle('active', pane.dataset.eventsPane === activeEventsTab);
+        });
+        if (activeEventsTab === 'winter-wars') {
+          renderWinterWarsBoard({ cascade: true });
+          requestAnimationFrame(initWinterWarsParticles);
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      const eventsDial = createRadialDialController({
+        navEl: $('eventsRadialNav'),
+        imEl: $('eventsImMark'),
+        wheelContainer: $('eventsWheel'),
+        items: EVENTS_DIAL_ITEMS,
+        isEnabled: () => isEventsMode,
+        onSelect: nextTab => {
+          setEventsSubTab(nextTab);
+        }
+      });
+
       function exitSecondaryModes(restoreDefaultShowcase = false) {
         isWinterMode = false;
+        isEventsMode = false;
         isExtraMode = false;
-        document.body.classList.remove('winter-mode', 'extra-mode');
+        document.body.classList.remove('winter-mode', 'events-mode', 'extra-mode', 'ww-rules-visible');
         winterStage.classList.remove('fading');
+        eventsStage.classList.remove('fading');
         extraStage.classList.remove('fading');
         if (restoreDefaultShowcase) {
           const defaultIdx = mainDial.getIndexByCat('all');
@@ -4840,17 +7598,19 @@
         hideMoveTooltip();
 
         winterStage.classList.add('fading');
+        eventsStage.classList.add('fading');
         extraStage.classList.add('fading');
 
         extraFilterTimer = setTimeout(() => {
           isWinterMode = true;
+          isEventsMode = false;
           isExtraMode = false;
           isDexMode = false;
           isHuntMode = false;
           isBountiesMode = false;
           isMonthlyMode = false;
 
-          document.body.classList.remove('dex-mode', 'hunt-mode', 'bounties-mode', 'monthly-mode', 'extra-mode');
+          document.body.classList.remove('dex-mode', 'hunt-mode', 'bounties-mode', 'monthly-mode', 'events-mode', 'extra-mode', 'ww-rules-visible');
           document.body.classList.add('winter-mode');
 
           const bountyStageEl = $('bountyFollowerStage');
@@ -4872,6 +7632,48 @@
         }, 160);
       }
 
+      function enterEventsSection() {
+        clearTimeout(filterTimer);
+        clearTimeout(extraFilterTimer);
+        clearGen5Sparkles();
+        hideOwnerTooltip();
+        hideMoveTooltip();
+
+        winterStage.classList.add('fading');
+        eventsStage.classList.add('fading');
+        extraStage.classList.add('fading');
+
+        extraFilterTimer = setTimeout(() => {
+          isEventsMode = true;
+          isWinterMode = false;
+          isExtraMode = false;
+          isDexMode = false;
+          isHuntMode = false;
+          isBountiesMode = false;
+          isMonthlyMode = false;
+
+          document.body.classList.remove('dex-mode', 'hunt-mode', 'bounties-mode', 'monthly-mode', 'winter-mode', 'extra-mode');
+          document.body.classList.add('events-mode');
+
+          const bountyStageEl = $('bountyFollowerStage');
+          if (bountyStageEl) bountyStageEl.innerHTML = '';
+          const monthlyStageEl = $('monthlyFollowerStage');
+          if (monthlyStageEl) monthlyStageEl.innerHTML = '';
+          stopFollowerRoam();
+
+          const defaultEventsIdx = eventsDial.getIndexByCat('upcoming');
+          eventsDial.layout(defaultEventsIdx, false);
+          setEventsSubTab('upcoming');
+
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          document.body.style.height = 'auto';
+
+          requestAnimationFrame(() => {
+            eventsStage.classList.remove('fading');
+          });
+        }, 160);
+      }
+
       function activateExtraSection(itemId) {
         const item = IM_DRAWER_ITEMS.find(x => x.id === itemId);
         if (!item) return;
@@ -4881,7 +7683,7 @@
         closeImDrawer();
 
         if (item.isMainShinies) {
-          if (isWinterMode || isExtraMode) {
+          if (isWinterMode || isEventsMode || isExtraMode) {
             exitSecondaryModes(true);
           } else {
             const defaultIdx = mainDial.getIndexByCat('all');
@@ -4895,6 +7697,11 @@
           return;
         }
 
+        if (item.id === 'team-events') {
+          enterEventsSection();
+          return;
+        }
+
         clearTimeout(filterTimer);
         clearTimeout(extraFilterTimer);
         clearGen5Sparkles();
@@ -4903,15 +7710,17 @@
 
         extraStage.classList.add('fading');
         winterStage.classList.add('fading');
+        eventsStage.classList.add('fading');
         extraFilterTimer = setTimeout(() => {
           isExtraMode = true;
           isWinterMode = false;
+          isEventsMode = false;
           isDexMode = false;
           isHuntMode = false;
           isBountiesMode = false;
           isMonthlyMode = false;
 
-          document.body.classList.remove('dex-mode', 'hunt-mode', 'bounties-mode', 'monthly-mode', 'winter-mode');
+          document.body.classList.remove('dex-mode', 'hunt-mode', 'bounties-mode', 'monthly-mode', 'winter-mode', 'events-mode', 'ww-rules-visible');
           document.body.classList.add('extra-mode');
 
           const bountyStageEl = $('bountyFollowerStage');
@@ -4942,7 +7751,7 @@
 
       function startImDrawerOpenDrag(e) {
         if (e.button !== 0 || imDrawer.classList.contains('open')) return;
-        const onImMark = Boolean(e.target.closest('#imMark, #winterImMark'));
+        const onImMark = Boolean(e.target.closest('#imMark, #winterImMark, #eventsImMark'));
         const onLeftEdge = e.clientX <= 26;
         if (!onImMark && !onLeftEdge) return;
 
@@ -5052,7 +7861,7 @@
       window.addEventListener('pointerup', endImDrawerCloseDrag);
       window.addEventListener('pointercancel', endImDrawerCloseDrag);
 
-      [$('imMark'), $('winterImMark')].forEach(markEl => {
+      [$('imMark'), $('winterImMark'), $('eventsImMark')].forEach(markEl => {
         if (!markEl) return;
         markEl.addEventListener('click', e => {
           e.stopPropagation();
@@ -5092,7 +7901,7 @@
           closeImDrawer();
           activeExtraId = 'shinies';
           renderImDrawerList();
-          if (isWinterMode || isExtraMode) {
+          if (isWinterMode || isEventsMode || isExtraMode) {
             exitSecondaryModes(true);
           } else {
             const defaultIdx = mainDial.getIndexByCat('all');
