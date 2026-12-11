@@ -29,9 +29,10 @@
   <style>
     /* Scoped typography, spacing, borderless art, and localized snow for Winter section */
     #winterPaneWinter .winter-editorial {
-      max-width: 1520px;
+      max-width: none;
+      width: 100%;
       margin: 0 auto;
-      padding: 6px 20px 76px;
+      padding: 6px 4px 76px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -108,7 +109,7 @@
     #winterPaneWinter .winter-intro-italic {
       margin: 36px auto 0;
       width: 100%;
-      max-width: 72ch;
+      max-width: none;
       padding: 0 12px;
       display: flex;
       flex-direction: column;
@@ -122,7 +123,7 @@
     #winterPaneWinter .winter-offer-body p {
       margin: 0 auto;
       width: 100%;
-      max-width: 64ch;
+      max-width: none;
       text-align: center;
       text-wrap: balance;
       font-family: "IM Fell Double Pica", Georgia, serif;
@@ -189,9 +190,38 @@
        - Change translate(0px, 0px) for fine horizontal / vertical nudging */
     #winterPaneWinter .winter-art-figure {
       position: relative;
-      margin: -46px auto 0px;
+      margin: -45px auto 0px;
       transform: translate(0px, 0px);
-      width: min(100%, 720px);
+      width: 100%;
+      max-width: none;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    /* Side-by-side layout: What We Offer (left / blue area) + teampic.png (right / red area) */
+    #winterPaneWinter .winter-offer-row {
+      margin: 64px auto 20px;
+      width: 100%;
+      max-width: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.08fr);
+      align-items: center;
+      gap: clamp(36px, 5vw, 76px);
+    }
+
+    /* ADJUST TEAMPIC POSITION HERE:
+       - Placed on the right side alongside What We Offer
+       - Change translate(0px, 0px) for fine horizontal / vertical nudging */
+    #winterPaneWinter .winter-team-pic-figure {
+      position: relative;
+      margin: 0;
+      transform: translate(0px, 0px);
+      width: 100%;
       border: none !important;
       outline: none !important;
       box-shadow: none !important;
@@ -221,22 +251,23 @@
       z-index: 2;
     }
 
-    /* Matching Michroma.woff2 subheading and generous spacing for What We Offer */
+    /* Matching Michroma.woff2 subheading and generous spacing for What We Offer (left column) */
     #winterPaneWinter .winter-offer-section {
-      margin: 58px auto 0;
+      margin: 0;
       width: 100%;
-      max-width: 72ch;
-      padding: 0 12px;
+      max-width: none;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      align-items: flex-start;
+      text-align: left;
     }
 
     #winterPaneWinter .winter-sub-heading {
       position: relative;
       margin: 0;
       padding-bottom: 16px;
+      text-align: left;
       font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
       font-weight: 400;
       font-size: clamp(1.22rem, 1.9vw, 1.5rem);
@@ -252,31 +283,341 @@
       content: "";
       position: absolute;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 0;
+      transform: none;
       width: 140px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.38), transparent);
+      background: linear-gradient(90deg, rgba(214, 240, 255, 0.45), rgba(214, 240, 255, 0.15), transparent);
     }
 
     #winterPaneWinter .winter-offer-body {
-      margin: 30px auto 0;
+      margin: 28px 0 0;
       width: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       gap: 22px;
-      text-align: center;
+      text-align: left;
+    }
+
+    #winterPaneWinter .winter-offer-body p {
+      margin: 0;
+      max-width: none;
+      text-align: left;
+      text-wrap: pretty;
+    }
+
+    #winterPaneWinter .winter-offer-body p + p::before {
+      left: 0;
+      transform: none;
+      background: linear-gradient(90deg, rgba(196, 232, 255, 0.32), rgba(196, 232, 255, 0.1), transparent);
+    }
+
+    /* ==========================================================================
+       ACTIVE ROASTER — Borderless Editorial Roster Ledger & Live Sprites
+       ========================================================================== */
+    #winterPaneRoaster {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding-bottom: 84px;
+    }
+
+    #winterPaneRoaster .roaster-ledger-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px auto 8px;
+      padding: 0 8px 14px;
+      border-bottom: 1px solid rgba(214, 240, 255, 0.16);
+    }
+
+    #winterPaneRoaster .roaster-kicker {
+      font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(218, 238, 255, 0.58);
+    }
+
+    #winterPaneRoaster .roaster-total-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(226, 244, 255, 0.86);
+    }
+
+    #winterPaneRoaster .winter-roaster-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    #winterPaneRoaster .roaster-rank-group {
+      margin-top: 26px;
+    }
+
+    #winterPaneRoaster .roaster-rank-group:first-child {
+      margin-top: 10px;
+    }
+
+    #winterPaneRoaster .roaster-rank-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 8px 10px;
+    }
+
+    #winterPaneRoaster .roaster-rank-label {
+      font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(196, 232, 255, 0.62);
+      white-space: nowrap;
+    }
+
+    #winterPaneRoaster .roaster-rank-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(214, 240, 255, 0.2), transparent);
+    }
+
+    #winterPaneRoaster .roaster-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 36px 56px minmax(150px, 1.25fr) minmax(130px, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 13px 12px;
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 1px solid rgba(214, 240, 255, 0.08) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    #winterPaneRoaster .roaster-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 2px;
+      background: linear-gradient(180deg, transparent, rgba(214, 244, 255, 0.85), transparent);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #winterPaneRoaster .roaster-row:hover {
+      background: linear-gradient(90deg, rgba(196, 232, 255, 0.055), rgba(196, 232, 255, 0.015) 70%, transparent) !important;
+      transform: translateX(3px);
+    }
+
+    #winterPaneRoaster .roaster-row:hover::before {
+      opacity: 1;
+    }
+
+    #winterPaneRoaster .roaster-idx {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      color: rgba(214, 236, 255, 0.36);
+      text-align: left;
+      transition: color 0.25s ease;
+    }
+
+    #winterPaneRoaster .roaster-row:hover .roaster-idx {
+      color: rgba(226, 245, 255, 0.82);
+    }
+
+    #winterPaneRoaster .roaster-sprite-box {
+      position: relative;
+      width: 52px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #winterPaneRoaster .roaster-sprite-box img {
+      max-width: 50px;
+      max-height: 46px;
+      width: auto;
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    #winterPaneRoaster .roaster-row:hover .roaster-sprite-box img {
+      transform: translateY(-3px) scale(1.08);
+      filter:
+        drop-shadow(0 0 8px rgba(215, 244, 255, 0.65))
+        drop-shadow(0 0 18px rgba(135, 206, 255, 0.32));
+    }
+
+    #winterPaneRoaster .roaster-identity {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    #winterPaneRoaster .roaster-name {
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.05rem, 1.35vw, 1.24rem);
+      letter-spacing: 0.04em;
+      color: rgba(240, 249, 255, 0.94);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: text-shadow 0.25s ease, color 0.25s ease;
+    }
+
+    #winterPaneRoaster .roaster-row:hover .roaster-name {
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(196, 236, 255, 0.42);
+    }
+
+    #winterPaneRoaster .roaster-sub-meta {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+      color: rgba(214, 236, 255, 0.48);
+    }
+
+    #winterPaneRoaster .roaster-fav-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    #winterPaneRoaster .roaster-col-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.63rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(214, 236, 255, 0.36);
+    }
+
+    #winterPaneRoaster .roaster-col-val {
+      font-family: "IM Fell Double Pica", Georgia, serif;
+      font-size: 0.98rem;
+      color: rgba(226, 243, 255, 0.8);
+    }
+
+    #winterPaneRoaster .roaster-right-cluster {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      justify-content: flex-end;
+    }
+
+    #winterPaneRoaster .roaster-mini-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #winterPaneRoaster .roaster-mini-strip img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      opacity: 0.76;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #winterPaneRoaster .roaster-row:hover .roaster-mini-strip img {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    #winterPaneRoaster .roaster-count-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 84px;
+      justify-content: flex-end;
+    }
+
+    #winterPaneRoaster .roaster-count-num {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 1.48rem;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: rgba(238, 248, 255, 0.92);
+    }
+
+    #winterPaneRoaster .roaster-count-unit {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(214, 236, 255, 0.46);
+    }
+
+    @media (max-width: 820px) {
+      #winterPaneRoaster .roaster-row {
+        grid-template-columns: 28px 46px 1fr auto;
+        gap: 12px;
+      }
+      #winterPaneRoaster .roaster-fav-col,
+      #winterPaneRoaster .roaster-mini-strip {
+        display: none;
+      }
+    }
+
+    @media (max-width: 960px) {
+      #winterPaneWinter .winter-offer-row {
+        grid-template-columns: 1fr;
+        max-width: none;
+      }
+      #winterPaneWinter .winter-offer-section {
+        align-items: center;
+        text-align: center;
+      }
+      #winterPaneWinter .winter-sub-heading {
+        text-align: center;
+      }
+      #winterPaneWinter .winter-sub-heading::after {
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.38), transparent);
+      }
+      #winterPaneWinter .winter-offer-body {
+        align-items: center;
+        text-align: center;
+      }
+      #winterPaneWinter .winter-offer-body p {
+        margin: 0 auto;
+        text-align: center;
+      }
+      #winterPaneWinter .winter-offer-body p + p::before {
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, rgba(196, 232, 255, 0.26), transparent);
+      }
     }
 
     @media (max-width: 768px) {
       #winterPaneWinter .winter-lead-sub {
         white-space: normal;
-        max-width: 34ch;
+        max-width: none;
         line-height: 1.65;
       }
       #winterPaneWinter .winter-intro-italic,
-      #winterPaneWinter .winter-offer-section {
+      #winterPaneWinter .winter-offer-row {
         padding: 0 6px;
       }
     }
@@ -419,20 +760,32 @@
           <canvas class="winter-art-snow" id="winterArtSnow" aria-hidden="true"></canvas>
         </figure>
 
-        <section class="winter-offer-section" aria-label="What We Offer">
-          <h2 class="winter-sub-heading">What We Offer</h2>
-          <div class="winter-offer-body">
-            <p>
-              Team Winter brings a proven competitive track record to the table, proudly ranking in previous Officaly Shinywars. Beyond our placements, we focus on maintaining a chill, and drama-free atmosphere where everyone can enjoy both endgame progression and having a great time together.
-            </p>
-            <p>
-              We host regular team events, organized shiny hunts, and PvE activities, alongside an active Discord server and voice chat for hanging out.
-            </p>
-            <p>
-              You can also show off your shinys and track our collective progress towards Shiny Dex on our dedicated Team ShinyShowcase.
-            </p>
-          </div>
-        </section>
+        <div class="winter-offer-row">
+          <section class="winter-offer-section" aria-label="What We Offer">
+            <h2 class="winter-sub-heading">What We Offer</h2>
+            <div class="winter-offer-body">
+              <p>
+                Team Winter brings a proven competitive track record to the table, proudly ranking in previous Officaly Shinywars. Beyond our placements, we focus on maintaining a chill, and drama-free atmosphere where everyone can enjoy both endgame progression and having a great time together.
+              </p>
+              <p>
+                We host regular team events, organized shiny hunts, and PvE activities, alongside an active Discord server and voice chat for hanging out.
+              </p>
+              <p>
+                You can also show off your shinys and track our collective progress towards Shiny Dex on our dedicated Team ShinyShowcase.
+              </p>
+            </div>
+          </section>
+
+          <figure class="winter-team-pic-figure" id="winterTeamPicFigure">
+            <img
+              src="teampic.png"
+              alt="Team Winter"
+              class="winter-council-art"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </div>
       </article>
     </div>
 
@@ -442,6 +795,10 @@
         <h1 class="dex-hero-title">Active Roaster</h1>
         <div class="dex-hero-line"></div>
       </header>
+      <div class="roaster-ledger-head">
+        <span class="roaster-kicker">Team Winter [IM] · Member Directory</span>
+        <span class="roaster-total-pill" id="roasterTotalPill">0 Hunters · 0 Shinies</span>
+      </div>
       <div class="winter-roaster-grid" id="winterRoasterGrid"></div>
     </div>
 
@@ -849,9 +1206,6 @@
         .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;');
 
-      /* =====================================================================
-         BOUNTIES POSTER DATA & RENDERER
-         ===================================================================== */
       const FOSSIL_PHENO_ROTATION = [
         { dex: 138, label: 'Omanyte' },
         { dex: 140, label: 'Kabuto' },
@@ -1025,9 +1379,6 @@
 
       renderBountiesPoster();
 
-      /* =====================================================================
-         MONTHLY SHOWCASE LOG DATA & TABLE RENDERER
-         ===================================================================== */
       const DEFAULT_MONTHLY_LOG = [
         { member: 'Default', shinies: [{ dex: 131, name: 'Lapras' }, { dex: 183, name: 'Marill' }] },
         { member: 'Woken', shinies: [{ dex: 285, name: 'Shroomish' }, { dex: 447, name: 'Riolu' }, { dex: 72, name: 'Tentacool' }, { dex: 72, name: 'Tentacool' }, { dex: 72, name: 'Tentacool' }, { dex: 72, name: 'Tentacool' }, { dex: 211, name: 'Qwilfish' }] },
@@ -1118,9 +1469,6 @@
         }
       }, true);
 
-      /* =====================================================================
-         GLOBAL POKÉMMO CLOCK, SEASON & RANDOMIZED HUNT POOL ENGINE
-         ===================================================================== */
       const SEASONS_BY_UTC_MONTH = [
         'spring', 'summer', 'autumn', 'winter',
         'spring', 'summer', 'autumn', 'winter',
@@ -1754,9 +2102,6 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      /* =====================================================================
-         HUNT LEVEL HOVER — LAST 4 LEARNABLE MOVES AT ENCOUNTER LEVEL
-         ===================================================================== */
       const pokemonMovesCache = new Map();
       let hoveredLevelEl = null;
       let moveHoverRequestId = 0;
@@ -1897,9 +2242,6 @@
 
       window.addEventListener('scroll', hideMoveTooltip, { passive: true });
 
-      /* =====================================================================
-         PERSISTENT STORAGE + CONCURRENCY-LIMITED FETCH HELPERS
-         ===================================================================== */
       function readLocalCache(key) {
         try {
           const raw = localStorage.getItem(CACHE_PREFIX + key);
@@ -1928,9 +2270,6 @@
         return results;
       }
 
-      /* =====================================================================
-         OPTIMIZED SHINY DEX (SPECIES DEX · LINE DEX)
-         ===================================================================== */
       const DEX_TYPES = [
         { id: 'species', label: 'Species Dex' },
         { id: 'line', label: 'Line Dex' }
@@ -2307,9 +2646,6 @@
 
       window.addEventListener('scroll', hideOwnerTooltip, { passive: true });
 
-      /* =====================================================================
-         BOTTOM FOLLOWER ROAMING STRIP
-         ===================================================================== */
       const SHEET_STEPS = ['0%', '33.3333%', '66.6667%', '100%'];
       const DIR_ROW_Y = { down: '0%', left: '33.3333%', right: '66.6667%', up: '100%' };
       const FOLLOWER_GRAVITY = 360;
@@ -2689,9 +3025,6 @@
         initFollowerRoam(monthlyMons, 'monthlyFollowerStage');
       }
 
-      /* =====================================================================
-         GEN 5 SHINY SPARKLE HOVER FX
-         ===================================================================== */
       let activeSparkleCell = null;
       let sparkleAnchorDirty = false;
 
@@ -2846,9 +3179,6 @@
         }
       }
 
-      /* =====================================================================
-         AMBIENT SNOWFALL + SUBTLE DRIP + BURSTS
-         ===================================================================== */
       const snowCanvas = $('snowCanvas');
       const snowCtx = snowCanvas.getContext('2d', { alpha: true });
       let snowW = 0;
@@ -3079,7 +3409,6 @@
         }
       }
 
-      /* Localized extra snow effect specifically over the Winter Council Art image */
       const winterArtFigure = $('winterArtFigure');
       const winterArtSnow = $('winterArtSnow');
       const winterArtCtx = winterArtSnow ? winterArtSnow.getContext('2d', { alpha: true }) : null;
@@ -3290,9 +3619,6 @@
         }
       }
 
-      /* =====================================================================
-         REUSABLE RADIAL DIAL FACTORY (1:1 IDENTICAL THEME & PHYSICS)
-         ===================================================================== */
       function createRadialDialController({ navEl, imEl, wheelContainer, items, onSelect, isEnabled }) {
         wheelContainer.innerHTML = items.map(item => `
           <button type="button" class="wheel-item${item.default ? ' active' : ''}" data-cat="${escapeAttr(item.id)}">
@@ -3450,7 +3776,6 @@
         };
       }
 
-      /* Primary Radial Dial (Shinies Mode) */
       const mainDial = createRadialDialController({
         navEl: $('radialNav'),
         imEl: $('imMark'),
@@ -3468,9 +3793,6 @@
       activeCat = mainDial.getActiveCat() || 'all';
       applyFilter(false);
 
-      /* =====================================================================
-         WINTER SECTION & WINTER RADIAL DIAL (ACTIVE ROASTER · WINTER · HOW TO JOIN)
-         ===================================================================== */
       const WINTER_DIAL_ITEMS = [
         { id: 'active-roaster', label: 'Active Roaster' },
         { id: 'winter', label: 'Winter', default: true },
@@ -3482,31 +3804,117 @@
       const winterPanes = Array.from(document.querySelectorAll('.winter-pane'));
       let activeWinterTab = 'winter';
 
+      function getRankPriority(rankRaw) {
+        const r = String(rankRaw || '').toLowerCase();
+        if (r.includes('leader') || r.includes('founder') || r.includes('boss')) return 0;
+        if (r.includes('officer') || r.includes('admin') || r.includes('council') || r.includes('mod')) return 1;
+        if (r.includes('veteran') || r.includes('elite') || r.includes('senior')) return 2;
+        return 3;
+      }
+
       function renderWinterRoaster() {
         if (!winterRoasterGrid) return;
-        winterRoasterGrid.innerHTML = SHOWCASES.map(s => {
+        const totalShiniesAll = SHOWCASES.reduce((sum, s) => sum + ((s.shinies || []).length), 0);
+        const totalPill = $('roasterTotalPill');
+        if (totalPill) {
+          totalPill.textContent = `${SHOWCASES.length} Hunters · ${totalShiniesAll} Shinies`;
+        }
+
+        const enriched = SHOWCASES.map((s, originalIdx) => {
           const p = s.profile || {};
-          const shinies = s.shinies || [];
-          const bestMon = shinies.find(m => m.best) || shinies[0];
-          return `
-            <article class="winter-roaster-card">
-              <div class="winter-roaster-top">
-                ${bestMon ? `<img src="${GEN5_ANIM}${bestMon.dex}.gif" data-dex="${bestMon.dex}" alt="${escapeAttr(bestMon.name)}" loading="lazy" decoding="async" />` : ''}
-                <div>
-                  <h3 class="winter-roaster-name">${escapeAttr(s.member)}</h3>
-                  <span class="winter-roaster-rank">${escapeAttr(p.rank || 'Member')}</span>
+          const rankLabel = String(p.rank || 'Member').trim() || 'Member';
+          return {
+            s,
+            originalIdx,
+            rankLabel,
+            rankPriority: getRankPriority(rankLabel)
+          };
+        });
+
+        enriched.sort((a, b) => {
+          if (a.rankPriority !== b.rankPriority) return a.rankPriority - b.rankPriority;
+          const diff = (b.s.shinies || []).length - (a.s.shinies || []).length;
+          if (diff !== 0) return diff;
+          return a.originalIdx - b.originalIdx;
+        });
+
+        const groups = [];
+        const groupMap = new Map();
+        enriched.forEach(item => {
+          const key = item.rankLabel.toLowerCase();
+          let grp = groupMap.get(key);
+          if (!grp) {
+            grp = { label: item.rankLabel, items: [] };
+            groupMap.set(key, grp);
+            groups.push(grp);
+          }
+          grp.items.push(item.s);
+        });
+
+        let runningNumber = 0;
+        winterRoasterGrid.innerHTML = groups.map(grp => `
+          <div class="roaster-rank-group">
+            <div class="roaster-rank-divider">
+              <span class="roaster-rank-label">${escapeAttr(grp.label)}</span>
+              <span class="roaster-rank-line"></span>
+            </div>
+            ${grp.items.map(s => {
+              runningNumber += 1;
+              const p = s.profile || {};
+              const shinies = s.shinies || [];
+              const bestMon = shinies.find(m => m.best) || shinies[0];
+              const favShiny = p.favoriteShiny || p.favShiny || (bestMon ? bestMon.name : '—');
+              const joined = p.joined || '—';
+              const previewMons = shinies.slice(0, 4);
+              const idxCode = String(runningNumber).padStart(2, '0');
+              return `
+                <div class="roaster-row" data-member-idx="${escapeAttr(s.idx)}" role="button" tabindex="0" aria-label="View ${escapeAttr(s.member)} trainer profile">
+                  <span class="roaster-idx">${idxCode}</span>
+                  <div class="roaster-sprite-box">
+                    ${bestMon ? `<img src="${GEN5_ANIM}${bestMon.dex}.gif" data-dex="${bestMon.dex}" alt="${escapeAttr(bestMon.name)}" loading="lazy" decoding="async" />` : ''}
+                  </div>
+                  <div class="roaster-identity">
+                    <h3 class="roaster-name">${escapeAttr(s.member)}</h3>
+                    <span class="roaster-sub-meta">Joined ${escapeAttr(joined)}${p.discord || p.discordUser ? ` · ${escapeAttr(p.discord || p.discordUser)}` : ''}</span>
+                  </div>
+                  <div class="roaster-fav-col">
+                    <span class="roaster-col-label">Signature Shiny</span>
+                    <span class="roaster-col-val">${escapeAttr(favShiny)}</span>
+                  </div>
+                  <div class="roaster-right-cluster">
+                    <div class="roaster-mini-strip" aria-hidden="true">
+                      ${previewMons.map(m => `<img src="${GEN5_STATIC}${m.dex}.png" data-dex="${m.dex}" data-fallback="1" alt="" loading="lazy" decoding="async" />`).join('')}
+                    </div>
+                    <div class="roaster-count-readout">
+                      <span class="roaster-count-num">${shinies.length}</span>
+                      <span class="roaster-count-unit">Shinies</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div class="winter-roaster-meta">
-                <span>${shinies.length} Shinies</span>
-                <span>Joined ${escapeAttr(p.joined || '—')}</span>
-              </div>
-            </article>
-          `;
-        }).join('');
+              `;
+            }).join('')}
+          </div>
+        `).join('');
       }
 
       renderWinterRoaster();
+
+      if (winterRoasterGrid) {
+        const triggerRoasterMember = el => {
+          const row = el.closest('.roaster-row');
+          if (!row) return;
+          const targetIdx = row.dataset.memberIdx;
+          const matchingCard = cards.find(c => c.dataset.idx === targetIdx);
+          if (matchingCard) matchingCard.click();
+        };
+        winterRoasterGrid.addEventListener('click', e => triggerRoasterMember(e.target));
+        winterRoasterGrid.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            triggerRoasterMember(e.target);
+          }
+        });
+      }
 
       function initWinterBodyCharGlow() {
         const bodyContainers = document.querySelectorAll(
@@ -3693,9 +4101,6 @@
         langBtns.forEach(x => x.classList.toggle('active', x === btn));
       });
 
-      /* =====================================================================
-         DOUBLE-CLICK SPRITE IN SHINY DEX -> BEST HUNT LOCATION WINDOW
-         ===================================================================== */
       function getRowPeakRate(row) {
         const mult = row.isHorde ? 20 : 1;
         const vals = [row.mNum, row.dNum, row.nNum]
@@ -3745,6 +4150,27 @@
         return { speciesName: fallbackName, spots: [] };
       }
 
+      function attachBestSpotSideClose() {
+        const onSideClose = ev => {
+          if (!modal.classList.contains('open') || !modalCard.classList.contains('best-hunt-modal')) return;
+          if (ev.target === modal) {
+            modalCard.removeEventListener('click', onSideClose);
+            closeModal();
+            return;
+          }
+          if (ev.target === modalCard) {
+            const interactiveEl = ev.target.closest(
+              '.modal-head, .best-hunt-hero, .best-hunt-stats-grid, .best-hunt-dropdown-wrap, .follower-walker'
+            );
+            if (!interactiveEl) {
+              modalCard.removeEventListener('click', onSideClose);
+              closeModal();
+            }
+          }
+        };
+        modalCard.addEventListener('click', onSideClose);
+      }
+
       async function openBestHuntLocationWindow(dex, monName) {
         openModal(`
           <div class="modal-head">
@@ -3758,8 +4184,8 @@
           <div class="modal-follower-wrap">
             <div class="modal-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Follower"></div>
           </div>
-        `);
-        modalCard.classList.add('best-hunt-modal');
+        `, { bestSpotPage: true });
+        attachBestSpotSideClose();
         initFollowerRoam([{ dex: Number(dex), name: monName, best: false }], 'modalFollowerStage');
 
         const { speciesName, spots, viaEvoLine } = await findBestHuntLocationsForDex(dex, monName);
@@ -3784,8 +4210,8 @@
             <div class="modal-follower-wrap">
               <div class="modal-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Follower"></div>
             </div>
-          `);
-          modalCard.classList.add('best-hunt-modal');
+          `, { bestSpotPage: true });
+          attachBestSpotSideClose();
           initFollowerRoam([{ dex: Number(dex), name: speciesName, best: false }], 'modalFollowerStage');
           return;
         }
@@ -3864,8 +4290,8 @@
           <div class="modal-follower-wrap">
             <div class="modal-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Follower"></div>
           </div>
-        `);
-        modalCard.classList.add('best-hunt-modal');
+        `, { bestSpotPage: true });
+        attachBestSpotSideClose();
         initFollowerRoam([{ dex: Number(best.dex), name: best.name || speciesName, best: false }], 'modalFollowerStage');
 
         const dropdownWrap = $('bestHuntDropdown');
@@ -3895,10 +4321,12 @@
         hideOwnerTooltip();
         hideMoveTooltip();
         const isTc = Boolean(options.trainerCard);
+        const isBestSpot = Boolean(options.bestSpotPage);
         modal.classList.toggle('trainer-card-modal', isTc);
-        modalCard.classList.remove('best-hunt-modal');
+        modal.classList.toggle('best-spot-page-modal', isBestSpot);
+        modalCard.classList.toggle('best-hunt-modal', isBestSpot);
         modalCard.classList.toggle('trainer-card-shell', isTc);
-        const closeBtnHtml = isTc ? '' : `<button class="modal-close" id="closeModal" aria-label="Close">&times;</button>`;
+        const closeBtnHtml = (isTc || isBestSpot) ? '' : `<button class="modal-close" id="closeModal" aria-label="Close">&times;</button>`;
         modalCard.innerHTML = closeBtnHtml + html;
         modal.classList.add('open');
         const closeBtn = $('closeModal');
@@ -3908,8 +4336,8 @@
       function closeModal() {
         clearGen5Sparkles();
         stopFollowerRoam();
-        modal.classList.remove('open', 'trainer-card-modal');
-        modalCard.classList.remove('trainer-card-shell');
+        modal.classList.remove('open', 'trainer-card-modal', 'best-spot-page-modal');
+        modalCard.classList.remove('trainer-card-shell', 'best-hunt-modal');
         if (isBountiesMode) initBountyFollowerRoam();
         else if (isMonthlyMode) initMonthlyFollowerRoam();
       }
@@ -4189,9 +4617,6 @@
       updateClock();
       setInterval(updateClock, 1000);
 
-      /* =====================================================================
-         IM SECONDARY DRAWER — SMOOTH CURVED SLIDE-OUT + DRAG GESTURES
-         ===================================================================== */
       const IM_DRAWER_ITEMS = [
         {
           id: 'winter',
@@ -4402,7 +4827,6 @@
         }, 160);
       }
 
-      /* Left-edge & IM mark swipe-to-open gesture */
       let edgeDragPointerId = null;
       let edgeDragStartX = 0;
       let edgeDragStartY = 0;
@@ -4466,7 +4890,6 @@
       window.addEventListener('pointerup', endImDrawerOpenDrag);
       window.addEventListener('pointercancel', endImDrawerOpenDrag);
 
-      /* Drawer bulge handle & surface swipe-to-close gesture */
       let closeDragPointerId = null;
       let closeDragStartX = 0;
       let closeDragStartY = 0;
