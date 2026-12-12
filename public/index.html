@@ -718,6 +718,30 @@
 
 
 
+
+    /* Hide scrollbars on player cards & trainer card modal */
+    .card,
+    .card *,
+    .trophy-grid,
+    .modal.trainer-card-modal,
+    .modal-card.trainer-card-shell,
+    .tc-showcase-section,
+    .tc-showcase-grid {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    .card::-webkit-scrollbar,
+    .card *::-webkit-scrollbar,
+    .trophy-grid::-webkit-scrollbar,
+    .modal.trainer-card-modal::-webkit-scrollbar,
+    .modal-card.trainer-card-shell::-webkit-scrollbar,
+    .tc-showcase-section::-webkit-scrollbar,
+    .tc-showcase-grid::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
     /* ==========================================================================
        TRAINER CARD MODAL — Scrollable Page with PMD Sprites & Snow Floor at Bottom
        ========================================================================== */
@@ -731,13 +755,29 @@
     .modal-card.trainer-card-shell {
       display: flex !important;
       flex-direction: column !important;
+      width: 100% !important;
+      max-width: 100% !important;
       min-height: 100vh !important;
       min-height: 100dvh !important;
       height: auto !important;
       max-height: none !important;
-      overflow: visible !important;
-      margin: 0 auto !important;
+      overflow-x: hidden !important;
+      overflow-y: visible !important;
+      margin: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
       padding-bottom: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .modal-card.trainer-card-shell .tc-header,
+    .modal-card.trainer-card-shell .tc-stats-band,
+    .modal-card.trainer-card-shell .tc-showcase-section {
+      width: min(100%, 960px) !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding-left: clamp(16px, 4vw, 32px) !important;
+      padding-right: clamp(16px, 4vw, 32px) !important;
       box-sizing: border-box !important;
     }
 
@@ -748,7 +788,12 @@
     .modal-card.trainer-card-shell .tc-follower-wrap {
       margin-top: auto !important;
       padding-top: 44px;
-      width: 100%;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
       flex-shrink: 0;
       position: relative;
       z-index: 2;
@@ -757,9 +802,108 @@
     .modal-card.trainer-card-shell .tc-follower-stage {
       min-height: 92px;
       height: 92px;
-      width: 100%;
+      width: 100% !important;
+      max-width: 100% !important;
       position: relative;
       overflow: hidden;
+    }
+
+    .modal-card.trainer-card-shell .tc-follower-stage .snowground-terrain,
+    .bounty-follower-stage .snowground-terrain,
+    .modal-follower-stage .snowground-terrain {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100% !important;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    body.monthly-mode {
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    body.monthly-mode .monthly-stage {
+      flex: 1 0 auto !important;
+      min-height: 0 !important;
+      padding-bottom: 36px !important;
+    }
+
+    .bounty-follower-wrap,
+    .monthly-follower-wrap {
+      display: none;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      z-index: 5;
+    }
+
+    body.monthly-mode .monthly-follower-wrap {
+      margin-top: auto !important;
+      flex-shrink: 0 !important;
+      padding-top: 24px !important;
+    }
+
+    body.bounties-mode .bounty-follower-wrap,
+    body.monthly-mode .monthly-follower-wrap {
+      display: block !important;
+    }
+
+    .bounty-follower-stage {
+      position: relative;
+      width: 100%;
+      min-height: 92px;
+      height: 92px;
+      overflow: hidden;
+    }
+
+    .follower-actors-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .follower-walker {
+      position: absolute;
+      left: 0;
+      bottom: 18px;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    .follower-sprite {
+      display: block;
+      width: 56px;
+      height: 56px;
+      background-repeat: no-repeat;
+      background-size: 400% 400%;
+      background-position: 0% 0%;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+    }
+
+    .follower-walker.is-fallback img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
     }
 
     /* ==========================================================================
@@ -958,7 +1102,7 @@
        WINTER WARS — 3-Column Drag & Drop (Team Fire · Players · Team Ice) + Particles
        ========================================================================== */
     #eventsPaneWars {
-      max-width: 1220px !important;
+      max-width: 1460px !important;
       padding-top: 8px;
     }
 
@@ -967,8 +1111,8 @@
     }
 
     .ww-arena {
-      --ww-players-w: 270px;
-      --ww-arena-gap: clamp(18px, 2.4vw, 28px);
+      --ww-players-w: 300px;
+      --ww-arena-gap: clamp(20px, 2.6vw, 34px);
       display: flex;
       justify-content: center;
       align-items: stretch;
@@ -1006,10 +1150,10 @@
     /* Locked exact width on Team Fire & Team Ice — never shrinks or grows regardless of Players state */
     .ww-col-fire,
     .ww-col-ice {
-      flex: 0 0 320px !important;
-      width: 320px !important;
-      min-width: 320px !important;
-      max-width: 320px !important;
+      flex: 0 0 410px !important;
+      width: 410px !important;
+      min-width: 410px !important;
+      max-width: 410px !important;
     }
 
     /* Team Fire Column — Vibrant Popping Crimson-Red Tone */
@@ -1314,60 +1458,6 @@
       animation: wwMemberPtsPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .ww-player-add-btn {
-      width: 20px;
-      height: 20px;
-      padding: 0;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      transition:
-        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease;
-    }
-
-    .ww-player-add-btn svg {
-      width: 10px;
-      height: 10px;
-      display: block;
-    }
-
-    .ww-col-fire .ww-player-add-btn {
-      border: 1px solid rgba(255, 92, 112, 0.38);
-      background: rgba(255, 42, 68, 0.18);
-      color: #ff9aa6;
-    }
-
-    .ww-col-fire .ww-player-add-btn:hover {
-      background: rgba(255, 42, 68, 0.36);
-      border-color: rgba(255, 130, 146, 0.72);
-      color: #ffffff;
-      transform: scale(1.16) rotate(90deg);
-    }
-
-    .ww-col-ice .ww-player-add-btn {
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      background: rgba(255, 255, 255, 0.14);
-      color: #e6f7ff;
-    }
-
-    .ww-col-ice .ww-player-add-btn:hover {
-      background: rgba(255, 255, 255, 0.30);
-      border-color: rgba(255, 255, 255, 0.76);
-      color: #ffffff;
-      transform: scale(1.16) rotate(90deg);
-    }
-
-    .ww-player-add-btn:active {
-      transform: scale(0.92) !important;
-    }
-
     .ww-member-delta {
       position: absolute;
       right: 12px;
@@ -1579,7 +1669,203 @@
       background: color-mix(in srgb, var(--ink, #f4f9ff) 10%, transparent);
     }
 
-    @media (max-width: 980px) {
+
+    /* ==========================================================================
+       WINTER WARS — Shiny Log Section Below Teams (Split Fire & Air/Ice, Borderless)
+       ========================================================================== */
+    .ww-shiny-log-wrap {
+      margin: 64px auto 0;
+      width: min(100%, 940px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ww-shiny-log-hero {
+      margin-bottom: 26px !important;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ww-shiny-log-subhead {
+      position: relative;
+      margin: 0 auto;
+      padding-bottom: 14px;
+      text-align: center;
+      font-family: 'Lower_case', "MichromaLocal", "Michroma", "Plus Jakarta Sans", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.08rem, 1.65vw, 1.32rem);
+      line-height: 1.42;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(232, 246, 255, 0.94);
+      text-shadow:
+        0 0 18px rgba(185, 228, 255, 0.28),
+        0 0 34px rgba(130, 198, 255, 0.14);
+    }
+
+    .ww-shiny-log-subhead::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.45), transparent);
+    }
+
+    .ww-shiny-log-split {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(20px, 3vw, 44px);
+      align-items: start;
+    }
+
+    .ww-shiny-log-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0;
+    }
+
+    .ww-shiny-log-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ww-shiny-log-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 4px;
+      background: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .ww-shiny-log-list:hover .ww-shiny-log-row {
+      opacity: 0.56;
+    }
+
+    .ww-shiny-log-list .ww-shiny-log-row:hover {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+
+    .ww-shiny-log-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ww-shiny-log-sprite {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    .ww-shiny-log-player {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      font-size: 0.96rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .ww-shiny-log-mon {
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: 1.02rem;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .ww-shiny-log-pts {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      padding: 0 !important;
+      background: none !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Team Fire side — crimson-red font color across player and pokemon */
+    .ww-shiny-log-col.team-fire .ww-shiny-log-player,
+    .ww-shiny-log-col.team-fire .ww-shiny-log-mon {
+      color: #ff4d63;
+      text-shadow: 0 0 12px rgba(255, 56, 82, 0.52);
+    }
+
+    /* Team Air / Ice side — crisp ice-white font color across player and pokemon */
+    .ww-shiny-log-col.team-ice .ww-shiny-log-player,
+    .ww-shiny-log-col.team-ice .ww-shiny-log-mon {
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(175, 232, 255, 0.52);
+    }
+
+    /* Match + points colour to the team the player is in */
+    .ww-shiny-log-col.team-fire .ww-shiny-log-pts {
+      color: #ff4d63;
+      text-shadow: 0 0 12px rgba(255, 56, 82, 0.52);
+    }
+
+    .ww-shiny-log-col.team-ice .ww-shiny-log-pts {
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(175, 232, 255, 0.52);
+    }
+
+    .ww-shiny-log-empty {
+      padding: 12px 4px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.42;
+    }
+
+    .ww-shiny-log-col.team-fire .ww-shiny-log-empty {
+      color: #ff4d63;
+    }
+
+    .ww-shiny-log-col.team-ice .ww-shiny-log-empty {
+      color: #ffffff;
+    }
+
+    @media (max-width: 720px) {
+      .ww-shiny-log-split {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+    }
+
+    @media (max-width: 1180px) {
       .ww-arena,
       .ww-arena.players-collapsed {
         flex-direction: column;
@@ -1589,13 +1875,13 @@
       .ww-col-fire,
       .ww-col-ice {
         flex: 0 0 auto !important;
-        width: 320px !important;
-        min-width: 320px !important;
-        max-width: 320px !important;
+        width: min(92vw, 410px) !important;
+        min-width: 0 !important;
+        max-width: 410px !important;
       }
       .ww-col-players {
         flex: 0 0 auto;
-        width: 270px;
+        width: min(88vw, 300px);
       }
       .ww-arena.players-collapsed .ww-col-fire,
       .ww-arena.players-collapsed .ww-col-ice {
@@ -1743,7 +2029,7 @@
     }
 
     .ww-rules-header {
-      width: min(100%, 960px);
+      width: min(100%, 1120px);
       text-align: center;
       padding-bottom: 34px;
       margin-bottom: 48px;
@@ -1768,7 +2054,10 @@
       font-size: clamp(2.1rem, 3.8vw, 3.2rem);
       letter-spacing: 0.03em;
       color: var(--ink, #f4f9ff);
-      text-shadow: 0 4px 20px rgba(139, 224, 255, 0.12);
+      text-shadow:
+        0 0 18px rgba(139, 224, 255, 0.55),
+        0 0 36px rgba(110, 200, 255, 0.32),
+        0 4px 20px rgba(139, 224, 255, 0.22);
     }
 
     .ww-rules-date-pill {
@@ -1782,7 +2071,7 @@
     }
 
     .ww-rules-grid {
-      width: min(100%, 980px);
+      width: min(100%, 1140px);
       display: flex;
       flex-direction: column;
       gap: 56px;
@@ -1888,10 +2177,13 @@
 
     .ww-pts-val {
       font-family: "JetBrains Mono", monospace;
-      font-weight: 500;
+      font-weight: 600;
       font-size: 0.84rem;
       letter-spacing: 0.08em;
-      color: #a5e6ff;
+      color: #ffd86b;
+      text-shadow:
+        0 0 10px rgba(255, 214, 102, 0.55),
+        0 0 18px rgba(245, 180, 48, 0.32);
       white-space: nowrap;
     }
 
@@ -1959,6 +2251,71 @@
     .ww-captain-chip.ice {
       color: #ffffff;
       text-shadow: 0 0 16px rgba(185, 232, 255, 0.5);
+    }
+
+    .ww-rules-footer-action {
+      margin-top: 8px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .ww-original-post-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 26px;
+      border-radius: 12px;
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 500;
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.88;
+      cursor: pointer;
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.26s ease,
+        text-shadow 0.26s ease;
+    }
+
+    .ww-original-post-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 6.5%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .ww-original-post-btn:hover {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.022);
+      text-shadow: 0 0 14px color-mix(in srgb, var(--ink, #f4f9ff) 28%, transparent);
+    }
+
+    .ww-original-post-btn:hover::before {
+      opacity: 1;
+    }
+
+    .ww-original-post-btn > span {
+      position: relative;
+      z-index: 1;
     }
 
     @media (max-width: 680px) {
@@ -2553,12 +2910,12 @@
     <header class="top-bar">
       <a href="#" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">Winter</a>
       <div class="view-switch flex items-center gap-3">
-        <button class="icon-btn active rounded" id="viewReel" title="Horizontal Reel" aria-label="Horizontal Reel">
+        <button class="icon-btn active rounded" id="viewReel" aria-label="Horizontal Reel">
           <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="1" y="1" width="10" height="10" rx="1" /><line x1="14" y1="1" x2="14" y2="11" />
           </svg>
         </button>
-        <button class="icon-btn rounded" id="viewGrid" title="Vertical Stack View" aria-label="Vertical Stack View">
+        <button class="icon-btn rounded" id="viewGrid" aria-label="Vertical Stack View">
           <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="1" y="1" width="12" height="6.5" rx="1" />
             <line x1="1" y1="11" x2="13" y2="11" />
@@ -2570,8 +2927,8 @@
       <div class="ww-top-scoreboard" id="wwTopScoreboard" aria-label="Winter Wars Live Score">
         <div class="ww-score-side fire">
           <div class="ww-score-controls">
-            <button type="button" class="ww-score-btn" data-score-team="fire" data-score-delta="1" title="Add +1 point to Team Fire">+1</button>
-            <button type="button" class="ww-score-btn" data-score-team="fire" data-score-delta="5" title="Add +5 points to Team Fire">+5</button>
+            <button type="button" class="ww-score-btn" data-score-team="fire" data-score-delta="1">+1</button>
+            <button type="button" class="ww-score-btn" data-score-team="fire" data-score-delta="5">+5</button>
           </div>
           <span class="ww-score-team-tag">Fire</span>
           <div class="ww-score-num-wrap" id="wwFireScoreWrap">
@@ -2587,8 +2944,8 @@
           </div>
           <span class="ww-score-team-tag">Ice</span>
           <div class="ww-score-controls">
-            <button type="button" class="ww-score-btn" data-score-team="ice" data-score-delta="1" title="Add +1 point to Team Ice">+1</button>
-            <button type="button" class="ww-score-btn" data-score-team="ice" data-score-delta="5" title="Add +5 points to Team Ice">+5</button>
+            <button type="button" class="ww-score-btn" data-score-team="ice" data-score-delta="1">+1</button>
+            <button type="button" class="ww-score-btn" data-score-team="ice" data-score-delta="5">+5</button>
           </div>
         </div>
       </div>
@@ -2606,7 +2963,7 @@
       <div class="right-hud flex items-center gap-4">
         <div class="theme-wrap" id="themeWrap">
           <div class="theme-menu backdrop-blur-md" id="themeMenu" role="menu"></div>
-          <button class="theme-trigger" id="themeBtn" title="Left-click: cycle · Right-click: menu">
+          <button class="theme-trigger" id="themeBtn">
             <span class="theme-dot"></span>
             <span id="themeName">Dark</span>
           </button>
@@ -2624,7 +2981,7 @@
             <button class="dex-opt active" data-d="species"><span class="dex-opt-dot"></span>Species Dex</button>
             <button class="dex-opt" data-d="line"><span class="dex-opt-dot"></span>Line Dex</button>
           </div>
-          <button class="dex-trigger" id="dexBtn" title="Left-click: cycle · Right-click: menu">
+          <button class="dex-trigger" id="dexBtn">
             <span class="dex-dot"></span>
             <span id="dexName">Species Dex</span>
           </button>
@@ -2670,7 +3027,7 @@
       />
     </svg>
 
-    <button type="button" class="im-drawer-bulge-handle" id="imDrawerClose" title="Close IM Menu" aria-label="Close IM Menu">
+    <button type="button" class="im-drawer-bulge-handle" id="imDrawerClose" aria-label="Close IM Menu">
       I<span class="rot-m">M</span>
     </button>
 
@@ -2786,44 +3143,22 @@
 
   <!-- Team Events Section (Controlled by Events Radial Dial: Archive, Upcoming, Winter Wars) -->
   <section class="events-stage" id="eventsStage" aria-label="Team Events">
-    <!-- Tab: Archive (All Old Team Events Scrolling Down) -->
+    <!-- Tab: Archive -->
     <div class="events-pane" id="eventsPaneArchive" data-events-pane="archive">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Archive</h1>
         <div class="dex-hero-line"></div>
       </header>
-      <div class="events-sub-meta">
-        <span id="archiveEventCount">Past Team Events</span>
-        <span class="events-meta-dot" aria-hidden="true"></span>
-        <span>Chronological Log</span>
-      </div>
       <div class="archive-events-list" id="archiveEventsList"></div>
     </div>
 
-    <!-- Tab: Upcoming (Default Active Tab — Latest Event Featured + Future Events Below) -->
+    <!-- Tab: Upcoming -->
     <div class="events-pane active" id="eventsPaneUpcoming" data-events-pane="upcoming">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Upcoming</h1>
         <div class="dex-hero-line"></div>
       </header>
-      <div class="events-sub-meta">
-        <span>Team Winter Schedule</span>
-        <span class="events-meta-dot" aria-hidden="true"></span>
-        <span>GMT / UTC</span>
-      </div>
-
-      <div class="upcoming-latest-label">
-        <span class="upcoming-label-line" aria-hidden="true"></span>
-        <span>Latest Event</span>
-        <span class="upcoming-label-line" aria-hidden="true"></span>
-      </div>
       <div id="upcomingLatestSlot"></div>
-
-      <div class="upcoming-future-label">
-        <span class="upcoming-label-line" aria-hidden="true"></span>
-        <span>Future Events</span>
-        <span class="upcoming-label-line" aria-hidden="true"></span>
-      </div>
       <div class="upcoming-future-list" id="upcomingFutureList"></div>
     </div>
 
@@ -2868,6 +3203,21 @@
       <div class="ww-controls-bar" id="wwControlsBar">
         <button type="button" class="ww-reset-btn" id="wwResetBtn">Reset Rosters</button>
       </div>
+
+      <!-- Shiny Log Section Below Teams -->
+      <section class="ww-shiny-log-wrap" aria-label="Winter Wars Shiny Log">
+        <header class="ww-shiny-log-hero">
+          <h2 class="ww-shiny-log-subhead">Shiny Log</h2>
+        </header>
+        <div class="ww-shiny-log-split">
+          <div class="ww-shiny-log-col team-fire" aria-label="Team Fire Shiny Log">
+            <div class="ww-shiny-log-list" id="wwShinyLogFireList"></div>
+          </div>
+          <div class="ww-shiny-log-col team-ice" aria-label="Team Air Shiny Log">
+            <div class="ww-shiny-log-list" id="wwShinyLogIceList"></div>
+          </div>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -2988,11 +3338,11 @@
             <circle cx="7" cy="7" r="5.2"></circle><line x1="11" y1="11" x2="14.5" y2="14.5"></line>
           </svg>
           <input type="text" class="hunt-search-input" id="huntPokemonSearch" placeholder="Search" autocomplete="off" spellcheck="false" />
-          <button type="button" class="hunt-search-clear" id="huntSearchClear" title="Clear search" aria-label="Clear search">&times;</button>
+          <button type="button" class="hunt-search-clear" id="huntSearchClear" aria-label="Clear search">&times;</button>
         </label>
 
         <div class="hunt-top-center">
-          <button type="button" class="hunt-pill" id="huntShuffleBtn" title="Shuffle random routes from active filters">↻ Shuffle</button>
+          <button type="button" class="hunt-pill" id="huntShuffleBtn">↻ Shuffle</button>
         </div>
 
         <div class="hunt-live-clock-pill" id="huntLiveClock">
@@ -3006,7 +3356,7 @@
 
       <div class="hunt-toolbar-filters">
         <div class="hunt-filter-group" id="huntFavFilterGroup">
-          <button type="button" class="hunt-pill hunt-fav-filter-btn" id="huntFavFilterBtn" title="Show starred favorite hunts">★ Fav</button>
+          <button type="button" class="hunt-pill hunt-fav-filter-btn" id="huntFavFilterBtn">★ Fav</button>
         </div>
 
         <div class="hunt-filter-group" id="huntTypePills">
@@ -3181,7 +3531,7 @@
         { x:  24, y:  20, sz: 12, del: 0.90, dur: 1.05 }
       ];
 
-      const BEST_STAR_BADGE = `<span class="best-star-badge" title="Best Shiny" aria-label="Best Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
+      const BEST_STAR_BADGE = `<span class="best-star-badge" aria-label="Best Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
 
       const createSnowgroundSvg = (prefix) => `
         <svg class="snowground-terrain" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true">
@@ -3368,7 +3718,7 @@
               img.dataset.dex = String(item.dex);
               img.src = getPrimarySpriteUrl(item.dex);
               img.alt = item.label;
-              stage.title = `${target.name} (${item.label})`;
+
               img.classList.remove('bounty-cycle-fade');
             }, 180);
           });
@@ -3385,9 +3735,9 @@
           const stageTitle = Array.isArray(b.rotation) && b.rotation.length ? `${cleanName} (${initialMon.label})` : cleanName;
           return `
             <article class="bounty-card${b.featured ? ' featured' : ''}${isFav ? ' is-fav' : ''}" data-bounty-key="${escapeAttr(favKey)}">
-              <button type="button" class="bounty-fav-btn${isFav ? ' active' : ''}" data-bounty-fav="${escapeAttr(favKey)}" title="${isFav ? 'Unfavorite bounty' : 'Favorite bounty'}" aria-label="Favorite bounty">${isFav ? '★' : '☆'}</button>
+              <button type="button" class="bounty-fav-btn${isFav ? ' active' : ''}" data-bounty-fav="${escapeAttr(favKey)}" aria-label="Favorite bounty">${isFav ? '★' : '☆'}</button>
               <span class="bounty-tier-tag">${escapeAttr(b.tier || 'Team Bounty')}</span>
-              <div class="bounty-sprite-stage trophy-cell" data-bounty-idx="${idx}" title="${escapeAttr(stageTitle)}">
+              <div class="bounty-sprite-stage trophy-cell" data-bounty-idx="${idx}">
                 <img src="${getPrimarySpriteUrl(initialMon.dex)}" data-dex="${initialMon.dex}" alt="${escapeAttr(initialMon.label)}" loading="lazy" decoding="async" />
               </div>
               <h3 class="bounty-target-name">${escapeAttr(cleanName)}</h3>
@@ -3414,13 +3764,13 @@
           favoriteBountyKeys.delete(key);
           favBtn.classList.remove('active');
           favBtn.textContent = '☆';
-          favBtn.title = 'Favorite bounty';
+
           card.classList.remove('is-fav');
         } else {
           favoriteBountyKeys.add(key);
           favBtn.classList.add('active');
           favBtn.textContent = '★';
-          favBtn.title = 'Unfavorite bounty';
+
           card.classList.add('is-fav');
           spawnCardSnowBurst(card.getBoundingClientRect(), 1.0);
         }
@@ -3459,7 +3809,7 @@
               <span class="monthly-member-name">${escapeAttr(entry.member)}</span>
               <div class="monthly-shinies-strip">
                 ${list.map(mon => `
-                  <div class="monthly-shiny-item trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="Shiny ${escapeAttr(mon.name)}">
+                  <div class="monthly-shiny-item trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
                     <img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />
                   </div>
                 `).join('')}
@@ -3497,7 +3847,7 @@
             </header>
             <div class="trophy-grid">
               ${(s.shinies || []).map(mon => `
-                <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
+                <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
                   ${renderSpriteImg(mon)}
                   <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
                 </div>
@@ -3999,7 +4349,7 @@
                         <td>
                           <div class="hunt-mon-cell">
                             <img class="hunt-mon-sprite" src="${GEN5_STATIC}${row.dex}.png" data-dex="${row.dex}" data-fallback="1" alt="${escapeAttr(row.name)}" loading="lazy" decoding="async" />
-                            <button type="button" class="hunt-star-btn ${isFav ? 'active' : ''}" data-fav-id="${escapeAttr(row.id)}" title="${isFav ? 'Unstar hunt' : 'Star hunt'}" aria-label="Star hunt">
+                            <button type="button" class="hunt-star-btn ${isFav ? 'active' : ''}" data-fav-id="${escapeAttr(row.id)}" aria-label="Star hunt">
                               ${isFav ? '★' : '☆'}
                             </button>
                             <span class="hunt-mon-name">${escapeAttr(row.name)}</span>
@@ -4522,6 +4872,7 @@
           img.alt = `Shiny #${dex}`;
           img.loading = 'lazy';
           img.decoding = 'async';
+          upgradeSpriteToAnim(img);
           card.appendChild(img);
 
           frag.appendChild(card);
@@ -4677,9 +5028,6 @@
         hideMoveTooltip();
         hoveredDexCard = card;
 
-        const dexImg = card.querySelector('img');
-        if (dexImg) upgradeSpriteToAnim(dexImg);
-
         const dex = Number(card.dataset.dex);
         if (card.classList.contains('uncaught') && ACTIVE_BOUNTY_BY_DEX.has(dex)) {
           showBountyTooltipForCard(card, ACTIVE_BOUNTY_BY_DEX.get(dex));
@@ -4711,7 +5059,8 @@
 
       let followerActors = [];
       let followerResizeObserver = null;
-      const MISSING_SHEETS_CACHE_KEY = 'winter_missing_sheets_v1';
+      const MISSING_SHEETS_CACHE_KEY = 'winter_missing_sheets_v2';
+      try { localStorage.removeItem('winter_missing_sheets_v1'); } catch (_) {}
       const missingSheetDexSet = new Set((() => {
         try {
           const raw = localStorage.getItem(MISSING_SHEETS_CACHE_KEY);
@@ -4882,13 +5231,22 @@
       }
 
       function resolveFollowerSheetCandidates(dex) {
-        const d = String(dex);
-        const suffixes = ['-b-s.png', '_1-b-s.png', '_2-b-s.png', '-m-s.png', '-f-s.png', '-b-n.png', '_1-b-n.png', '_2-b-n.png', '-m-n.png', '-f-n.png'];
+        const d = String(Number(dex) || dex);
+        const padded3 = d.padStart(3, '0');
+        const padded4 = d.padStart(4, '0');
+        const ids = Array.from(new Set([d, padded3, padded4]));
+        const suffixes = [
+          '-b-s.png', '_1-b-s.png', '_2-b-s.png', '-m-s.png', '-f-s.png',
+          '-b-n.png', '_1-b-n.png', '_2-b-n.png', '-m-n.png', '-f-n.png',
+          '-s.png', '.png'
+        ];
         const urls = [];
         for (let s = 0; s < suffixes.length; s++) {
           for (let f = 0; f < FOLLOWER_SPRITES_DIRS.length; f++) {
             const dir = FOLLOWER_SPRITES_DIRS[f].replace(/\/?$/, '/');
-            urls.push(`${dir}${d}${suffixes[s]}`);
+            for (let k = 0; k < ids.length; k++) {
+              urls.push(`${dir}${ids[k]}${suffixes[s]}`);
+            }
           }
         }
         return urls;
@@ -4959,7 +5317,7 @@
             ${shinies.map((mon, idx) => {
               const initialUrl = resolvedSheetUrlByDex.get(String(mon.dex)) || `${primaryDir}${mon.dex}-b-s.png`;
               return `
-                <div class="follower-walker" data-walker-idx="${idx}" title="${escapeAttr(mon.name)}">
+                <div class="follower-walker" data-walker-idx="${idx}">
                   ${mon.best ? BEST_STAR_BADGE : ''}
                   <span
                     class="follower-sprite"
@@ -4973,7 +5331,7 @@
           </div>
         `;
 
-        const stageW = stageEl.clientWidth || 720;
+        const stageW = stageEl.clientWidth || window.innerWidth || 720;
         const walkerEls = Array.from(stageEl.querySelectorAll('.follower-walker'));
         const actorsByDex = new Map();
 
@@ -5041,6 +5399,8 @@
 
         actorsByDex.forEach((entries, dexKey) => probeFollowerSheetChain(dexKey, entries));
 
+        requestAnimationFrame(() => syncFollowerBounds(stageEl));
+
         if (typeof ResizeObserver !== 'undefined') {
           followerResizeObserver = new ResizeObserver(() => syncFollowerBounds(stageEl));
           followerResizeObserver.observe(stageEl);
@@ -5055,18 +5415,22 @@
           if (Array.isArray(b.rotation) && b.rotation.length) {
             for (let j = 0; j < b.rotation.length; j++) {
               const r = b.rotation[j];
-              if (!seenDex.has(r.dex)) {
-                seenDex.add(r.dex);
-                bountyMons.push({ dex: r.dex, name: r.label, best: false });
+              const rDex = Number(r.dex);
+              if (rDex && !seenDex.has(rDex)) {
+                seenDex.add(rDex);
+                bountyMons.push({ dex: rDex, name: r.label, best: false });
               }
             }
-          } else if (b.dex && !seenDex.has(b.dex)) {
-            seenDex.add(b.dex);
-            bountyMons.push({
-              dex: b.dex,
-              name: String(b.name || '').replace(/^shiny\s+/i, '').trim(),
-              best: Boolean(b.featured)
-            });
+          } else {
+            const bDex = Number(b.dex);
+            if (bDex && !seenDex.has(bDex)) {
+              seenDex.add(bDex);
+              bountyMons.push({
+                dex: bDex,
+                name: String(b.name || '').replace(/^shiny\s+/i, '').trim(),
+                best: Boolean(b.featured)
+              });
+            }
           }
         }
         initFollowerRoam(bountyMons, 'bountyFollowerStage');
@@ -5078,7 +5442,8 @@
           const list = Array.isArray(MONTHLY_LOG[i].shinies) ? MONTHLY_LOG[i].shinies : [];
           for (let j = 0; j < list.length; j++) {
             const m = list[j];
-            if (m && m.dex) monthlyMons.push({ dex: Number(m.dex), name: m.name || `#${m.dex}`, best: false });
+            const mDex = Number(m && m.dex);
+            if (mDex) monthlyMons.push({ dex: mDex, name: m.name || `#${mDex}`, best: false });
           }
         }
         initFollowerRoam(monthlyMons, 'monthlyFollowerStage');
@@ -6460,7 +6825,7 @@
             <div class="tc-showcase-kicker">SHINY SHOWCASE</div>
             <div class="tc-showcase-grid">
               ${shinies.map(mon => `
-                <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
+                <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
                   ${renderSpriteImg(mon)}
                   <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
                 </div>
@@ -6639,10 +7004,6 @@
 
       $('openInfo').addEventListener('click', () => {
         openModal(`
-          <div class="ww-rules-close-bar">
-            <button type="button" class="ww-rules-back-btn" id="wwRulesBackBtn">&larr; Back to Winter Wars</button>
-          </div>
-
           <header class="ww-rules-header">
             <span class="ww-rules-kicker">Team Winter [IM] &middot; Official Event</span>
             <h1 class="ww-rules-title">Winter Wars &middot; Rules &amp; Details</h1>
@@ -6651,7 +7012,7 @@
 
           <div class="ww-rules-grid">
             <section class="ww-rules-block">
-              <h2 class="ww-rules-sec-title">Event Overview &amp; Registration</h2>
+              <h2 class="ww-rules-sec-title">Event Details &amp; Registration</h2>
               <div class="ww-rules-prose">
                 <ul class="ww-rules-list">
                   <li><strong>Schedule:</strong> Runs for nine full days from <strong>December 15, 2026 at 00:00 AM EST</strong> through <strong>December 23, 2026 at 11:59 PM EST</strong>, with official team drafts held prior to kickoff.</li>
@@ -6695,7 +7056,7 @@
             </div>
 
             <section class="ww-rules-block">
-              <h2 class="ww-rules-sec-title">Scoring Clarifications</h2>
+              <h2 class="ww-rules-sec-title">Note</h2>
               <div class="ww-rules-prose">
                 <ul class="ww-rules-list">
                   <li><strong>Standard Fishing, Honey Tree &amp; Headbutt:</strong> Scored as <strong>Single Encounters</strong> plus their applicable bonus modifier.</li>
@@ -6708,24 +7069,12 @@
             </section>
 
             <section class="ww-rules-block">
-              <h2 class="ww-rules-sec-title">Prize Pool &amp; Community Donations</h2>
+              <h2 class="ww-rules-sec-title">Prize Pool</h2>
               <div class="ww-rules-prose">
                 <ul class="ww-rules-list">
-                  <li><strong>Winning Team Split:</strong> The winning roster divides the entire combined pool of player entry fees and community donations, scaling with total war sign-ups.</li>
+                  <li><strong>Winning Team Split:</strong> The winning roster divides the entire combined pool of player entry fees, scaling with total war sign-ups.</li>
                   <li><strong>Individual MVP Awards:</strong> Two MVPs&mdash;<strong>Most Shinies</strong> and <strong>Most Points</strong>&mdash;each earn <strong>5,000,000 Pok&eacute;yen</strong> plus an equal split of Woken&rsquo;s 20 Shiny Charms.</li>
-                  <li><strong>How to Donate:</strong> Send an in-game mail to <strong>&ldquo;ImABank&rdquo;</strong> with the subject line <strong>&ldquo;War Donation&rdquo;</strong>.</li>
                 </ul>
-              </div>
-              <div class="ww-donator-grid">
-                <div class="ww-donator-item"><span>Default</span><span class="ww-donator-amt">30,000,000 Pok&eacute;yen</span></div>
-                <div class="ww-donator-item"><span>Woken</span><span class="ww-donator-amt">2,250,000 Pok&eacute;yen + 20 Charms</span></div>
-                <div class="ww-donator-item"><span>Velenosk</span><span class="ww-donator-amt">2,000,000 Pok&eacute;yen</span></div>
-                <div class="ww-donator-item"><span>Shini</span><span class="ww-donator-amt">1,000 RP + 30 Myst Balls &rsquo;24</span></div>
-                <div class="ww-donator-item"><span>Fellanred</span><span class="ww-donator-amt">1,000,000 Pok&eacute;yen</span></div>
-                <div class="ww-donator-item"><span>Koekiee</span><span class="ww-donator-amt">1,000,000 Pok&eacute;yen</span></div>
-                <div class="ww-donator-item"><span>Crying</span><span class="ww-donator-amt">1,000 RP</span></div>
-                <div class="ww-donator-item"><span>Kengzol</span><span class="ww-donator-amt">500 RP</span></div>
-                <div class="ww-donator-item"><span>CuteCorvino</span><span class="ww-donator-amt">250,000 Pok&eacute;yen</span></div>
               </div>
             </section>
 
@@ -6736,11 +7085,31 @@
                 <span class="ww-captain-chip ice">&#9813; Brownie &middot; Team Ice</span>
               </div>
             </section>
+
+            <div class="ww-rules-footer-action">
+              <a
+                href="https://forums.pokemmo.com/index.php?/topic/202056-winter-wars-first-edition/#comment-2253211"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ww-original-post-btn"
+              ><span>Original Post</span></a>
+            </div>
           </div>
         `, { rulesModal: true });
 
-        const backBtn = $('wwRulesBackBtn');
-        if (backBtn) backBtn.addEventListener('click', closeModal, { once: true });
+        const onRulesOutsideClick = ev => {
+          if (!modal.classList.contains('open') || !modalCard.classList.contains('ww-rules-modal')) return;
+          const clickedTextOrAction = ev.target.closest(
+            '.ww-rules-header, .ww-rules-block, .ww-rules-close-bar, a, button'
+          );
+          if (!clickedTextOrAction) {
+            modalCard.removeEventListener('click', onRulesOutsideClick);
+            closeModal();
+          }
+        };
+        modalCard.addEventListener('click', onRulesOutsideClick);
+
+
       });
 
       modal.addEventListener('click', e => {
@@ -6802,7 +7171,7 @@
           idx: '04',
           title: 'Useful Tools',
           sub: 'Work in progress',
-          desc: 'Team utilities, encounter calculators, and shiny hunting tools are currently in development.'
+          desc: ''
         },
         {
           id: 'rules-changelogs',
@@ -6871,86 +7240,12 @@
       const EVENTS_DIAL_ITEMS = [
         { id: 'archive', label: 'Archive' },
         { id: 'upcoming', label: 'Upcoming', default: true },
-        { id: 'winter-wars', label: 'Winter Wars' }
+        { id: 'winter-wars', label: 'Upcoming' }
       ];
 
-      const DEFAULT_UPCOMING_EVENTS = [
-        {
-          title: 'Solstice Frost Hunt · 5x Horde Rush',
-          tag: 'Latest · Next Up',
-          date: 'Dec 20, 2026 · 18:00 GMT',
-          location: 'Unova · Giant Chasm',
-          reward: '3,000 RP + Shiny Charm',
-          desc: 'Team-wide 2-hour shiny catch race in Giant Chasm. Highest IV nature bonus and first OT shiny claim top prizes.'
-        },
-        {
-          title: 'New Year Midnight Safari & Metronome Tournament',
-          tag: 'Future · Team Social',
-          date: 'Jan 03, 2027 · 20:00 GMT',
-          location: 'Kanto Safari Zone / Vermilion Ch. 4',
-          reward: '2,500 RP + 1.5M Pokéyen',
-          desc: 'Double-header community night starting with a 1-hour Safari catch-off followed by a bracketed Metronome battle.'
-        },
-        {
-          title: 'Glacial Hide & Seek + Trivia Night',
-          tag: 'Future · Mini-Event',
-          date: 'Jan 17, 2027 · 19:00 GMT',
-          location: 'Sinnoh · Snowpoint & Mt. Coronet',
-          reward: '1,500 RP + Vanity Prizes',
-          desc: 'Track down hidden officers across Sinnoh routes and answer PokeMMO lore & shiny trivia rounds in team chat.'
-        },
-        {
-          title: 'February Sweet Scent Swarm Marathon',
-          tag: 'Future · Group Hunt',
-          date: 'Feb 07, 2027 · 17:00 GMT',
-          location: 'Hoenn · Route 119 & Meteor Falls',
-          reward: '2,000 RP + Leppa Stacks',
-          desc: 'Coordinated team horde leppa-share marathon with live Discord voice hangouts and bonus point targets.'
-        }
-      ];
+      const DEFAULT_UPCOMING_EVENTS = [];
 
-      const DEFAULT_ARCHIVE_EVENTS = [
-        {
-          date: 'Nov 22, 2026',
-          type: 'Catch Event',
-          title: 'Autumn Harvest Shiny Catch-Off',
-          desc: 'Members competed across Johto & Unova routes for highest total IV score and rare species bonuses.',
-          winner: 'Winner · Woken',
-          reward: '2,500 RP'
-        },
-        {
-          date: 'Oct 31, 2026',
-          type: 'Seasonal Special',
-          title: 'Haunted Pumpking & Ghost Horde Night',
-          desc: 'Halloween group hunt and spooky swarm raid featuring Chandelure & Duskull line targets.',
-          winner: 'Winner · Soaked',
-          reward: '2,000 RP + Vanity'
-        },
-        {
-          date: 'Sep 14, 2026',
-          type: 'PvP & Fun',
-          title: 'Randoms & Little Cup Bracket',
-          desc: 'Single-elimination casual team tournament hosted in Vermilion Ch. 4 with live commentary.',
-          winner: 'Champion · Winter Council',
-          reward: '1,500 RP'
-        },
-        {
-          date: 'Aug 09, 2026',
-          type: 'Group Hunt',
-          title: 'Summer Tide Water-Type Marathon',
-          desc: 'Coordinated 5x surf horde hunt targeting Lapras, Tentacruel, and Staryu lines.',
-          winner: 'Top Hunter · Default',
-          reward: '2,000 RP'
-        },
-        {
-          date: 'Jun 28, 2026',
-          type: 'Founding Event',
-          title: 'Team Winter [IM] Inaugural Hunt',
-          desc: 'Our founding community hunt celebrating the formation of Team Winter and our first shared OT shinies.',
-          winner: 'Community Milestone',
-          reward: '1,000 RP'
-        }
-      ];
+      const DEFAULT_ARCHIVE_EVENTS = [];
 
       const DEFAULT_WINTER_WARS = [
         {
@@ -6978,81 +7273,15 @@
       let activeEventsTab = 'upcoming';
 
       function renderEventsSection() {
-        const upcomingData = Array.isArray(DATA.upcomingEvents) && DATA.upcomingEvents.length
-          ? DATA.upcomingEvents
-          : DEFAULT_UPCOMING_EVENTS;
-        const archiveData = Array.isArray(DATA.archiveEvents) && DATA.archiveEvents.length
-          ? DATA.archiveEvents
-          : DEFAULT_ARCHIVE_EVENTS;
-        const warsData = Array.isArray(DATA.winterWars) && DATA.winterWars.length
-          ? DATA.winterWars
-          : DEFAULT_WINTER_WARS;
-
         const latestSlot = $('upcomingLatestSlot');
         const futureList = $('upcomingFutureList');
-        if (latestSlot && upcomingData.length) {
-          const latest = upcomingData[0];
-          latestSlot.innerHTML = `
-            <article class="upcoming-latest-card">
-              <div class="event-badge-row">
-                <span class="event-pill-tag">${escapeAttr(latest.tag || 'Latest Event')}</span>
-              </div>
-              <h2 class="event-latest-title">${escapeAttr(latest.title)}</h2>
-              <p class="event-latest-desc">${escapeAttr(latest.desc || '')}</p>
-              <div class="event-latest-meta-grid">
-                <div class="event-meta-cell">
-                  <span class="event-meta-k">Date &amp; Time</span>
-                  <span class="event-meta-v">${escapeAttr(latest.date || 'TBA')}</span>
-                </div>
-                <div class="event-meta-cell">
-                  <span class="event-meta-k">Location</span>
-                  <span class="event-meta-v">${escapeAttr(latest.location || 'TBA')}</span>
-                </div>
-                <div class="event-meta-cell">
-                  <span class="event-meta-k">Prize Pool</span>
-                  <span class="event-meta-v">${escapeAttr(latest.reward || 'TBA')}</span>
-                </div>
-              </div>
-            </article>
-          `;
-        }
-
-        if (futureList) {
-          const futureItems = upcomingData.slice(1);
-          futureList.innerHTML = futureItems.length
-            ? futureItems.map(ev => `
-                <article class="future-event-row">
-                  <div class="future-event-date">${escapeAttr(ev.date || 'TBA')}</div>
-                  <div class="future-event-body">
-                    <h3 class="future-event-title">${escapeAttr(ev.title)}</h3>
-                    <p class="future-event-sub">${escapeAttr(ev.location ? `${ev.location} · ${ev.desc || ''}` : (ev.desc || ''))}</p>
-                  </div>
-                  <div class="future-event-reward">${escapeAttr(ev.reward || '')}</div>
-                </article>
-              `).join('')
-            : '<p class="winter-join-intro">More future events will be announced soon in Discord.</p>';
-        }
+        if (latestSlot) latestSlot.innerHTML = '';
+        if (futureList) futureList.innerHTML = '';
 
         const archiveList = $('archiveEventsList');
         const archiveCountEl = $('archiveEventCount');
-        if (archiveCountEl) archiveCountEl.textContent = `${archiveData.length} Archived Events`;
-        if (archiveList) {
-          archiveList.innerHTML = archiveData.map(ev => `
-            <article class="archive-event-card">
-              <div class="archive-card-top">
-                <span class="archive-card-date">${escapeAttr(ev.date || '')}</span>
-                <span class="archive-card-type">${escapeAttr(ev.type || 'Team Event')}</span>
-              </div>
-              <h3 class="archive-card-title">${escapeAttr(ev.title)}</h3>
-              <p class="archive-card-desc">${escapeAttr(ev.desc || '')}</p>
-              <div class="archive-card-foot">
-                <span>${escapeAttr(ev.winner || 'Team Winter')}</span>
-                <span>${escapeAttr(ev.reward || '')}</span>
-              </div>
-            </article>
-          `).join('');
-        }
-
+        if (archiveCountEl) archiveCountEl.textContent = '';
+        if (archiveList) archiveList.innerHTML = '';
       }
 
       renderEventsSection();
@@ -7060,16 +7289,85 @@
       /* ======================================================================
          WINTER WARS — 3-Column Drag & Drop + Rose Red Embers & Ice Snow Particles
          ====================================================================== */
-      const DEFAULT_WW_FIRE = ['Febas'];
-      const DEFAULT_WW_ICE = ['Brownie'];
+      const DEFAULT_WW_FIRE = ['Febas', 'Woken'];
+      const DEFAULT_WW_ICE = ['Brownie', 'Yooh', 'Soaked'];
       const WW_LEADERS = new Set(['febas', 'brownie']);
-      const WW_CROWN_SVG = `<span class="ww-leader-crown" title="Team Leader" aria-label="Team Leader"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm1.5-2.5L2.5 7.5l5.4 4.1L12 5l4.1 6.6 5.4-4.1-2 8H4.5z"/></svg></span>`;
+      const WW_CROWN_SVG = `<span class="ww-leader-crown" aria-label="Team Leader"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm1.5-2.5L2.5 7.5l5.4 4.1L12 5l4.1 6.6 5.4-4.1-2 8H4.5z"/></svg></span>`;
 
       const DEFAULT_WW_PLAYERS = [
-        'Yooh', 'Soaked', 'Woken', 'Kairo', 'Vexen',
+        'Kairo', 'Vexen',
         'Solace', 'Riven', 'Zeph', 'Nyx', 'Aether',
         'Cinder', 'Frosty', 'Lyra', 'Dusk', 'Sora', 'Orion'
       ];
+
+      const DEFAULT_WW_SHINY_LOG = [
+        { player: 'Brownie', dex: 357, pokemon: 'Tropius', points: 1 },
+        { player: 'Yooh', dex: 280, pokemon: 'Ralts', points: 3 },
+        { player: 'Febas', dex: 102, pokemon: 'Exeggcute', points: 1 },
+        { player: 'Woken', dex: 285, pokemon: 'Shroomish', points: 2 },
+        { player: 'Soaked', dex: 131, pokemon: 'Lapras', points: 5 }
+      ];
+
+      function getPlayerTeamForLog(playerName) {
+        const lower = String(playerName || '').trim().toLowerCase();
+        if (wwState.fire.some(p => p.trim().toLowerCase() === lower)) return 'fire';
+        if (wwState.ice.some(p => p.trim().toLowerCase() === lower)) return 'ice';
+        return 'unassigned';
+      }
+
+      function renderWinterWarsShinyLog() {
+        const fireListEl = $('wwShinyLogFireList');
+        const iceListEl = $('wwShinyLogIceList');
+        if (!fireListEl && !iceListEl) return;
+        const entries = Array.isArray(DATA.winterWarsShinyLog) && DATA.winterWarsShinyLog.length
+          ? DATA.winterWarsShinyLog
+          : DEFAULT_WW_SHINY_LOG;
+
+        const fireEntries = [];
+        const iceEntries = [];
+        entries.forEach(item => {
+          const team = getPlayerTeamForLog(item.player);
+          if (team === 'fire') fireEntries.push(item);
+          else if (team === 'ice') iceEntries.push(item);
+        });
+
+        const renderSideRows = (list, emptyLabel) => {
+          if (!list.length) {
+            return `<div class="ww-shiny-log-empty">${escapeAttr(emptyLabel)}</div>`;
+          }
+          return list.map(item => {
+            const cleanMon = String(item.pokemon || '').replace(/^shiny\s+/i, '').trim();
+            const ptsNum = Number(item.points) || 0;
+            const ptsText = ptsNum >= 0 ? `+${ptsNum}` : `${ptsNum}`;
+            return `
+              <div class="ww-shiny-log-row">
+                <div class="ww-shiny-log-left">
+                  <img
+                    class="ww-shiny-log-sprite"
+                    src="${getPrimarySpriteUrl(item.dex)}"
+                    data-dex="${item.dex}"
+                    alt="${escapeAttr(cleanMon)}"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="ww-shiny-log-player">${escapeAttr(item.player)}</span>
+                  <span class="ww-shiny-log-mon">&middot; ${escapeAttr(cleanMon)}</span>
+                </div>
+                <span class="ww-shiny-log-pts">${escapeAttr(ptsText)}</span>
+              </div>
+            `;
+          }).join('');
+        };
+
+        if (fireListEl) {
+          fireListEl.innerHTML = renderSideRows(fireEntries, 'No catches logged yet');
+          fireListEl.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
+        }
+        if (iceListEl) {
+          iceListEl.innerHTML = renderSideRows(iceEntries, 'No catches logged yet');
+          iceListEl.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
+        }
+      }
 
       let wwState = {
         fire: [...DEFAULT_WW_FIRE],
@@ -7079,7 +7377,6 @@
       const wwPlayerPoints = new Map();
       const getPlayerPts = name => wwPlayerPoints.get(String(name).trim().toLowerCase()) || 0;
       const setPlayerPts = (name, pts) => wwPlayerPoints.set(String(name).trim().toLowerCase(), Math.max(0, pts));
-      const WW_PLUS_SVG = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="2" x2="6" y2="10"/><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
       let draggedPlayerName = null;
       let draggedFromTeam = null;
 
@@ -7155,7 +7452,7 @@
             <div class="tc-showcase-grid">
               ${fallbackShinies.length
                 ? fallbackShinies.map(mon => `
-                    <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}" title="${escapeAttr(mon.name)}">
+                    <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
                       ${renderSpriteImg(mon)}
                       <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
                     </div>
@@ -7197,10 +7494,10 @@
             if (cascade) styleParts.push(`--ww-idx:${colOffset + idx}`);
             const styleAttr = ` style="${styleParts.join(';')}"`;
             const ptsHtml = (teamKey === 'fire' || teamKey === 'ice')
-              ? `<span class="ww-player-pts-box"><span class="ww-player-pts-val" data-pts-for="${escapeAttr(name)}">${pts}</span><button type="button" class="ww-player-add-btn" data-add-player="${escapeAttr(name)}" data-add-team="${escapeAttr(teamKey)}" title="Add +1 point to ${escapeAttr(name)}" aria-label="Add +1 point to ${escapeAttr(name)}">${WW_PLUS_SVG}</button></span>`
+              ? `<span class="ww-player-pts-box"><span class="ww-player-pts-val" data-pts-for="${escapeAttr(name)}">${pts}</span></span>`
               : '';
             return `
-              <div class="ww-player-pill ${animClasses}"${styleAttr} draggable="true" data-player="${escapeAttr(name)}" data-from="${escapeAttr(teamKey)}" title="${isLeader ? 'Team Leader · ' : ''}Double-click to view ${escapeAttr(name)}'s Trainer Card">
+              <div class="ww-player-pill ${animClasses}"${styleAttr} draggable="true" data-player="${escapeAttr(name)}" data-from="${escapeAttr(teamKey)}">
                 <span class="ww-player-name">${escapeAttr(name)}${isLeader ? WW_CROWN_SVG : ''}</span>${ptsHtml}
               </div>
             `;
@@ -7223,15 +7520,16 @@
             wwArena.classList.add('players-collapsed');
             if (wwControlsBar) wwControlsBar.classList.add('is-hidden');
           } else {
-            // Smoothly step down Players column width from 270px to 198px as players are split, keeping names single-line
+            // Smoothly step down Players column width from 300px to 220px as players are split, keeping names single-line
             const ratio = Math.min(1, remaining / Math.max(1, totalPool));
-            const dynamicW = Math.round(198 + ratio * 72);
+            const dynamicW = Math.round(220 + ratio * 80);
             wwArena.style.setProperty('--ww-players-w', `${dynamicW}px`);
             wwArena.classList.remove('players-collapsed');
             if (wwControlsBar) wwControlsBar.classList.remove('is-hidden');
           }
         }
 
+        renderWinterWarsShinyLog();
         requestAnimationFrame(initWinterWarsParticles);
       }
 
@@ -7296,40 +7594,7 @@
           });
         });
 
-        wwArena.addEventListener('click', e => {
-          const addBtn = e.target.closest('.ww-player-add-btn');
-          if (!addBtn) return;
-          e.preventDefault();
-          e.stopPropagation();
-          const playerName = addBtn.dataset.addPlayer;
-          const team = addBtn.dataset.addTeam;
-          if (!playerName || (team !== 'fire' && team !== 'ice')) return;
-
-          const nextPts = getPlayerPts(playerName) + 1;
-          setPlayerPts(playerName, nextPts);
-
-          const pill = addBtn.closest('.ww-player-pill');
-          const ptsEl = pill ? pill.querySelector('.ww-player-pts-val') : null;
-          if (ptsEl) {
-            ptsEl.textContent = String(nextPts);
-            ptsEl.classList.remove('ww-pts-pop');
-            void ptsEl.offsetWidth;
-            ptsEl.classList.add('ww-pts-pop');
-          }
-
-          if (pill) {
-            const floatBadge = document.createElement('span');
-            floatBadge.className = 'ww-member-delta';
-            floatBadge.textContent = '+1';
-            floatBadge.addEventListener('animationend', () => floatBadge.remove(), { once: true });
-            pill.appendChild(floatBadge);
-          }
-
-          animateWinterWarScore(team, 1);
-        });
-
         wwArena.addEventListener('dblclick', e => {
-          if (e.target.closest('.ww-player-add-btn')) return;
           const pill = e.target.closest('.ww-player-pill');
           if (!pill) return;
           e.preventDefault();
@@ -7730,9 +7995,18 @@
           stopFollowerRoam();
 
           extraHeroTitle.textContent = item.title;
-          extraKicker.textContent = `IM · Section ${item.idx}`;
-          extraHeading.textContent = item.title;
-          extraDesc.textContent = item.desc;
+          const extraShell = extraStage.querySelector('.extra-shell');
+          if (item.id === 'useful-tools') {
+            if (extraShell) extraShell.style.display = 'none';
+            extraKicker.textContent = '';
+            extraHeading.textContent = '';
+            extraDesc.textContent = '';
+          } else {
+            if (extraShell) extraShell.style.display = '';
+            extraKicker.textContent = `IM · Section ${item.idx}`;
+            extraHeading.textContent = item.title;
+            extraDesc.textContent = item.desc;
+          }
 
           window.scrollTo({ top: 0, behavior: 'instant' });
           document.body.style.height = 'auto';
