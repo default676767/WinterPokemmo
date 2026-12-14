@@ -63,6 +63,16 @@ body[data-theme="black-ice"] {
 }
 
 @font-face {
+  font-family: 'SackersGothicLocal';
+  src:
+    url('./font/SackersGothicLocal.otf') format('opentype'),
+    url('font/SackersGothicLocal.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'ShinyShowcaseTitle';
   src:
     url('./font/NewYork.woff2') format('woff2'),
@@ -74,8 +84,10 @@ body[data-theme="black-ice"] {
 
 @font-face {
   font-family: 'Lower_case';
-  src: url('/font/Michroma.woff2') format('woff2');
-  font-weight: 400;
+  src:
+    url('./font/SackersGothicLocal.otf') format('opentype'),
+    url('font/SackersGothicLocal.otf') format('opentype');
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -2438,10 +2450,14 @@ body.monthly-mode .monthly-follower-wrap {
 .hunt-stage .hunt-summary-stat,
 .hunt-stage .hunt-page-btn,
 .hunt-stage .hunt-page-ellipsis,
-.hunt-stage .hunt-move-lv,
+.hunt-stage .hunt-move-lv {
+  font-family: 'IM Fell Double Pica', Georgia, serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
 .hunt-stage .hunt-pill[data-type="5x"],
 .hunt-stage .hunt-pill[data-type="3x"] {
-  font-family: 'IM Fell Double Pica', Georgia, serif !important;
+  font-family: var(--font-small) !important;
   font-variant-numeric: tabular-nums;
 }
 
