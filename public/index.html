@@ -3442,7 +3442,8 @@
               showcases: Array.isArray(apiData.showcases) && apiData.showcases.length ? apiData.showcases : (DATA.showcases || []),
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
               categories: Array.isArray(apiData.categories) && apiData.categories.length ? apiData.categories : (DATA.categories || []),
-              bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || [])
+              bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || []),
+              winterWars: apiData.winterWars && typeof apiData.winterWars === 'object' ? apiData.winterWars : DATA.winterWars
             };
           }
         } else {
@@ -8416,13 +8417,142 @@
         renderBountiesPoster();
         renderMonthlyShowcase();
         renderWinterRoaster();
-        renderWinterWarsShinyLog();
+        if (nextData.winterWars && typeof nextData.winterWars === 'object') {
+          applyWinterWarsPayload(nextData.winterWars, true);
+        } else {
+          renderWinterWarsShinyLog();
+        }
 
         if (isBountiesMode) initBountyFollowerRoam();
         if (isMonthlyMode) initMonthlyFollowerRoam();
 
         if (broadcast) {
           broadcastSyncEvent('DATA_UPDATED', { data: DATA });
+        }
+      }
+
+      const WW_STORAGE_KEY = 'winter_wars_live_state_v1';
+      let wwLastUpdatedAt = 0;
+
+      function applyWinterWarsPayload(payload, shouldPersistLocal = true) {
+        if (!payload || typeof payload !== 'object') return false;
+        const incomingTs = Number(payload.updatedAt) || 0;
+        if (incomingTs && wwLastUpdatedAt && incomingTs < wwLastUpdatedAt) return false;
+        if (incomingTs) wwLastUpdatedAt = incomingTs;
+
+        let changed = false;
+        const nextState = payload.wwState || payload;
+        if (
+          nextState &&
+          Array.isArray(nextState.fire) &&
+          Array.isArray(nextState.players) &&
+          Array.isArray(nextState.ice)
+        ) {
+          wwState = {
+            fire: [...nextState.fire],
+            players: [...nextState.players],
+            ice: [...nextState.ice]
+          };
+          changed = true;
+        }
+        if (payload.wwScores && typeof payload.wwScores === 'object') {
+          wwScores.fire = Math.max(0, Number(payload.wwScores.fire) || 0);
+          wwScores.ice = Math.max(0, Number(payload.wwScores.ice) || 0);
+          const fEl = $('wwFireScoreVal');
+          const iEl = $('wwIceScoreVal');
+          if (fEl) fEl.textContent = String(wwScores.fire);
+          if (iEl) iEl.textContent = String(wwScores.ice);
+          changed = true;
+        }
+        if (Array.isArray(payload.wwPlayerPoints)) {
+          wwPlayerPoints.clear();
+          payload.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
+          changed = true;
+        }
+        if (changed) {
+          DATA.winterWars = {
+            wwState: { fire: [...wwState.fire], players: [...wwState.players], ice: [...wwState.ice] },
+            wwScores: { fire: wwScores.fire, ice: wwScores.ice },
+            wwPlayerPoints: Array.from(wwPlayerPoints.entries()),
+            updatedAt: wwLastUpdatedAt || Date.now()
+          };
+          if (shouldPersistLocal) {
+            try {
+              localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(DATA.winterWars));
+              localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
+            } catch (_) {}
+          }
+          renderWinterWarsBoard();
+        }
+        return changed;
+      }
+
+      async function pushWinterWarsToServer(snapshot) {
+        DATA.winterWars = snapshot;
+        lastAppliedDataSig = computeDataSignature(DATA);
+        try {
+          localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
+        } catch (_) {}
+        try {
+          await fetch('/api/data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ winterWars: snapshot }),
+            keepalive: true
+          });
+        } catch (_) {}
+      }
+
+      function persistWinterWarsState() {
+        wwLastUpdatedAt = Date.now();
+        const snapshot = {
+          wwState: {
+            fire: [...wwState.fire],
+            players: [...wwState.players],
+            ice: [...wwState.ice]
+          },
+          wwScores: {
+            fire: wwScores.fire,
+            ice: wwScores.ice
+          },
+          wwPlayerPoints: Array.from(wwPlayerPoints.entries()),
+          updatedAt: wwLastUpdatedAt
+        };
+        try {
+          localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(snapshot));
+        } catch (_) {}
+        try {
+          window.name = 'WW_STATE:' + JSON.stringify(snapshot);
+        } catch (_) {}
+        return snapshot;
+      }
+
+      function restoreWinterWarsStateFromStorage() {
+        let restored = false;
+        try {
+          const raw = localStorage.getItem(WW_STORAGE_KEY);
+          if (raw) {
+            restored = applyWinterWarsPayload(JSON.parse(raw), false) || restored;
+          }
+        } catch (_) {}
+
+        if (!restored) {
+          try {
+            const overrideRaw = localStorage.getItem('WINTER_DATA_OVERRIDE');
+            if (overrideRaw) {
+              const overrideObj = JSON.parse(overrideRaw);
+              if (overrideObj && overrideObj.winterWars) {
+                restored = applyWinterWarsPayload(overrideObj.winterWars, true) || restored;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (DATA && DATA.winterWars && typeof DATA.winterWars === 'object') {
+          const serverTs = Number(DATA.winterWars.updatedAt) || 0;
+          if (!restored || serverTs > wwLastUpdatedAt) {
+            applyWinterWarsPayload(DATA.winterWars, true);
+          }
         }
       }
 
@@ -8438,52 +8568,11 @@
           } catch (_) {}
         },
         syncWinterWarsState: () => {
-          persistWinterWarsState();
-          broadcastSyncEvent('WW_STATE_UPDATED', {
-            wwState,
-            wwScores,
-            wwPlayerPoints: Array.from(wwPlayerPoints.entries())
-          });
+          const snapshot = persistWinterWarsState();
+          broadcastSyncEvent('WW_STATE_UPDATED', snapshot);
+          pushWinterWarsToServer(snapshot);
         }
       };
-
-      const WW_STORAGE_KEY = 'winter_wars_live_state_v1';
-      function persistWinterWarsState() {
-        try {
-          localStorage.setItem(WW_STORAGE_KEY, JSON.stringify({
-            wwState,
-            wwScores,
-            wwPlayerPoints: Array.from(wwPlayerPoints.entries())
-          }));
-        } catch (_) {}
-      }
-
-      function restoreWinterWarsStateFromStorage() {
-        try {
-          const raw = localStorage.getItem(WW_STORAGE_KEY);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.wwState && Array.isArray(parsed.wwState.fire) && Array.isArray(parsed.wwState.players) && Array.isArray(parsed.wwState.ice)) {
-            wwState = {
-              fire: [...parsed.wwState.fire],
-              players: [...parsed.wwState.players],
-              ice: [...parsed.wwState.ice]
-            };
-          }
-          if (parsed && parsed.wwScores) {
-            wwScores.fire = Math.max(0, Number(parsed.wwScores.fire) || 0);
-            wwScores.ice = Math.max(0, Number(parsed.wwScores.ice) || 0);
-            const fEl = $('wwFireScoreVal');
-            const iEl = $('wwIceScoreVal');
-            if (fEl) fEl.textContent = String(wwScores.fire);
-            if (iEl) iEl.textContent = String(wwScores.ice);
-          }
-          if (parsed && Array.isArray(parsed.wwPlayerPoints)) {
-            wwPlayerPoints.clear();
-            parsed.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
-          }
-        } catch (_) {}
-      }
 
       restoreWinterWarsStateFromStorage();
       renderWinterWarsBoard();
@@ -8510,26 +8599,7 @@
           payload.favs.forEach(k => favoriteBountyKeys.add(k));
           renderBountiesPoster();
         } else if (type === 'WW_STATE_UPDATED' && payload) {
-          if (payload.wwState) {
-            wwState = {
-              fire: [...payload.wwState.fire],
-              players: [...payload.wwState.players],
-              ice: [...payload.wwState.ice]
-            };
-          }
-          if (payload.wwScores) {
-            wwScores.fire = Math.max(0, Number(payload.wwScores.fire) || 0);
-            wwScores.ice = Math.max(0, Number(payload.wwScores.ice) || 0);
-            const fEl = $('wwFireScoreVal');
-            const iEl = $('wwIceScoreVal');
-            if (fEl) fEl.textContent = String(wwScores.fire);
-            if (iEl) iEl.textContent = String(wwScores.ice);
-          }
-          if (Array.isArray(payload.wwPlayerPoints)) {
-            wwPlayerPoints.clear();
-            payload.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
-          }
-          renderWinterWarsBoard();
+          applyWinterWarsPayload(payload, true);
         }
       }
 
@@ -8600,12 +8670,18 @@
         if (!document.hidden) pollLiveServerData();
       }, 3000);
 
+      function syncOnTabActivate() {
+        restoreWinterWarsStateFromStorage();
+        pollLiveServerData();
+      }
+
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
-          pollLiveServerData();
+          syncOnTabActivate();
         }
       });
-      window.addEventListener('focus', pollLiveServerData);
+      window.addEventListener('focus', syncOnTabActivate);
+      window.addEventListener('pageshow', syncOnTabActivate);
 
       window.addEventListener('resize', resize, { passive: true });
       resize();
