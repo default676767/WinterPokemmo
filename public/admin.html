@@ -24,7 +24,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles-v2.css" />
   <script src="data.js"></script>
   <style>
     @font-face {
@@ -4262,31 +4262,81 @@
       const wwFireCtx = wwFireCanvas.getContext('2d', { alpha: true });
       const wwIceCtx = wwIceCanvas.getContext('2d', { alpha: true });
       const TWO_PI = Math.PI * 2;
-      let snowW = 0, snowH = 0, snowFlakes = [];
+      let snowW = 0, snowH = 0, snowFlakes = [], snowBursts = [];
+      const MAX_BURST_FLAKES = 450;
       let wwFireW = 0, wwFireH = 0, wwFireParticles = [];
       let wwIceW = 0, wwIceH = 0, wwIceParticles = [];
 
       function initSnowAndParticles() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        snowW = window.innerWidth;
-        snowH = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1280);
+        snowH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 720);
+
+        snowCanvas.style.position = 'fixed';
+        snowCanvas.style.inset = '0';
+        snowCanvas.style.width = '100vw';
+        snowCanvas.style.height = '100vh';
+        snowCanvas.style.pointerEvents = 'none';
+
         snowCanvas.width = Math.round(snowW * dpr);
         snowCanvas.height = Math.round(snowH * dpr);
         snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = Math.min(110, Math.max(55, Math.round((snowW * snowH) / 17000)));
+        const count = Math.min(130, Math.max(65, Math.round((snowW * snowH) / 15500)));
         snowFlakes = Array.from({ length: count }, () => ({
           x: Math.random() * snowW,
           y: Math.random() * snowH,
-          r: 0.9 + Math.random() * 1.5,
+          r: 1.1 + Math.random() * 1.5,
           vy: 16 + Math.random() * 20,
           vx: -6 + Math.random() * 12,
           phase: Math.random() * TWO_PI,
           sway: 10 + Math.random() * 14,
-          alpha: 0.22 + Math.random() * 0.22
+          alpha: 0.32 + Math.random() * 0.26
         }));
         initWinterWarsParticles();
       }
+
+      function spawnAdminSnowBurst(cx, cy) {
+        const safeX = (typeof cx === 'number' && Number.isFinite(cx) && cx > 0) ? cx : snowW * 0.5;
+        const safeY = (typeof cy === 'number' && Number.isFinite(cy) && cy > 0) ? cy : snowH * 0.5;
+        const count = 28;
+        for (let i = 0; i < count; i++) {
+          const angle = (TWO_PI * i) / count + (Math.random() - 0.5) * 0.48;
+          const speed = 55 + Math.random() * 195;
+          snowBursts.push({
+            x: safeX + (Math.random() - 0.5) * 6,
+            y: safeY + (Math.random() - 0.5) * 6,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (14 + Math.random() * 18),
+            fallSpeed: 18 + Math.random() * 24,
+            r: 1.3 + Math.random() * 2.0,
+            phase: Math.random() * TWO_PI,
+            sway: 12 + Math.random() * 16,
+            alpha: 0.62 + Math.random() * 0.35,
+            age: 0
+          });
+        }
+        if (snowBursts.length > MAX_BURST_FLAKES) {
+          snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
+        }
+      }
+
+      let lastAdminRightSnowAt = 0;
+      document.addEventListener('mousedown', e => {
+        if (e.button !== 2) return;
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest('#themeWrap')) return;
+        lastAdminRightSnowAt = performance.now();
+        spawnAdminSnowBurst(e.clientX, e.clientY);
+      }, true);
+
+      document.addEventListener('contextmenu', e => {
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest('#themeWrap')) return;
+        e.preventDefault();
+        if (performance.now() - lastAdminRightSnowAt < 600) return;
+        spawnAdminSnowBurst(e.clientX, e.clientY);
+      }, true);
 
       function initWinterWarsParticles() {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -4343,17 +4393,44 @@
         if (!document.hidden) {
           const sec = now * 0.001;
           snowCtx.clearRect(0, 0, snowW, snowH);
-          snowCtx.fillStyle = 'rgba(236, 247, 255, 0.32)';
+          snowCtx.fillStyle = 'rgba(244, 252, 255, 0.48)';
           snowCtx.beginPath();
           for (let i = 0; i < snowFlakes.length; i++) {
             const f = snowFlakes[i];
             f.y += f.vy * dt;
             f.x += (f.vx + Math.sin(sec * 0.8 + f.phase) * (f.sway * 0.45)) * dt;
             if (f.y > snowH + 5) { f.y = -5; f.x = Math.random() * snowW; }
+            else if (f.x > snowW + 5) { f.x = -5; }
+            else if (f.x < -5) { f.x = snowW + 5; }
             snowCtx.moveTo(f.x + f.r, f.y);
             snowCtx.arc(f.x, f.y, f.r, 0, TWO_PI);
           }
           snowCtx.fill();
+
+          if (snowBursts.length) {
+            const drag = Math.exp(-3.2 * dt);
+            const oneMinusDrag = 1 - drag;
+            const burstWave = sec * 1.1;
+            for (let i = snowBursts.length - 1; i >= 0; i--) {
+              const b = snowBursts[i];
+              b.age += dt;
+              b.vx *= drag;
+              b.vy = b.vy * drag + b.fallSpeed * oneMinusDrag;
+              b.x += (b.vx + Math.sin(burstWave + b.phase) * (b.sway * 0.4)) * dt;
+              b.y += b.vy * dt;
+              if (b.y > snowH + 12 || b.x < -24 || b.x > snowW + 24) {
+                snowBursts[i] = snowBursts[snowBursts.length - 1];
+                snowBursts.pop();
+                continue;
+              }
+              const fadeIn = Math.min(1, b.age / 0.10);
+              const a = b.alpha * fadeIn;
+              snowCtx.beginPath();
+              snowCtx.arc(b.x, b.y, b.r, 0, TWO_PI);
+              snowCtx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+              snowCtx.fill();
+            }
+          }
 
           if (activeAdminTab === 'winter-wars') {
             wwFireCtx.clearRect(0, 0, wwFireW, wwFireH);
