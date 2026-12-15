@@ -3523,7 +3523,9 @@
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
               categories: Array.isArray(apiData.categories) && apiData.categories.length ? apiData.categories : (DATA.categories || []),
               bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || []),
-              winterWarsShinyLog: Array.isArray(apiData.winterWarsShinyLog) ? apiData.winterWarsShinyLog : [],
+              winterWarsShinyLog: Array.isArray(apiData.winterWarsShinyLog)
+                ? apiData.winterWarsShinyLog
+                : (Array.isArray(apiData.winterWars?.winterWarsShinyLog) ? apiData.winterWars.winterWarsShinyLog : []),
               winterWars: apiData.winterWars && typeof apiData.winterWars === 'object' ? apiData.winterWars : null
             };
           }
@@ -7512,28 +7514,25 @@
       /* ======================================================================
          WINTER WARS — 3-Column Drag & Drop + Rose Red Embers & Ice Snow Particles
          ====================================================================== */
-      const DEFAULT_WW_FIRE = [
-        'Febas', 'Palper', 'nathann', 'woken', 'doinksy',
-        'mort', 'default', 'junie', 'phzz', 'crying',
-        'gabexgames', 'wenuss', 'patomvp', 'Dearey', 'Junk',
-        'yooh', 'voos', 'phos', 'Kojogotmojo', 'Goatlegend',
-        'Boyam', 'Tien', 'SilentNovaVGC', 'Zwunc', 'Singros',
-        'Elshinigami', 'Vinnyl', 'Henil', 'DABOOZZZ', 'Haixwn',
-        'Pkaa'
-      ];
-      const DEFAULT_WW_ICE = [
-        'Soaked', 'Vicent', 'OGNEXTDOOR', 'Shini', 'Porygon',
-        'Maniaccc', 'Igboo', 'Cutecorvino', 'Jayden', 'Soar',
-        'Madpasta', 'Qberto', 'Shunting', 'Stealth', 'Velenosk',
-        'Koekiee', 'Ford', 'Kengzol', 'GoldenLion', 'azien',
-        'Alainskywalker', 'SwoleyCrusade', 'Szyy', 'fellandered', 'Raining',
-        'adamcarti', 'brownie', 'IceXIX', 'Amonaw', 'Bachiraa',
-        'UnitXX'
-      ];
+      const DEFAULT_WW_FIRE = ['Febas'];
+      const DEFAULT_WW_ICE = ['Soaked'];
       const WW_LEADERS = new Set(['febas', 'soaked']);
       const WW_CROWN_SVG = `<span class="ww-leader-crown" aria-label="Team Leader"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm1.5-2.5L2.5 7.5l5.4 4.1L12 5l4.1 6.6 5.4-4.1-2 8H4.5z"/></svg></span>`;
 
-      const DEFAULT_WW_PLAYERS = [];
+      const DEFAULT_WW_PLAYERS = [
+        'Crying', 'Mort', 'igboo', 'Koekiee', 'fellandred',
+        'azien', 'Phos', 'Shini', 'Velenosk', 'SwoleyCrusade',
+        'adamcarti', 'phzz', 'nathann', 'Junkfusion', 'Henil',
+        'Soar', 'CuteCorvino', 'Woken', 'Raining', 'Dearey',
+        'Zwunc', 'Kengzol', 'GabeXGames', 'Vicent', 'Madpasta',
+        'SilentNoveVGC', 'OGNETDOOR', 'Porygon', 'Jayden',
+        'Doinksy', 'Vinnyl', 'Default', 'Qberto', 'Palper',
+        'Elshinigami', 'Yooh', 'Maniaccc', 'Ford', 'Boyam',
+        'Stealth', 'DABOZZZ', 'Szyy', 'AmonAW',
+        'Voon', 'KojoGotMojo', 'Shunting', 'GoldenLion', 'Tien',
+        'Brownie', 'Haixwn', 'Junie', 'Wenuss', 'PatoMVP',
+        'Bachira', 'AlainSkyWalker', 'GoatLegend', 'IceXiX', 'Singros37'
+      ];
 
       const DEFAULT_WW_SHINY_LOG = [];
       let renderedShinyLogIds = new Set();
@@ -8570,7 +8569,9 @@
           categories: Array.isArray(nextData.categories) && nextData.categories.length ? nextData.categories : DATA.categories,
           bounties: Array.isArray(nextData.bounties) ? nextData.bounties : DATA.bounties,
           monthlyShowcase: Array.isArray(nextData.monthlyShowcase) ? nextData.monthlyShowcase : DATA.monthlyShowcase,
-          winterWarsShinyLog: Array.isArray(nextData.winterWarsShinyLog) ? nextData.winterWarsShinyLog : DATA.winterWarsShinyLog
+          winterWarsShinyLog: Array.isArray(nextData.winterWarsShinyLog)
+            ? nextData.winterWarsShinyLog
+            : (Array.isArray(nextData.winterWars?.winterWarsShinyLog) ? nextData.winterWars.winterWarsShinyLog : DATA.winterWarsShinyLog)
         };
         const sig = computeDataSignature(merged);
         if (sig === lastAppliedDataSig) return;
@@ -8620,7 +8621,7 @@
 
         const prevPoints = new Map(wwPlayerPoints);
         wwPlayerPoints.clear();
-        if (hasWwObj && Array.isArray(payload.wwPlayerPoints) && payload.wwPlayerPoints.length) {
+        if (hasWwObj && Array.isArray(payload.wwPlayerPoints) && (payload.wwPlayerPoints.length || !logs.length)) {
           payload.wwPlayerPoints.forEach(([k, v]) => {
             wwPlayerPoints.set(String(k).trim().toLowerCase(), Math.max(0, Number(v) || 0));
           });
@@ -8729,7 +8730,9 @@
             if (apiData && typeof apiData === 'object') {
               const normalized = {
                 ...apiData,
-                winterWarsShinyLog: Array.isArray(apiData.winterWarsShinyLog) ? apiData.winterWarsShinyLog : [],
+                winterWarsShinyLog: Array.isArray(apiData.winterWarsShinyLog)
+                  ? apiData.winterWarsShinyLog
+                  : (Array.isArray(apiData.winterWars?.winterWarsShinyLog) ? apiData.winterWars.winterWarsShinyLog : []),
                 winterWars: apiData.winterWars && typeof apiData.winterWars === 'object' ? apiData.winterWars : {}
               };
               applyIncomingDataPatch(normalized, false);
