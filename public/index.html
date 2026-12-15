@@ -1503,6 +1503,15 @@
       text-shadow: 0 0 8px rgba(56, 178, 255, 0.55);
     }
 
+    .ww-col-fire .ww-player-pts-val.has-pts,
+    .ww-col-ice .ww-player-pts-val.has-pts,
+    .ww-player-pts-val.has-pts {
+      color: #ffd86b !important;
+      text-shadow:
+        0 0 10px rgba(255, 214, 102, 0.62),
+        0 0 18px rgba(245, 180, 48, 0.36) !important;
+    }
+
     @keyframes wwMemberPtsPop {
       0% {
         transform: scale(1) translateY(0);
@@ -3526,6 +3535,7 @@
       }
 
       let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
+      DATA.showcases = [];
       DATA.winterWarsShinyLog = [];
       DATA.winterWars = null;
       try {
@@ -3536,7 +3546,7 @@
             DATA = {
               ...DATA,
               ...apiData,
-              showcases: Array.isArray(apiData.showcases) && apiData.showcases.length ? apiData.showcases : (DATA.showcases || []),
+              showcases: Array.isArray(apiData.showcases) ? apiData.showcases : [],
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
               categories: Array.isArray(apiData.categories) && apiData.categories.length ? apiData.categories : (DATA.categories || []),
               bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || []),
@@ -3550,28 +3560,6 @@
       } catch (_) {}
 
       const SHOWCASES = Array.isArray(DATA.showcases) ? [...DATA.showcases] : [];
-      const CATEGORY_DEMO_ENTRY = {
-        idx: '99',
-        member: 'Showcase Demo',
-        cats: ['all'],
-        profile: {
-          joined: 'Dec 2026',
-          rank: 'Hunter',
-          favoriteShiny: 'Kabuto',
-          outfit: 'Winter Coat',
-          discord: 'WinterShowcase'
-        },
-        shinies: [
-          { dex: 130, name: 'Gyarados', category: 'fishing' },
-          { dex: 448, name: 'Lucario', alpha: true },
-          { dex: 214, name: 'Heracross', category: 'honey' },
-          { dex: 115, name: 'Kangaskhan', category: 'safari' },
-          { dex: 140, name: 'Kabuto', category: 'fossil', fossilType: 'dome-fossil' }
-        ]
-      };
-      if (!SHOWCASES.some(s => String(s.member || '').toLowerCase() === 'showcase demo')) {
-        SHOWCASES.push(CATEGORY_DEMO_ENTRY);
-      }
       const THEMES = Array.isArray(DATA.themes) ? DATA.themes : [];
 
       const DIAL_ITEMS = [
@@ -6517,12 +6505,29 @@
       const winterPanes = Array.from(document.querySelectorAll('.winter-pane'));
       let activeWinterTab = 'winter';
 
+      const ROASTER_RANK_ORDER = [
+        'Chairman',
+        'Vice Chairman',
+        'Frost Council',
+        'Winter Guard',
+        'Winter'
+      ];
+
+      function normalizeRoasterRank(rankRaw) {
+        const r = String(rankRaw || '').trim();
+        const low = r.toLowerCase();
+        if (!low || low === 'member' || low === 'winter') return 'Winter';
+        if (low.includes('vice')) return 'Vice Chairman';
+        if (low.includes('chair') || low.includes('leader') || low.includes('founder')) return 'Chairman';
+        if (low.includes('council') || low.includes('officer') || low.includes('admin')) return 'Frost Council';
+        if (low.includes('guard') || low.includes('veteran') || low.includes('elite')) return 'Winter Guard';
+        return r;
+      }
+
       function getRankPriority(rankRaw) {
-        const r = String(rankRaw || '').toLowerCase();
-        if (r.includes('leader') || r.includes('founder') || r.includes('boss')) return 0;
-        if (r.includes('officer') || r.includes('admin') || r.includes('council') || r.includes('mod')) return 1;
-        if (r.includes('veteran') || r.includes('elite') || r.includes('senior')) return 2;
-        return 3;
+        const canonical = normalizeRoasterRank(rankRaw).toLowerCase();
+        const idx = ROASTER_RANK_ORDER.findIndex(x => x.toLowerCase() === canonical);
+        return idx >= 0 ? idx : ROASTER_RANK_ORDER.length;
       }
 
       function renderWinterRoaster() {
@@ -6533,9 +6538,22 @@
         if (hunterEl) hunterEl.textContent = `${SHOWCASES.length} Members`;
         if (shinyEl) shinyEl.textContent = `${totalShiniesAll} Shinies`;
 
-        const enriched = SHOWCASES.map((s, originalIdx) => {
+        const sourceMembers = Array.isArray(DATA.activeRoaster) && DATA.activeRoaster.length
+          ? DATA.activeRoaster.map((m, idx) => {
+              const scMatch = SHOWCASES.find(s => String(s.member || '').trim().toLowerCase() === String(m.name || '').trim().toLowerCase());
+              return scMatch
+                ? { ...scMatch, profile: { ...(scMatch.profile || {}), rank: m.rank || scMatch.profile?.rank || 'Winter' } }
+                : { idx: `roaster_${idx}`, member: m.name, profile: { rank: m.rank || 'Winter' }, shinies: [] };
+            })
+          : SHOWCASES;
+
+        if (hunterEl) hunterEl.textContent = `${sourceMembers.length} Members`;
+        const totalRoasterShinies = sourceMembers.reduce((sum, s) => sum + ((s.shinies || []).length), 0);
+        if (shinyEl) shinyEl.textContent = `${totalRoasterShinies} Shinies`;
+
+        const enriched = sourceMembers.map((s, originalIdx) => {
           const p = s.profile || {};
-          const rankLabel = String(p.rank || 'Member').trim() || 'Member';
+          const rankLabel = normalizeRoasterRank(p.rank || 'Winter');
           return {
             s,
             originalIdx,
@@ -7824,8 +7842,13 @@
             const styleParts = [`--ww-row-idx:${idx}`];
             if (cascade) styleParts.push(`--ww-idx:${colOffset + idx}`);
             const styleAttr = ` style="${styleParts.join(';')}"`;
+            const ptsClasses = [
+              'ww-player-pts-val',
+              pts > 0 ? 'has-pts' : '',
+              didPtsChange ? 'ww-pts-pop' : ''
+            ].filter(Boolean).join(' ');
             const ptsHtml = (teamKey === 'fire' || teamKey === 'ice')
-              ? `<span class="ww-player-pts-box"><span class="ww-player-pts-val${didPtsChange ? ' ww-pts-pop' : ''}" data-pts-for="${escapeAttr(name)}">${pts}</span></span>`
+              ? `<span class="ww-player-pts-box"><span class="${ptsClasses}" data-pts-for="${escapeAttr(name)}">${pts}</span></span>`
               : '';
             return `
               <div class="ww-player-pill ${animClasses}"${styleAttr} data-player="${escapeAttr(name)}" data-from="${escapeAttr(teamKey)}">
@@ -8483,9 +8506,6 @@
         SHOWCASES.length = 0;
         if (Array.isArray(DATA.showcases)) {
           DATA.showcases.forEach(s => SHOWCASES.push(s));
-        }
-        if (!SHOWCASES.some(s => String(s.member || '').toLowerCase() === 'showcase demo')) {
-          SHOWCASES.push(CATEGORY_DEMO_ENTRY);
         }
 
         OWNED_BY_DEX.clear();
