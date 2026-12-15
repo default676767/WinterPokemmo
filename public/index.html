@@ -24,7 +24,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles-v2.css" />
   <script src="data.js"></script>
   <style>
     /* Scoped typography, spacing, borderless art, and localized snow for Winter section */
@@ -1434,21 +1434,22 @@
       z-index: 2;
       display: none;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
       flex-shrink: 0;
-      margin-left: 10px;
+      margin-left: 7px;
     }
 
     .ww-arena.players-collapsed .ww-col-fire .ww-player-pill,
     .ww-arena.players-collapsed .ww-col-ice .ww-player-pill {
       justify-content: space-between;
       text-align: left;
-      padding-left: 4px;
-      padding-right: 4px;
+      padding-left: clamp(32px, 14%, 56px);
+      padding-right: clamp(32px, 14%, 56px);
     }
 
     .ww-arena.players-collapsed .ww-col-fire .ww-player-name,
     .ww-arena.players-collapsed .ww-col-ice .ww-player-name {
+      flex: 0 1 auto;
       justify-content: flex-start;
       text-align: left;
     }
@@ -1456,6 +1457,8 @@
     .ww-arena.players-collapsed .ww-col-fire .ww-player-pts-box,
     .ww-arena.players-collapsed .ww-col-ice .ww-player-pts-box {
       display: inline-flex;
+      justify-content: flex-end;
+      margin-left: 14px;
       animation: wwPtsSlideIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
       animation-delay: calc(var(--ww-row-idx, 0) * 32ms + 120ms);
     }
@@ -1477,8 +1480,8 @@
       font-size: 0.76rem;
       letter-spacing: 0.04em;
       font-variant-numeric: tabular-nums;
-      min-width: 24px;
-      text-align: right;
+      min-width: auto;
+      text-align: left;
       display: inline-block;
       transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
     }
@@ -5923,25 +5926,32 @@
       const TWO_PI = Math.PI * 2;
 
       function initSnow() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        snowW = window.innerWidth;
-        snowH = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1280);
+        snowH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 720);
+
+        snowCanvas.style.position = 'fixed';
+        snowCanvas.style.inset = '0';
+        snowCanvas.style.width = '100vw';
+        snowCanvas.style.height = '100vh';
+        snowCanvas.style.pointerEvents = 'none';
+
         snowCanvas.width = Math.round(snowW * dpr);
         snowCanvas.height = Math.round(snowH * dpr);
         snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = Math.min(130, Math.max(68, Math.round((snowW * snowH) / 15500)));
+        const count = Math.min(140, Math.max(72, Math.round((snowW * snowH) / 14500)));
         snowFlakes = Array.from({ length: count }, (_, idx) => {
           const isSoftFlake = (idx & 3) === 0;
           return {
             x: Math.random() * snowW,
             y: Math.random() * snowH,
-            r: isSoftFlake ? (1.8 + Math.random() * 1.4) : (0.9 + Math.random() * 1.4),
+            r: isSoftFlake ? (2.0 + Math.random() * 1.4) : (1.1 + Math.random() * 1.4),
             vy: isSoftFlake ? (14 + Math.random() * 14) : (18 + Math.random() * 22),
             vx: -6 + Math.random() * 12,
             phase: Math.random() * TWO_PI,
             sway: 10 + Math.random() * 14,
-            alpha: isSoftFlake ? (0.18 + Math.random() * 0.16) : (0.24 + Math.random() * 0.24)
+            alpha: isSoftFlake ? (0.28 + Math.random() * 0.18) : (0.36 + Math.random() * 0.28)
           };
         });
       }
@@ -6010,23 +6020,25 @@
         if (snowBursts.length > MAX_BURST_FLAKES) snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
       }
 
-      function spawnSnowBurst(cx, cy, maxLifeSec = 0, palette = 'ice') {
-        if (prefersReducedMotion) return;
+      function spawnSnowBurst(cx, cy, maxLifeSec = 0, palette = 'ice', force = false) {
+        if (prefersReducedMotion && !force) return;
+        const safeX = (typeof cx === 'number' && Number.isFinite(cx) && cx > 0) ? cx : snowW * 0.5;
+        const safeY = (typeof cy === 'number' && Number.isFinite(cy) && cy > 0) ? cy : snowH * 0.5;
         const isFire = palette === 'fire';
-        const count = isFire ? 26 : (maxLifeSec > 0 ? 18 : 26);
+        const count = isFire ? 26 : (maxLifeSec > 0 ? 18 : 28);
         for (let i = 0; i < count; i++) {
           const angle = (TWO_PI * i) / count + (Math.random() - 0.5) * 0.48;
           const speed = maxLifeSec > 0 ? (48 + Math.random() * 135) : (55 + Math.random() * 195);
           snowBursts.push({
-            x: cx + (Math.random() - 0.5) * 6,
-            y: cy + (Math.random() - 0.5) * 6,
+            x: safeX + (Math.random() - 0.5) * 6,
+            y: safeY + (Math.random() - 0.5) * 6,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed - (isFire ? (26 + Math.random() * 24) : (14 + Math.random() * 18)),
             fallSpeed: isFire ? -(14 + Math.random() * 22) : (18 + Math.random() * 24),
-            r: isFire ? (1.4 + Math.random() * 2.2) : (1.2 + Math.random() * 1.9),
+            r: isFire ? (1.4 + Math.random() * 2.2) : (1.3 + Math.random() * 2.0),
             phase: Math.random() * TWO_PI,
             sway: 12 + Math.random() * 16,
-            alpha: isFire ? (0.68 + Math.random() * 0.30) : (0.48 + Math.random() * 0.42),
+            alpha: isFire ? (0.72 + Math.random() * 0.28) : (0.62 + Math.random() * 0.35),
             age: 0,
             maxAge: maxLifeSec,
             palette: isFire ? (Math.random() < 0.35 ? 'fire-hot' : 'fire') : 'ice'
@@ -6035,30 +6047,45 @@
         if (snowBursts.length > MAX_BURST_FLAKES) snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
       }
 
-      // Right-click snow burst: handle the physical right-button press directly,
-      // with contextmenu as a fallback for browsers/devices that only emit that event.
+      // Right-click snow burst: handle mousedown/pointerdown right-button presses directly,
+      // with contextmenu as a fallback for trackpads/browsers that only emit contextmenu.
       let lastRightSnowPointerAt = 0;
+      function handleRightClickSnow(e) {
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest('#themeWrap, #dexWrap')) return false;
+        const x = (typeof e.clientX === 'number' && e.clientX > 0) ? e.clientX : snowW * 0.5;
+        const y = (typeof e.clientY === 'number' && e.clientY > 0) ? e.clientY : snowH * 0.5;
+        spawnSnowBurst(x, y, 0, 'ice', true);
+        return true;
+      }
+
+      document.addEventListener('mousedown', e => {
+        if (e.button !== 2) return;
+        if (handleRightClickSnow(e)) {
+          lastRightSnowPointerAt = performance.now();
+        }
+      }, true);
+
       document.addEventListener('pointerdown', e => {
         if (e.button !== 2) return;
-        const target = e.target instanceof Element ? e.target : null;
-        if (target && target.closest('#themeWrap, #dexWrap')) return;
-        lastRightSnowPointerAt = performance.now();
-        spawnSnowBurst(e.clientX, e.clientY);
-      }, { passive: true });
+        if (performance.now() - lastRightSnowPointerAt < 600) return;
+        if (handleRightClickSnow(e)) {
+          lastRightSnowPointerAt = performance.now();
+        }
+      }, { passive: true, capture: true });
 
       document.addEventListener('contextmenu', e => {
         const target = e.target instanceof Element ? e.target : null;
         if (target && target.closest('#themeWrap, #dexWrap')) return;
         e.preventDefault();
-        // Avoid spawning twice when pointerdown already handled this right-click.
-        if (performance.now() - lastRightSnowPointerAt < 800) return;
-        spawnSnowBurst(e.clientX, e.clientY);
-      });
+        if (performance.now() - lastRightSnowPointerAt < 600) return;
+        handleRightClickSnow(e);
+      }, true);
 
       const SNOW_BUCKET_STYLES = [
-        'rgba(236, 247, 255, 0.22)',
-        'rgba(236, 247, 255, 0.33)',
-        'rgba(236, 247, 255, 0.44)'
+        'rgba(240, 250, 255, 0.32)',
+        'rgba(244, 252, 255, 0.48)',
+        'rgba(255, 255, 255, 0.65)'
       ];
 
       function updateAndDrawSnow(dt, nowSec) {
