@@ -1217,21 +1217,25 @@
       max-width: 410px !important;
     }
 
-    /* Fih Column — Crisp Pure White */
+    /* Fih Column — Crisp Pure White (No Outline) */
     .ww-col-fire {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(240, 245, 255, 0.05) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(240, 245, 255, 0.03) 100%);
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
     }
 
     .ww-col-fire.drag-over {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(240, 245, 255, 0.11) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(240, 245, 255, 0.08) 100%);
       transform: translateY(-2px);
     }
 
-    /* Soak Column — Deep Ocean / Electric Blue */
+    /* Soak Column — Deep Ocean / Electric Blue (No Outline) */
     .ww-col-ice {
-      background: linear-gradient(180deg, rgba(36, 148, 255, 0.16) 0%, rgba(18, 102, 215, 0.07) 100%);
-      box-shadow: inset 0 1px 0 rgba(92, 200, 255, 0.32) !important;
+      background: linear-gradient(180deg, rgba(36, 148, 255, 0.13) 0%, rgba(18, 102, 215, 0.04) 100%);
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
     }
 
     .ww-col-ice.drag-over {
@@ -1253,7 +1257,7 @@
       );
       backdrop-filter: blur(3px);
       -webkit-backdrop-filter: blur(3px);
-      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink, #f4f9ff) 8%, transparent) !important;
+      box-shadow: none !important;
       transition:
         flex-basis 0.52s cubic-bezier(0.22, 1, 0.36, 1),
         width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1369,20 +1373,22 @@
 
     .ww-player-pill {
       position: relative;
-      overflow: hidden;
+      overflow: visible;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 10px 16px;
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--ink, #f4f9ff) 3.5%, transparent);
+      padding: 6px 4px;
+      border-radius: 0 !important;
+      background: transparent !important;
       border: none !important;
       outline: none !important;
       box-shadow: none !important;
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-weight: 500;
-      font-size: 0.92rem;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: 1.04rem;
       letter-spacing: 0.03em;
       color: var(--ink, #f4f9ff);
       cursor: default;
@@ -1393,21 +1399,9 @@
         text-shadow 0.26s ease;
     }
 
-    /* Main menu / IM drawer directional hover gradient */
     .ww-player-pill::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
-        color-mix(in srgb, var(--ink, #f4f9ff) 6.5%, transparent) 55%,
-        transparent 100%
-      );
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
+      content: none !important;
+      display: none !important;
     }
 
     .ww-drop-list:hover .ww-player-pill {
@@ -1416,12 +1410,8 @@
 
     .ww-drop-list .ww-player-pill:hover {
       opacity: 1;
-      transform: translateY(-2px) scale(1.022);
+      transform: translateY(-1px) scale(1.022);
       text-shadow: 0 0 14px color-mix(in srgb, var(--ink, #f4f9ff) 28%, transparent);
-    }
-
-    .ww-drop-list .ww-player-pill:hover::before {
-      opacity: 1;
     }
 
     .ww-player-name {
@@ -1453,8 +1443,8 @@
     .ww-arena.players-collapsed .ww-col-ice .ww-player-pill {
       justify-content: space-between;
       text-align: left;
-      padding-left: 16px;
-      padding-right: 12px;
+      padding-left: 4px;
+      padding-right: 4px;
     }
 
     .ww-arena.players-collapsed .ww-col-fire .ww-player-name,
@@ -1587,9 +1577,12 @@
       animation: wwPlayerAssignPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Center Players pool subtle transparent pill tint */
+    /* Center Players pool borderless & capsule-free */
     .ww-col-players .ww-player-pill {
-      background: color-mix(in srgb, var(--ink, #f4f9ff) 2.8%, transparent);
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
     }
 
     /* Leader Crown Badge on the side with glowing aura */
@@ -1642,7 +1635,7 @@
     }
 
     .ww-player-pill.is-leader {
-      font-weight: 600;
+      font-weight: 400;
       letter-spacing: 0.045em;
     }
 
@@ -1654,43 +1647,37 @@
     }
 
     .ww-col-fire .ww-player-pill {
-      background: rgba(255, 255, 255, 0.13);
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
       color: #ffffff;
     }
 
     .ww-col-fire .ww-player-pill.is-leader {
-      background: rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.26) !important;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
       color: #ffffff;
-    }
-
-    .ww-col-fire .ww-player-pill::before {
-      background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.30) 0%,
-        rgba(255, 255, 255, 0.12) 55%,
-        transparent 100%
-      );
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
     }
 
     .ww-col-ice .ww-player-pill {
-      background: rgba(38, 152, 255, 0.17);
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
       color: #e6f6ff;
     }
 
     .ww-col-ice .ww-player-pill.is-leader {
-      background: rgba(38, 152, 255, 0.26);
-      box-shadow: inset 0 0 14px rgba(56, 178, 255, 0.28) !important;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
       color: #ffffff;
-    }
-
-    .ww-col-ice .ww-player-pill::before {
-      background: linear-gradient(
-        90deg,
-        rgba(72, 185, 255, 0.32) 0%,
-        rgba(38, 152, 255, 0.14) 55%,
-        transparent 100%
-      );
+      text-shadow: 0 0 12px rgba(56, 178, 255, 0.65);
     }
 
     .ww-empty-hint {
