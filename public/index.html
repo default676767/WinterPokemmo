@@ -3446,11 +3446,15 @@
             };
           }
         } else {
+          const localData = localStorage.getItem('WINTER_DATA_OVERRIDE');
+          if (localData) DATA = { ...DATA, ...JSON.parse(localData) };
           const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
           if (localBounties) DATA.bounties = JSON.parse(localBounties);
         }
       } catch (_) {
         try {
+          const localData = localStorage.getItem('WINTER_DATA_OVERRIDE');
+          if (localData) DATA = { ...DATA, ...JSON.parse(localData) };
           const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
           if (localBounties) DATA.bounties = JSON.parse(localBounties);
         } catch (__) {}
@@ -3677,9 +3681,13 @@
       }
       const favoriteBountyKeys = loadFavBounties();
       function saveFavBounties() {
+        const arr = Array.from(favoriteBountyKeys);
         try {
-          localStorage.setItem(FAV_BOUNTIES_KEY, JSON.stringify(Array.from(favoriteBountyKeys)));
+          localStorage.setItem(FAV_BOUNTIES_KEY, JSON.stringify(arr));
         } catch (_) {}
+        if (typeof broadcastSyncEvent === 'function') {
+          broadcastSyncEvent('FAV_BOUNTIES_UPDATED', { favs: arr });
+        }
       }
 
       const ACTIVE_BOUNTY_BY_DEX = new Map();
@@ -4019,9 +4027,13 @@
       const favoriteHuntIds = loadFavHunts();
 
       function saveFavHunts() {
+        const arr = Array.from(favoriteHuntIds);
         try {
-          localStorage.setItem(FAV_HUNTS_KEY, JSON.stringify(Array.from(favoriteHuntIds)));
+          localStorage.setItem(FAV_HUNTS_KEY, JSON.stringify(arr));
         } catch (_) {}
+        if (typeof broadcastSyncEvent === 'function') {
+          broadcastSyncEvent('FAV_HUNTS_UPDATED', { favs: arr });
+        }
       }
 
       function isHuntLocationsCategory(catId) {
@@ -4933,7 +4945,7 @@
       const dexOpts = Array.from(document.querySelectorAll('.dex-opt'));
       let dexTypeIdx = 0;
 
-      function setDexType(id) {
+      function setDexType(id, shouldBroadcast = true) {
         const idx = DEX_TYPES.findIndex(d => d.id === id);
         if (idx < 0 || idx === dexTypeIdx) return;
         const prevFilter = activeDexFilter;
@@ -4948,6 +4960,9 @@
         clearGen5Sparkles();
         if (activeDexFilter === 'line') loadEvolutionLineMap();
         applyDexModeView(prevFilter);
+        if (shouldBroadcast && typeof broadcastSyncEvent === 'function') {
+          broadcastSyncEvent('DEX_TYPE_UPDATED', { dexTypeId: id });
+        }
       }
 
       const closeDexMenu = () => dexWrap.classList.remove('open');
@@ -6409,7 +6424,7 @@
       let useA = true;
       if (THEMES[0]) bgA.style.backgroundImage = THEMES[0].bg;
 
-      function setTheme(id) {
+      function setTheme(id, shouldBroadcast = true) {
         const idx = THEMES.findIndex(t => t.id === id);
         if (idx < 0 || idx === themeIdx) return;
         themeIdx = idx;
@@ -6424,6 +6439,9 @@
         themeName.textContent = t.label;
         for (let i = 0; i < themeOpts.length; i++) {
           themeOpts[i].classList.toggle('active', themeOpts[i].dataset.t === id);
+        }
+        if (shouldBroadcast && typeof broadcastSyncEvent === 'function') {
+          broadcastSyncEvent('THEME_UPDATED', { themeId: id });
         }
       }
 
@@ -7553,6 +7571,7 @@
           spawnSnowBurst(dropX, dropY, 0.85);
         }
         renderWinterWarsBoard({ assignedPlayer: playerName });
+        if (window.WINTER_LIVE_SYNC) window.WINTER_LIVE_SYNC.syncWinterWarsState();
       }
 
       if (wwArena) {
@@ -7621,6 +7640,7 @@
             ice: [...DEFAULT_WW_ICE]
           };
           renderWinterWarsBoard({ cascade: true });
+          if (window.WINTER_LIVE_SYNC) window.WINTER_LIVE_SYNC.syncWinterWarsState();
         });
       }
 
@@ -7679,6 +7699,7 @@
         }
 
         wwScoreAnimFrames[team] = requestAnimationFrame(stepCount);
+        if (window.WINTER_LIVE_SYNC) window.WINTER_LIVE_SYNC.syncWinterWarsState();
       }
 
       const wwTopScoreboard = $('wwTopScoreboard');
@@ -8188,6 +8209,403 @@
           }
         });
       }
+
+
+      /* ======================================================================
+         REAL-TIME CROSS-TAB & LIVE DATA SYNC ENGINE (No Reload Required)
+         ====================================================================== */
+      const SYNC_CHANNEL_NAME = 'winter_portal_live_sync_v1';
+      const syncChannel = typeof BroadcastChannel !== 'undefined'
+        ? new BroadcastChannel(SYNC_CHANNEL_NAME)
+        : null;
+      const TAB_INSTANCE_ID = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+      function broadcastSyncEvent(type, payload = {}) {
+        const msg = {
+          source: TAB_INSTANCE_ID,
+          type,
+          payload,
+          ts: Date.now()
+        };
+        if (syncChannel) {
+          try { syncChannel.postMessage(msg); } catch (_) {}
+        }
+        try {
+          localStorage.setItem('WINTER_SYNC_PING', JSON.stringify(msg));
+        } catch (_) {}
+      }
+
+      function computeDataSignature(obj) {
+        try {
+          return JSON.stringify(obj);
+        } catch (_) {
+          return '';
+        }
+      }
+
+      let lastAppliedDataSig = computeDataSignature(DATA);
+
+      function rebuildDerivedShowcaseData() {
+        SHOWCASES.length = 0;
+        if (Array.isArray(DATA.showcases)) {
+          DATA.showcases.forEach(s => SHOWCASES.push(s));
+        }
+
+        OWNED_BY_DEX.clear();
+        DEX_KNOWN_NAME.clear();
+        for (let i = 0; i < SHOWCASES.length; i++) {
+          const s = SHOWCASES[i];
+          const shinies = s.shinies || [];
+          for (let j = 0; j < shinies.length; j++) {
+            const mon = shinies[j];
+            const dex = Number(mon.dex);
+            if (!dex) continue;
+            if (mon.name && !DEX_KNOWN_NAME.has(dex)) {
+              DEX_KNOWN_NAME.set(dex, mon.name);
+            }
+            let set = OWNED_BY_DEX.get(dex);
+            if (!set) {
+              set = new Set();
+              OWNED_BY_DEX.set(dex, set);
+            }
+            set.add(s.member);
+          }
+        }
+
+        const nextRawBounties = Array.isArray(DATA.bounties) && DATA.bounties.length
+          ? DATA.bounties
+          : DEFAULT_BOUNTY_TARGETS;
+        BOUNTY_TARGETS.length = 0;
+        nextRawBounties.forEach((b, idx) => {
+          const rotation = resolveRotationPreset(b.rotation || b.rotationPreset);
+          BOUNTY_TARGETS.push({
+            tier: b.tier || `Bounty · ${idx + 1}`,
+            dex: Number(b.dex) || (rotation && rotation[0] ? rotation[0].dex : 133),
+            name: String(b.name || 'Target').replace(/^shiny\s+/i, '').trim(),
+            host: b.host ? (String(b.host).toLowerCase().startsWith('hosted by') ? b.host : `Hosted by - ${b.host}`) : 'Hosted by - Default',
+            reward: b.reward || '1,000 RP',
+            featured: Boolean(b.featured),
+            ...(rotation ? { rotation } : {})
+          });
+        });
+
+        ACTIVE_BOUNTY_BY_DEX.clear();
+        for (let i = 0; i < BOUNTY_TARGETS.length; i++) {
+          const b = BOUNTY_TARGETS[i];
+          if (Array.isArray(b.rotation) && b.rotation.length) {
+            for (let j = 0; j < b.rotation.length; j++) {
+              const rDex = Number(b.rotation[j].dex);
+              if (rDex && !ACTIVE_BOUNTY_BY_DEX.has(rDex)) ACTIVE_BOUNTY_BY_DEX.set(rDex, b);
+            }
+          } else if (b.dex && !ACTIVE_BOUNTY_BY_DEX.has(Number(b.dex))) {
+            ACTIVE_BOUNTY_BY_DEX.set(Number(b.dex), b);
+          }
+        }
+
+        const nextMonthly = Array.isArray(DATA.monthlyShowcase) && DATA.monthlyShowcase.length
+          ? DATA.monthlyShowcase
+          : DEFAULT_MONTHLY_LOG;
+        MONTHLY_LOG.length = 0;
+        nextMonthly.forEach(item => MONTHLY_LOG.push(item));
+      }
+
+      function rebuildShowcaseTrackDom() {
+        if (!track) return;
+        track.innerHTML =
+          SHOWCASES.map((s, idx) => `
+            <article class="card group" data-idx="${escapeAttr(s.idx || String(idx + 1).padStart(2, '0'))}">
+              <header class="showcase-head">
+                <h2 class="showcase-name font-display">${escapeAttr(s.member)}</h2>
+                <span class="showcase-count font-num">${(s.shinies || []).length} Shinies</span>
+              </header>
+              <div class="trophy-grid">
+                ${(s.shinies || []).map(mon => `
+                  <div class="trophy-cell" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
+                    ${renderSpriteImg(mon)}
+                    <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </article>
+          `).join('') + '<p class="empty-msg font-sans tracking-[0.02em]" id="emptyMsg">No matching shiny showcases found.</p>';
+
+        track.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
+
+        const freshCards = Array.from(track.querySelectorAll('.card'));
+        cards.length = 0;
+        freshCards.forEach(c => cards.push(c));
+
+        cardEntries.length = 0;
+        SHOWCASES.forEach((s, idx) => {
+          cardEntries.push({
+            data: s,
+            el: cards[idx],
+            head: cards[idx].querySelector('.showcase-head'),
+            visible: true,
+            baseMidX: 0,
+            searchText: `${s.member} ${s.profile?.rank || ''} ${(s.shinies || []).map(m => m.name).join(' ')}`.toLowerCase()
+          });
+        });
+
+        if (!isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode && !isWinterMode && !isEventsMode && !isExtraMode) {
+          let shown = 0;
+          for (let i = 0; i < cardEntries.length; i++) {
+            const entry = cardEntries[i];
+            const cats = entry.data.cats || [];
+            const catOk = activeCat === 'all' || cats.includes(activeCat);
+            const qOk = !query || entry.searchText.includes(query);
+            const ok = catOk && qOk;
+            entry.visible = ok;
+            entry.el.style.display = ok ? 'flex' : 'none';
+            if (ok) shown++;
+          }
+          const newEmptyMsg = $('emptyMsg');
+          if (newEmptyMsg) newEmptyMsg.classList.toggle('show', shown === 0);
+          resize();
+        }
+      }
+
+      function refreshDexDomInPlace() {
+        if (!dexBuilt) return;
+        recomputeLineOwners();
+        speciesCaughtCount = 0;
+        for (let dex = 1; dex <= TOTAL_DEX; dex++) {
+          const entry = dexEntries[dex - 1];
+          if (!entry) continue;
+          const ownersSet = OWNED_BY_DEX.get(dex);
+          const owners = ownersSet ? Array.from(ownersSet) : [];
+          const isCaught = owners.length > 0;
+          if (isCaught) speciesCaughtCount++;
+          const hasActiveBounty = !isCaught && ACTIVE_BOUNTY_BY_DEX.has(dex);
+          entry.owners = owners;
+          entry.searchText = `${entry.name.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}`;
+          entry.el.classList.toggle('caught', isCaught);
+          entry.el.classList.toggle('uncaught', !isCaught);
+          entry.el.classList.toggle('has-bounty', hasActiveBounty);
+          if (isCaught) entry.el.classList.remove('line-only');
+        }
+        lineDataLoaded = false;
+        if (activeDexFilter === 'line') {
+          loadEvolutionLineMap();
+        } else {
+          lineCaughtCount = speciesCaughtCount;
+          updateDexProgressUI();
+        }
+      }
+
+      function applyIncomingDataPatch(nextData, broadcast = false) {
+        if (!nextData || typeof nextData !== 'object') return;
+        const merged = {
+          ...DATA,
+          ...nextData,
+          showcases: Array.isArray(nextData.showcases) ? nextData.showcases : DATA.showcases,
+          themes: Array.isArray(nextData.themes) && nextData.themes.length ? nextData.themes : DATA.themes,
+          categories: Array.isArray(nextData.categories) && nextData.categories.length ? nextData.categories : DATA.categories,
+          bounties: Array.isArray(nextData.bounties) ? nextData.bounties : DATA.bounties,
+          monthlyShowcase: Array.isArray(nextData.monthlyShowcase) ? nextData.monthlyShowcase : DATA.monthlyShowcase,
+          winterWarsShinyLog: Array.isArray(nextData.winterWarsShinyLog) ? nextData.winterWarsShinyLog : DATA.winterWarsShinyLog
+        };
+        const sig = computeDataSignature(merged);
+        if (sig === lastAppliedDataSig) return;
+        lastAppliedDataSig = sig;
+        DATA = merged;
+
+        rebuildDerivedShowcaseData();
+        rebuildShowcaseTrackDom();
+        refreshDexDomInPlace();
+        renderBountiesPoster();
+        renderMonthlyShowcase();
+        renderWinterRoaster();
+        renderWinterWarsShinyLog();
+
+        if (isBountiesMode) initBountyFollowerRoam();
+        if (isMonthlyMode) initMonthlyFollowerRoam();
+
+        if (broadcast) {
+          broadcastSyncEvent('DATA_UPDATED', { data: DATA });
+        }
+      }
+
+      window.WINTER_LIVE_SYNC = {
+        getData: () => DATA,
+        updateData: patch => {
+          applyIncomingDataPatch(patch, true);
+          try {
+            if (patch && Array.isArray(patch.bounties)) {
+              localStorage.setItem('WINTER_BOUNTIES_OVERRIDE', JSON.stringify(patch.bounties));
+            }
+            localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
+          } catch (_) {}
+        },
+        syncWinterWarsState: () => {
+          persistWinterWarsState();
+          broadcastSyncEvent('WW_STATE_UPDATED', {
+            wwState,
+            wwScores,
+            wwPlayerPoints: Array.from(wwPlayerPoints.entries())
+          });
+        }
+      };
+
+      const WW_STORAGE_KEY = 'winter_wars_live_state_v1';
+      function persistWinterWarsState() {
+        try {
+          localStorage.setItem(WW_STORAGE_KEY, JSON.stringify({
+            wwState,
+            wwScores,
+            wwPlayerPoints: Array.from(wwPlayerPoints.entries())
+          }));
+        } catch (_) {}
+      }
+
+      function restoreWinterWarsStateFromStorage() {
+        try {
+          const raw = localStorage.getItem(WW_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.wwState && Array.isArray(parsed.wwState.fire) && Array.isArray(parsed.wwState.players) && Array.isArray(parsed.wwState.ice)) {
+            wwState = {
+              fire: [...parsed.wwState.fire],
+              players: [...parsed.wwState.players],
+              ice: [...parsed.wwState.ice]
+            };
+          }
+          if (parsed && parsed.wwScores) {
+            wwScores.fire = Math.max(0, Number(parsed.wwScores.fire) || 0);
+            wwScores.ice = Math.max(0, Number(parsed.wwScores.ice) || 0);
+            const fEl = $('wwFireScoreVal');
+            const iEl = $('wwIceScoreVal');
+            if (fEl) fEl.textContent = String(wwScores.fire);
+            if (iEl) iEl.textContent = String(wwScores.ice);
+          }
+          if (parsed && Array.isArray(parsed.wwPlayerPoints)) {
+            wwPlayerPoints.clear();
+            parsed.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
+          }
+        } catch (_) {}
+      }
+
+      restoreWinterWarsStateFromStorage();
+      renderWinterWarsBoard();
+
+      function handleIncomingSyncMessage(msg) {
+        if (!msg || msg.source === TAB_INSTANCE_ID) return;
+        const { type, payload } = msg;
+
+        if (type === 'DATA_UPDATED' && payload?.data) {
+          applyIncomingDataPatch(payload.data, false);
+        } else if (type === 'THEME_UPDATED' && payload?.themeId) {
+          setTheme(payload.themeId, false);
+        } else if (type === 'DEX_TYPE_UPDATED' && payload?.dexTypeId) {
+          setDexType(payload.dexTypeId, false);
+        } else if (type === 'FAV_HUNTS_UPDATED' && Array.isArray(payload?.favs)) {
+          favoriteHuntIds.clear();
+          payload.favs.forEach(id => favoriteHuntIds.add(id));
+          if (isHuntMode) {
+            skipNextHuntAnim = true;
+            renderHuntLocations();
+          }
+        } else if (type === 'FAV_BOUNTIES_UPDATED' && Array.isArray(payload?.favs)) {
+          favoriteBountyKeys.clear();
+          payload.favs.forEach(k => favoriteBountyKeys.add(k));
+          renderBountiesPoster();
+        } else if (type === 'WW_STATE_UPDATED' && payload) {
+          if (payload.wwState) {
+            wwState = {
+              fire: [...payload.wwState.fire],
+              players: [...payload.wwState.players],
+              ice: [...payload.wwState.ice]
+            };
+          }
+          if (payload.wwScores) {
+            wwScores.fire = Math.max(0, Number(payload.wwScores.fire) || 0);
+            wwScores.ice = Math.max(0, Number(payload.wwScores.ice) || 0);
+            const fEl = $('wwFireScoreVal');
+            const iEl = $('wwIceScoreVal');
+            if (fEl) fEl.textContent = String(wwScores.fire);
+            if (iEl) iEl.textContent = String(wwScores.ice);
+          }
+          if (Array.isArray(payload.wwPlayerPoints)) {
+            wwPlayerPoints.clear();
+            payload.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
+          }
+          renderWinterWarsBoard();
+        }
+      }
+
+      if (syncChannel) {
+        syncChannel.addEventListener('message', e => handleIncomingSyncMessage(e.data));
+      }
+
+      window.addEventListener('storage', e => {
+        if (!e.newValue) return;
+        if (e.key === 'WINTER_SYNC_PING') {
+          try {
+            handleIncomingSyncMessage(JSON.parse(e.newValue));
+          } catch (_) {}
+        } else if (e.key === 'WINTER_DATA_OVERRIDE') {
+          try {
+            applyIncomingDataPatch(JSON.parse(e.newValue), false);
+          } catch (_) {}
+        } else if (e.key === 'WINTER_BOUNTIES_OVERRIDE') {
+          try {
+            applyIncomingDataPatch({ bounties: JSON.parse(e.newValue) }, false);
+          } catch (_) {}
+        } else if (e.key === FAV_HUNTS_KEY) {
+          try {
+            const arr = JSON.parse(e.newValue);
+            if (Array.isArray(arr)) {
+              favoriteHuntIds.clear();
+              arr.forEach(id => favoriteHuntIds.add(id));
+              if (isHuntMode) {
+                skipNextHuntAnim = true;
+                renderHuntLocations();
+              }
+            }
+          } catch (_) {}
+        } else if (e.key === FAV_BOUNTIES_KEY) {
+          try {
+            const arr = JSON.parse(e.newValue);
+            if (Array.isArray(arr)) {
+              favoriteBountyKeys.clear();
+              arr.forEach(k => favoriteBountyKeys.add(k));
+              renderBountiesPoster();
+            }
+          } catch (_) {}
+        } else if (e.key === WW_STORAGE_KEY) {
+          restoreWinterWarsStateFromStorage();
+          renderWinterWarsBoard();
+        }
+      });
+
+      let isPollingApi = false;
+      async function pollLiveServerData() {
+        if (isPollingApi) return;
+        isPollingApi = true;
+        try {
+          const res = await fetch(`/api/data?_=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const apiData = await res.json();
+            if (apiData && typeof apiData === 'object') {
+              applyIncomingDataPatch(apiData, true);
+            }
+          }
+        } catch (_) {
+        } finally {
+          isPollingApi = false;
+        }
+      }
+
+      setInterval(() => {
+        if (!document.hidden) pollLiveServerData();
+      }, 3000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          pollLiveServerData();
+        }
+      });
+      window.addEventListener('focus', pollLiveServerData);
 
       window.addEventListener('resize', resize, { passive: true });
       resize();
