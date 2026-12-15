@@ -3203,7 +3203,7 @@
     </div>
 
     <!-- Tab: Upcoming -->
-    <div class="events-pane active" id="eventsPaneUpcoming" data-events-pane="upcoming">
+    <div class="events-pane" id="eventsPaneUpcoming" data-events-pane="upcoming">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Upcoming</h1>
         <div class="dex-hero-line"></div>
@@ -3212,8 +3212,8 @@
       <div class="upcoming-future-list" id="upcomingFutureList"></div>
     </div>
 
-    <!-- Tab: Winter Wars -->
-    <div class="events-pane" id="eventsPaneWars" data-events-pane="winter-wars">
+    <!-- Tab: Team Wars -->
+    <div class="events-pane active" id="eventsPaneWars" data-events-pane="winter-wars">
       <!-- Shiny Log Section Above Teams -->
       <section class="ww-shiny-log-wrap" aria-label="Winter Wars Shiny Log">
         <header class="ww-shiny-log-hero">
@@ -7394,7 +7394,7 @@
       const extraHeading = $('extraHeading');
       const extraDesc = $('extraDesc');
 
-      let activeExtraId = 'shinies';
+      let activeExtraId = 'team-events';
       let extraFilterTimer = null;
 
       function renderImDrawerList() {
@@ -7441,8 +7441,8 @@
 
       const EVENTS_DIAL_ITEMS = [
         { id: 'archive', label: 'Archive' },
-        { id: 'upcoming', label: 'Upcoming', default: true },
-        { id: 'winter-wars', label: 'Upcoming' }
+        { id: 'upcoming', label: 'Upcoming' },
+        { id: 'winter-wars', label: 'Team Wars', default: true }
       ];
 
       const DEFAULT_UPCOMING_EVENTS = [];
@@ -7472,7 +7472,7 @@
 
       const eventsStage = $('eventsStage');
       const eventsPanes = Array.from(document.querySelectorAll('.events-pane'));
-      let activeEventsTab = 'upcoming';
+      let activeEventsTab = 'winter-wars';
 
       function renderEventsSection() {
         const latestSlot = $('upcomingLatestSlot');
@@ -7984,7 +7984,7 @@
       }
 
       function setEventsSubTab(tabId) {
-        activeEventsTab = tabId || 'upcoming';
+        activeEventsTab = tabId || 'winter-wars';
         document.body.classList.toggle('ww-rules-visible', isEventsMode && activeEventsTab === 'winter-wars');
         eventsPanes.forEach(pane => {
           pane.classList.toggle('active', pane.dataset.eventsPane === activeEventsTab);
@@ -8094,9 +8094,9 @@
           if (monthlyStageEl) monthlyStageEl.innerHTML = '';
           stopFollowerRoam();
 
-          const defaultEventsIdx = eventsDial.getIndexByCat('upcoming');
+          const defaultEventsIdx = eventsDial.getIndexByCat('winter-wars');
           eventsDial.layout(defaultEventsIdx, false);
-          setEventsSubTab('upcoming');
+          setEventsSubTab('winter-wars');
 
           window.scrollTo({ top: 0, behavior: 'instant' });
           document.body.style.height = 'auto';
@@ -8830,6 +8830,24 @@
       });
       window.addEventListener('focus', syncOnTabActivate);
       window.addEventListener('pageshow', syncOnTabActivate);
+
+      // Open directly on Team Events -> Team Wars by default
+      isEventsMode = true;
+      isWinterMode = false;
+      isExtraMode = false;
+      isDexMode = false;
+      isHuntMode = false;
+      isBountiesMode = false;
+      isMonthlyMode = false;
+      document.body.classList.remove('dex-mode', 'hunt-mode', 'bounties-mode', 'monthly-mode', 'winter-mode', 'extra-mode');
+      document.body.classList.add('events-mode');
+      const bountyStageElInit = $('bountyFollowerStage');
+      if (bountyStageElInit) bountyStageElInit.innerHTML = '';
+      const monthlyStageElInit = $('monthlyFollowerStage');
+      if (monthlyStageElInit) monthlyStageElInit.innerHTML = '';
+      stopFollowerRoam();
+      eventsDial.layout(eventsDial.getIndexByCat('winter-wars'), false);
+      setEventsSubTab('winter-wars');
 
       window.addEventListener('resize', resize, { passive: true });
       resize();
