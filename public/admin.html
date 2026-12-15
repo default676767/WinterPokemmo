@@ -1975,11 +1975,62 @@
         <aside class="sc-roster-rail" aria-label="All Showcase Members">
           <div class="sc-roster-head">
             <span class="sc-roster-title">All Names</span>
-            <span class="sc-roster-count" id="scRosterCount">0</span>
+            <div style="display:inline-flex;align-items:center;gap:8px;">
+              <span class="sc-roster-count" id="scRosterCount">0</span>
+              <button type="button" class="admin-log-clear-btn" id="clearAllShowcasesBtn" title="Clear all showcase data">Clear</button>
+            </div>
           </div>
           <div class="sc-roster-list" id="scRightNamesList"></div>
         </aside>
       </div>
+    </section>
+
+    <!-- PANE 5: ACTIVE ROASTER -->
+    <section class="admin-pane" id="adminPaneRoaster" data-admin-pane="active-roaster">
+      <header class="dex-hero-head">
+        <h1 class="dex-hero-title">Active Roaster</h1>
+        <div class="dex-hero-line"></div>
+      </header>
+
+      <div class="admin-form-strip">
+        <form class="admin-form-grid" id="addRoasterMemberForm" autocomplete="off">
+          <div class="admin-field">
+            <label class="admin-label" for="roasterNameInput">Member Name</label>
+            <input type="text" id="roasterNameInput" class="admin-input" placeholder="Default" required />
+          </div>
+
+          <div class="admin-field">
+            <label class="admin-label">Rank</label>
+            <div class="winter-dd" id="roasterRankCustomDd">
+              <input type="hidden" id="roasterRankInput" value="Winter" />
+              <button type="button" class="winter-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="winter-dd-val">Winter</span>
+                <svg class="winter-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="winter-dd-menu" role="listbox">
+                <div class="winter-dd-list">
+                  <button type="button" class="winter-dd-opt" data-value="Chairman" data-label="Chairman">Chairman</button>
+                  <button type="button" class="winter-dd-opt" data-value="Vice Chairman" data-label="Vice Chairman">Vice Chairman</button>
+                  <button type="button" class="winter-dd-opt" data-value="Frost Council" data-label="Frost Council">Frost Council</button>
+                  <button type="button" class="winter-dd-opt" data-value="Winter Guard" data-label="Winter Guard">Winter Guard</button>
+                  <button type="button" class="winter-dd-opt selected" data-value="Winter" data-label="Winter">Winter</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-field" style="align-items: flex-end;">
+            <button type="submit" class="admin-primary-btn">Add Member</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="admin-log-header-bar">
+        <span class="admin-label" id="adminRoasterTotalCount">0 Members</span>
+        <button type="button" class="admin-log-clear-btn" id="clearAllRoasterBtn">Clear All</button>
+      </div>
+
+      <div class="admin-clean-list" id="adminRoasterRanksContainer"></div>
     </section>
 
   </main>
@@ -2340,6 +2391,8 @@
          LOAD INITIAL DATA (Prioritize Live /api/data KV over Stale localStorage)
          ====================================================================== */
       let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
+      DATA.showcases = [];
+      DATA.activeRoaster = [];
       let serverUpdatedAt = 0;
       let hasServerWinterWars = false;
 
@@ -2353,7 +2406,8 @@
             DATA = {
               ...DATA,
               ...apiData,
-              showcases: Array.isArray(apiData.showcases) && apiData.showcases.length ? apiData.showcases : (DATA.showcases || []),
+              showcases: Array.isArray(apiData.showcases) ? apiData.showcases : [],
+              activeRoaster: Array.isArray(apiData.activeRoaster) ? apiData.activeRoaster : [],
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
               bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || []),
               winterWars: hasServerWinterWars ? apiData.winterWars : DATA.winterWars,
@@ -2371,7 +2425,12 @@
           const parsed = JSON.parse(localData);
           const localUpdatedAt = Number(parsed?.updatedAt || parsed?.winterWars?.updatedAt || 0);
           if (parsed && typeof parsed === 'object' && localUpdatedAt > serverUpdatedAt) {
-            DATA = { ...DATA, ...parsed };
+            DATA = {
+              ...DATA,
+              ...parsed,
+              showcases: Array.isArray(parsed.showcases) ? parsed.showcases : [],
+              activeRoaster: Array.isArray(parsed.activeRoaster) ? parsed.activeRoaster : []
+            };
           }
         }
         if (serverUpdatedAt === 0) {
@@ -2381,22 +2440,7 @@
       } catch (_) {}
 
       if (!Array.isArray(DATA.showcases)) DATA.showcases = [];
-      const CATEGORY_DEMO_ENTRY = {
-        idx: '99',
-        member: 'Showcase Demo',
-        cats: ['all'],
-        profile: { joined: 'Dec 2026', rank: 'Hunter', favoriteShiny: 'Kabuto', outfit: 'Winter Coat', discord: 'WinterShowcase' },
-        shinies: [
-          { dex: 130, name: 'Gyarados', category: 'fishing' },
-          { dex: 448, name: 'Lucario', alpha: true },
-          { dex: 214, name: 'Heracross', category: 'honey' },
-          { dex: 115, name: 'Kangaskhan', category: 'safari' },
-          { dex: 140, name: 'Kabuto', category: 'fossil', fossilType: 'dome-fossil' }
-        ]
-      };
-      if (!DATA.showcases.some(s => String(s.member || '').toLowerCase() === 'showcase demo')) {
-        DATA.showcases.push(CATEGORY_DEMO_ENTRY);
-      }
+      if (!Array.isArray(DATA.activeRoaster)) DATA.activeRoaster = [];
 
       const THEMES = Array.isArray(DATA.themes) && DATA.themes.length ? DATA.themes : [
         { id: 'dark', label: 'Dark', swatch: '#222222', bg: 'none' },
@@ -2624,6 +2668,7 @@
         { id: 'shiny-log', label: 'Shiny Log' },
         { id: 'winter-wars', label: 'Winter Wars', default: true },
         { id: 'showcase', label: 'Showcase' },
+        { id: 'active-roaster', label: 'Active Roaster' }
       ];
 
       const adminPanes = Array.from(document.querySelectorAll('.admin-pane'));
@@ -2636,6 +2681,7 @@
         });
         if (activeAdminTab === 'winter-wars') requestAnimationFrame(initWinterWarsParticles);
         if (activeAdminTab === 'showcase') renderSingleShowcaseWorkspace();
+        if (activeAdminTab === 'active-roaster') renderAdminActiveRoaster();
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
@@ -2786,6 +2832,7 @@
         { id: 'shiny-log', idx: '02', title: 'Shiny Log', sub: 'Log catches & award points' },
         { id: 'bounties', idx: '03', title: 'Bounties', sub: 'Manage wanted targets' },
         { id: 'showcase', idx: '04', title: 'Showcase', sub: 'Update member shinies' },
+        { id: 'active-roaster', idx: '05', title: 'Active Roaster', sub: 'Ranks & team members' },
         { id: 'portal', idx: '06', title: 'Portal', sub: 'Return to index.html', href: 'index.html' }
       ];
 
@@ -3515,6 +3562,139 @@
         }
       });
 
+      $('clearAllShowcasesBtn')?.addEventListener('click', () => {
+        DATA.showcases = [];
+        focusedShowcaseIdx = 0;
+        renderSingleShowcaseWorkspace();
+        persistAllChanges({ showcases: [] });
+      });
+
+      /* ======================================================================
+         ACTIVE ROASTER MANAGER (Chairman, Vice Chairman, Frost Council, Winter Guard, Winter)
+         ====================================================================== */
+      const ROASTER_RANKS = [
+        'Chairman',
+        'Vice Chairman',
+        'Frost Council',
+        'Winter Guard',
+        'Winter'
+      ];
+      const roasterRankDdCtrl = setupCustomDropdown($('roasterRankCustomDd'));
+
+      function normalizeRoasterRank(rankRaw) {
+        const low = String(rankRaw || '').trim().toLowerCase();
+        if (!low || low === 'winter' || low === 'member') return 'Winter';
+        if (low.includes('vice')) return 'Vice Chairman';
+        if (low.includes('chair')) return 'Chairman';
+        if (low.includes('council')) return 'Frost Council';
+        if (low.includes('guard')) return 'Winter Guard';
+        const exact = ROASTER_RANKS.find(r => r.toLowerCase() === low);
+        return exact || 'Winter';
+      }
+
+      function renderAdminActiveRoaster() {
+        const container = $('adminRoasterRanksContainer');
+        const totalEl = $('adminRoasterTotalCount');
+        if (!container) return;
+
+        const roster = Array.isArray(DATA.activeRoaster) ? DATA.activeRoaster : [];
+        if (totalEl) {
+          totalEl.textContent = `${roster.length} ${roster.length === 1 ? 'Member' : 'Members'}`;
+        }
+
+        container.innerHTML = ROASTER_RANKS.map(rankName => {
+          const membersInRank = roster
+            .map((m, idx) => ({ ...m, idx, normRank: normalizeRoasterRank(m.rank) }))
+            .filter(m => m.normRank === rankName);
+
+          return `
+            <div style="margin-bottom: 26px;">
+              <div class="admin-log-col-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <span>${escapeAttr(rankName)}</span>
+                <span class="admin-label">${membersInRank.length}</span>
+              </div>
+              ${membersInRank.length ? membersInRank.map(m => `
+                <div class="admin-clean-row" style="padding:10px 14px;margin-bottom:8px;">
+                  <div class="admin-clean-row-left">
+                    <h3 class="admin-item-title">${escapeAttr(m.name)}</h3>
+                  </div>
+                  <div style="display:inline-flex;align-items:center;gap:12px;">
+                    <select class="admin-input" data-change-roaster-rank="${m.idx}" style="width:auto;padding:3px 6px;font-family:'JetBrains Mono',monospace;font-size:0.72rem;background:var(--bg,#161616);border-radius:4px;">
+                      ${ROASTER_RANKS.map(rOpt => `<option value="${escapeAttr(rOpt)}"${rOpt === rankName ? ' selected' : ''}>${escapeAttr(rOpt)}</option>`).join('')}
+                    </select>
+                    <button type="button" class="admin-del-btn" data-del-roaster="${m.idx}" title="Remove Member">&times;</button>
+                  </div>
+                </div>
+              `).join('') : `<div class="ww-shiny-log-empty" style="padding:8px 2px;">No members in ${escapeAttr(rankName)}</div>`}
+            </div>
+          `;
+        }).join('');
+      }
+
+      $('addRoasterMemberForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const nameInput = $('roasterNameInput');
+        const name = (nameInput?.value || '').trim();
+        const rank = normalizeRoasterRank($('roasterRankInput')?.value || 'Winter');
+        if (!name) return;
+
+        if (!Array.isArray(DATA.activeRoaster)) DATA.activeRoaster = [];
+        const existingIdx = DATA.activeRoaster.findIndex(
+          m => String(m.name || '').trim().toLowerCase() === name.toLowerCase()
+        );
+        if (existingIdx >= 0) {
+          DATA.activeRoaster[existingIdx].rank = rank;
+        } else {
+          DATA.activeRoaster.push({ name, rank });
+        }
+
+        const scMatch = Array.isArray(DATA.showcases)
+          ? DATA.showcases.find(s => String(s.member || '').trim().toLowerCase() === name.toLowerCase())
+          : null;
+        if (scMatch) {
+          scMatch.profile = { ...(scMatch.profile || {}), rank };
+        }
+
+        if (nameInput) nameInput.value = '';
+        renderAdminActiveRoaster();
+        persistAllChanges({ activeRoaster: DATA.activeRoaster, showcases: DATA.showcases });
+      });
+
+      $('adminRoasterRanksContainer')?.addEventListener('change', e => {
+        const sel = e.target.closest('[data-change-roaster-rank]');
+        if (!sel) return;
+        const idx = Number(sel.dataset.changeRoasterRank);
+        const memberObj = DATA.activeRoaster?.[idx];
+        if (!memberObj) return;
+        const nextRank = normalizeRoasterRank(sel.value);
+        memberObj.rank = nextRank;
+
+        const scMatch = Array.isArray(DATA.showcases)
+          ? DATA.showcases.find(s => String(s.member || '').trim().toLowerCase() === String(memberObj.name || '').trim().toLowerCase())
+          : null;
+        if (scMatch) {
+          scMatch.profile = { ...(scMatch.profile || {}), rank: nextRank };
+        }
+
+        renderAdminActiveRoaster();
+        persistAllChanges({ activeRoaster: DATA.activeRoaster, showcases: DATA.showcases });
+      });
+
+      $('adminRoasterRanksContainer')?.addEventListener('click', e => {
+        const delBtn = e.target.closest('[data-del-roaster]');
+        if (!delBtn) return;
+        const idx = Number(delBtn.dataset.delRoaster);
+        DATA.activeRoaster.splice(idx, 1);
+        renderAdminActiveRoaster();
+        persistAllChanges({ activeRoaster: DATA.activeRoaster });
+      });
+
+      $('clearAllRoasterBtn')?.addEventListener('click', () => {
+        DATA.activeRoaster = [];
+        renderAdminActiveRoaster();
+        persistAllChanges({ activeRoaster: [] });
+      });
+
       /* ======================================================================
          THEME SWITCHER, GMT CLOCK, SNOW & TEAM PARTICLE CANVASES
          ====================================================================== */
@@ -3712,6 +3892,7 @@
       renderWinterWarsAdminBoard();
       renderAdminBounties();
       renderSingleShowcaseWorkspace();
+      renderAdminActiveRoaster();
 
       if (!hasServerWinterWars) {
         persistAllChanges();
