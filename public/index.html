@@ -1874,6 +1874,38 @@
       font-variant-numeric: tabular-nums;
     }
 
+    
+    /* Live Update Animations on Remote Devices (Shiny Log, Scoreboard & Player Pts) */
+    @keyframes wwShinyLogSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.94);
+        filter: brightness(1.65);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.02);
+        filter: brightness(1.25);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    .ww-shiny-log-row.ww-log-enter {
+      animation: wwShinyLogSlideIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ww-shiny-log-col.team-fire .ww-shiny-log-row.ww-log-enter {
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.9);
+    }
+
+    .ww-shiny-log-col.team-ice .ww-shiny-log-row.ww-log-enter {
+      text-shadow: 0 0 18px rgba(56, 178, 255, 0.95);
+    }
+
     /* Fih side — pure white font color across player and pokemon */
     .ww-shiny-log-col.team-fire .ww-shiny-log-player,
     .ww-shiny-log-col.team-fire .ww-shiny-log-mon {
@@ -3265,9 +3297,7 @@
           <div class="ww-drop-list" id="wwIceList" data-team="ice"></div>
         </section>
       </div>
-      <div class="ww-controls-bar" id="wwControlsBar">
-        <button type="button" class="ww-reset-btn" id="wwResetBtn">Reset Rosters</button>
-      </div>
+
     </div>
   </section>
 
@@ -3479,8 +3509,10 @@
       }
 
       let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
+      DATA.winterWarsShinyLog = [];
+      DATA.winterWars = null;
       try {
-        const res = await fetch('/api/data', { cache: 'no-store' });
+        const res = await fetch(`/api/data?_=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const apiData = await res.json();
           if (apiData && typeof apiData === 'object') {
@@ -3491,23 +3523,12 @@
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
               categories: Array.isArray(apiData.categories) && apiData.categories.length ? apiData.categories : (DATA.categories || []),
               bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || []),
-              winterWars: apiData.winterWars && typeof apiData.winterWars === 'object' ? apiData.winterWars : DATA.winterWars
+              winterWarsShinyLog: Array.isArray(apiData.winterWarsShinyLog) ? apiData.winterWarsShinyLog : [],
+              winterWars: apiData.winterWars && typeof apiData.winterWars === 'object' ? apiData.winterWars : null
             };
           }
-        } else {
-          const localData = localStorage.getItem('WINTER_DATA_OVERRIDE');
-          if (localData) DATA = { ...DATA, ...JSON.parse(localData) };
-          const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
-          if (localBounties) DATA.bounties = JSON.parse(localBounties);
         }
-      } catch (_) {
-        try {
-          const localData = localStorage.getItem('WINTER_DATA_OVERRIDE');
-          if (localData) DATA = { ...DATA, ...JSON.parse(localData) };
-          const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
-          if (localBounties) DATA.bounties = JSON.parse(localBounties);
-        } catch (__) {}
-      }
+      } catch (_) {}
 
       const SHOWCASES = Array.isArray(DATA.showcases) ? [...DATA.showcases] : [];
       const CATEGORY_DEMO_ENTRY = {
@@ -7515,6 +7536,14 @@
       const DEFAULT_WW_PLAYERS = [];
 
       const DEFAULT_WW_SHINY_LOG = [];
+      let renderedShinyLogIds = new Set();
+      let hasRenderedInitialShinyLog = false;
+
+      function getShinyLogEntryKey(item) {
+        if (!item || typeof item !== 'object') return '';
+        if (item.id) return String(item.id);
+        return `${String(item.player || '').trim().toLowerCase()}|${Number(item.dex) || 0}|${String(item.pokemon || '').trim().toLowerCase()}|${Number(item.points) || 0}|${item.ts || ''}`;
+      }
 
       function getPlayerTeamForLog(playerName) {
         const lower = String(playerName || '').trim().toLowerCase();
@@ -7523,32 +7552,58 @@
         return 'unassigned';
       }
 
-      function renderWinterWarsShinyLog() {
+      function computeWinterWarsPointsFromLogs(entries) {
+        const perPlayer = new Map();
+        let fireTotal = 0;
+        let iceTotal = 0;
+        if (!Array.isArray(entries)) return { perPlayer, fireTotal, iceTotal };
+        for (let i = 0; i < entries.length; i++) {
+          const item = entries[i];
+          if (!item || typeof item !== 'object') continue;
+          const player = String(item.player || '').trim();
+          if (!player) continue;
+          const pts = Number(item.points) || 0;
+          const lower = player.toLowerCase();
+          perPlayer.set(lower, Math.max(0, (perPlayer.get(lower) || 0) + pts));
+          const team = item.team === 'fire' || item.team === 'ice' ? item.team : getPlayerTeamForLog(player);
+          if (team === 'fire') fireTotal += pts;
+          else if (team === 'ice') iceTotal += pts;
+        }
+        return { perPlayer, fireTotal: Math.max(0, fireTotal), iceTotal: Math.max(0, iceTotal) };
+      }
+
+      function renderWinterWarsShinyLog(animateNew = false) {
         const fireListEl = $('wwShinyLogFireList');
         const iceListEl = $('wwShinyLogIceList');
         if (!fireListEl && !iceListEl) return;
-        const entries = Array.isArray(DATA.winterWarsShinyLog) && DATA.winterWarsShinyLog.length
-          ? DATA.winterWarsShinyLog
-          : DEFAULT_WW_SHINY_LOG;
+
+        // Strictly use online admin-saved shiny logs; never inject fallback/mock entries
+        const entries = Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [];
+        const nextIds = new Set();
 
         const fireEntries = [];
         const iceEntries = [];
         entries.forEach(item => {
-          const team = getPlayerTeamForLog(item.player);
-          if (team === 'fire') fireEntries.push(item);
-          else if (team === 'ice') iceEntries.push(item);
+          const key = getShinyLogEntryKey(item);
+          if (key) nextIds.add(key);
+          const team = (item.team === 'fire' || item.team === 'ice')
+            ? item.team
+            : getPlayerTeamForLog(item.player);
+          if (team === 'fire') fireEntries.push({ item, key });
+          else if (team === 'ice') iceEntries.push({ item, key });
         });
 
         const renderSideRows = (list, emptyLabel) => {
           if (!list.length) {
             return `<div class="ww-shiny-log-empty">${escapeAttr(emptyLabel)}</div>`;
           }
-          return list.map(item => {
+          return list.map(({ item, key }) => {
             const cleanMon = String(item.pokemon || '').replace(/^shiny\s+/i, '').trim();
             const ptsNum = Number(item.points) || 0;
             const ptsText = ptsNum >= 0 ? `+${ptsNum}` : `${ptsNum}`;
+            const isNew = animateNew && hasRenderedInitialShinyLog && key && !renderedShinyLogIds.has(key);
             return `
-              <div class="ww-shiny-log-row">
+              <div class="ww-shiny-log-row${isNew ? ' ww-log-enter' : ''}" data-log-key="${escapeAttr(key)}">
                 <div class="ww-shiny-log-left">
                   <img
                     class="ww-shiny-log-sprite"
@@ -7570,11 +7625,30 @@
         if (fireListEl) {
           fireListEl.innerHTML = renderSideRows(fireEntries, 'No catches logged yet');
           fireListEl.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
+          if (animateNew && hasRenderedInitialShinyLog) {
+            fireListEl.querySelectorAll('.ww-shiny-log-row.ww-log-enter').forEach(row => {
+              const r = row.getBoundingClientRect();
+              if (r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight) {
+                spawnSnowBurst(r.left + r.width * 0.5, r.top + r.height * 0.5, 0.85, 'fire');
+              }
+            });
+          }
         }
         if (iceListEl) {
           iceListEl.innerHTML = renderSideRows(iceEntries, 'No catches logged yet');
           iceListEl.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
+          if (animateNew && hasRenderedInitialShinyLog) {
+            iceListEl.querySelectorAll('.ww-shiny-log-row.ww-log-enter').forEach(row => {
+              const r = row.getBoundingClientRect();
+              if (r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight) {
+                spawnSnowBurst(r.left + r.width * 0.5, r.top + r.height * 0.5, 0.85, 'ice');
+              }
+            });
+          }
         }
+
+        renderedShinyLogIds = nextIds;
+        hasRenderedInitialShinyLog = true;
       }
 
       let wwState = {
@@ -7584,9 +7658,6 @@
       };
       const wwPlayerPoints = new Map();
       const getPlayerPts = name => wwPlayerPoints.get(String(name).trim().toLowerCase()) || 0;
-      const setPlayerPts = (name, pts) => wwPlayerPoints.set(String(name).trim().toLowerCase(), Math.max(0, pts));
-      let draggedPlayerName = null;
-      let draggedFromTeam = null;
 
       const wwArena = $('wwArena');
       const wwFireList = $('wwFireList');
@@ -7601,7 +7672,6 @@
         if (!clean) return;
         const lower = clean.toLowerCase();
 
-        // Check if a matching showcase card exists on the main track
         const matchShowcase = SHOWCASES.find(
           item => String(item.member || '').trim().toLowerCase() === lower
         );
@@ -7613,7 +7683,6 @@
           }
         }
 
-        // Also check Monthly Showcase entries for any logged shinies
         const monthlyEntry = MONTHLY_LOG.find(
           entry => String(entry.member || '').trim().toLowerCase() === lower
         );
@@ -7681,8 +7750,7 @@
 
       function renderWinterWarsBoard(options = {}) {
         if (!wwFireList || !wwPlayersList || !wwIceList) return;
-        const { cascade = false, assignedPlayer = '' } = options;
-        const assignedLower = String(assignedPlayer || '').trim().toLowerCase();
+        const { cascade = false, animateLogs = false, changedPlayers = null } = options;
 
         const renderPills = (list, teamKey, emptyText, colOffset = 0) => {
           if (!list.length) {
@@ -7691,18 +7759,17 @@
           return list.map((name, idx) => {
             const lower = String(name).trim().toLowerCase();
             const isLeader = WW_LEADERS.has(lower);
-            const isJustAssigned = assignedLower && lower === assignedLower;
             const pts = getPlayerPts(name);
+            const didPtsChange = changedPlayers && changedPlayers.has(lower);
             const animClasses = [
               isLeader ? 'is-leader' : '',
-              cascade ? 'ww-cascade-in' : '',
-              isJustAssigned ? 'ww-just-assigned' : ''
+              cascade ? 'ww-cascade-in' : ''
             ].filter(Boolean).join(' ');
             const styleParts = [`--ww-row-idx:${idx}`];
             if (cascade) styleParts.push(`--ww-idx:${colOffset + idx}`);
             const styleAttr = ` style="${styleParts.join(';')}"`;
             const ptsHtml = (teamKey === 'fire' || teamKey === 'ice')
-              ? `<span class="ww-player-pts-box"><span class="ww-player-pts-val" data-pts-for="${escapeAttr(name)}">${pts}</span></span>`
+              ? `<span class="ww-player-pts-box"><span class="ww-player-pts-val${didPtsChange ? ' ww-pts-pop' : ''}" data-pts-for="${escapeAttr(name)}">${pts}</span></span>`
               : '';
             return `
               <div class="ww-player-pill ${animClasses}"${styleAttr} data-player="${escapeAttr(name)}" data-from="${escapeAttr(teamKey)}">
@@ -7712,9 +7779,9 @@
           }).join('');
         };
 
-        wwFireList.innerHTML = renderPills(wwState.fire, 'fire', 'Drop Fih Players Here', 0);
+        wwFireList.innerHTML = renderPills(wwState.fire, 'fire', 'No Fih Players Assigned', 0);
         wwPlayersList.innerHTML = renderPills(wwState.players, 'players', 'All Assigned', 1);
-        wwIceList.innerHTML = renderPills(wwState.ice, 'ice', 'Drop Soak Players Here', 0);
+        wwIceList.innerHTML = renderPills(wwState.ice, 'ice', 'No Soak Players Assigned', 0);
 
         if (wwFireCount) wwFireCount.textContent = `${wwState.fire.length} Player${wwState.fire.length === 1 ? '' : 's'}`;
         if (wwPlayersCount) wwPlayersCount.textContent = `${wwState.players.length} Left`;
@@ -7726,37 +7793,16 @@
           if (remaining === 0) {
             wwArena.style.setProperty('--ww-players-w', '0px');
             wwArena.classList.add('players-collapsed');
-            if (wwControlsBar) wwControlsBar.classList.add('is-hidden');
           } else {
-            // Smoothly step down Players column width from 300px to 220px as players are split, keeping names single-line
             const ratio = Math.min(1, remaining / Math.max(1, totalPool));
             const dynamicW = Math.round(220 + ratio * 80);
             wwArena.style.setProperty('--ww-players-w', `${dynamicW}px`);
             wwArena.classList.remove('players-collapsed');
-            if (wwControlsBar) wwControlsBar.classList.remove('is-hidden');
           }
         }
 
-        renderWinterWarsShinyLog();
+        renderWinterWarsShinyLog(animateLogs);
         requestAnimationFrame(initWinterWarsParticles);
-      }
-
-      function moveWinterWarPlayer(playerName, fromTeam, toTeam, dropX, dropY) {
-        if (!playerName || !wwState[fromTeam] || !wwState[toTeam] || fromTeam === toTeam) return;
-        const idx = wwState[fromTeam].indexOf(playerName);
-        if (idx === -1) return;
-        wwState[fromTeam].splice(idx, 1);
-        wwState[toTeam].push(playerName);
-        const pts = getPlayerPts(playerName);
-        if (pts > 0) {
-          if (fromTeam === 'fire' || fromTeam === 'ice') animateWinterWarScore(fromTeam, -pts);
-          if (toTeam === 'fire' || toTeam === 'ice') animateWinterWarScore(toTeam, pts);
-        }
-        if (typeof dropX === 'number' && typeof dropY === 'number') {
-          spawnSnowBurst(dropX, dropY, 0.85);
-        }
-        renderWinterWarsBoard({ assignedPlayer: playerName });
-        if (window.WINTER_LIVE_SYNC) window.WINTER_LIVE_SYNC.syncWinterWarsState();
       }
 
       if (wwArena) {
@@ -7769,44 +7815,31 @@
         });
       }
 
-      const wwControlsBar = $('wwControlsBar');
-      const wwResetBtn = $('wwResetBtn');
-      if (wwResetBtn) {
-        wwResetBtn.addEventListener('click', () => {
-          wwPlayerPoints.clear();
-          if (wwScores.fire > 0) animateWinterWarScore('fire', -wwScores.fire);
-          if (wwScores.ice > 0) animateWinterWarScore('ice', -wwScores.ice);
-          wwState = {
-            fire: [...DEFAULT_WW_FIRE],
-            players: [...DEFAULT_WW_PLAYERS],
-            ice: [...DEFAULT_WW_ICE]
-          };
-          renderWinterWarsBoard({ cascade: true });
-          if (window.WINTER_LIVE_SYNC) window.WINTER_LIVE_SYNC.syncWinterWarsState();
-        });
-      }
-
       /* Live Score State & Rolling Number + Floating Delta Animation */
       const wwScores = { fire: 0, ice: 0 };
       const wwScoreAnimFrames = { fire: 0, ice: 0 };
 
-      function animateWinterWarScore(team, delta) {
+      function animateWinterWarScoreTo(team, nextTargetVal, animate = true) {
         if (team !== 'fire' && team !== 'ice') return;
         const startVal = wwScores[team];
-        const targetVal = Math.max(0, startVal + delta);
+        const targetVal = Math.max(0, Number(nextTargetVal) || 0);
+        const delta = targetVal - startVal;
         wwScores[team] = targetVal;
 
         const valEl = $(team === 'fire' ? 'wwFireScoreVal' : 'wwIceScoreVal');
         const wrapEl = $(team === 'fire' ? 'wwFireScoreWrap' : 'wwIceScoreWrap');
         if (!valEl) return;
 
-        // Trigger bump scale animation
+        if (!animate || delta === 0) {
+          valEl.textContent = String(targetVal);
+          return;
+        }
+
         valEl.classList.remove('ww-score-pop');
         void valEl.offsetWidth;
         valEl.classList.add('ww-score-pop');
 
-        // Spawn floating +N delta badge
-        if (wrapEl && delta !== 0) {
+        if (wrapEl) {
           const badge = document.createElement('span');
           badge.className = 'ww-score-delta';
           badge.textContent = delta > 0 ? `+${delta}` : `${delta}`;
@@ -7814,16 +7847,17 @@
           wrapEl.appendChild(badge);
 
           const rect = wrapEl.getBoundingClientRect();
-          if (team === 'fire' && targetVal > startVal) {
-            spawnSnowBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 0.85, 'fire');
-          } else {
-            spawnSnowBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 0.7, 'ice');
+          if (rect.width > 0) {
+            if (team === 'fire' && delta > 0) {
+              spawnSnowBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 0.85, 'fire');
+            } else {
+              spawnSnowBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 0.75, 'ice');
+            }
           }
         }
 
-        // Smooth counting roll animation from startVal to targetVal
         if (wwScoreAnimFrames[team]) cancelAnimationFrame(wwScoreAnimFrames[team]);
-        const duration = 420;
+        const duration = 460;
         const startTime = performance.now();
 
         function stepCount(now) {
@@ -7841,18 +7875,6 @@
         }
 
         wwScoreAnimFrames[team] = requestAnimationFrame(stepCount);
-        if (window.WINTER_LIVE_SYNC) window.WINTER_LIVE_SYNC.syncWinterWarsState();
-      }
-
-      const wwTopScoreboard = $('wwTopScoreboard');
-      if (wwTopScoreboard) {
-        wwTopScoreboard.addEventListener('click', e => {
-          const btn = e.target.closest('.ww-score-btn');
-          if (!btn) return;
-          const team = btn.dataset.scoreTeam;
-          const delta = Number(btn.dataset.scoreDelta || 1);
-          animateWinterWarScore(team, delta);
-        });
       }
 
       renderWinterWarsBoard();
@@ -8561,11 +8583,7 @@
         renderBountiesPoster();
         renderMonthlyShowcase();
         renderWinterRoaster();
-        if (nextData.winterWars && typeof nextData.winterWars === 'object') {
-          applyWinterWarsPayload(nextData.winterWars, true);
-        } else {
-          renderWinterWarsShinyLog();
-        }
+        applyWinterWarsPayload(nextData.winterWars || {}, true);
 
         if (isBountiesMode) initBountyFollowerRoam();
         if (isMonthlyMode) initMonthlyFollowerRoam();
@@ -8575,17 +8593,15 @@
         }
       }
 
-      const WW_STORAGE_KEY = 'winter_wars_live_state_v1';
       let wwLastUpdatedAt = 0;
 
-      function applyWinterWarsPayload(payload, shouldPersistLocal = true) {
-        if (!payload || typeof payload !== 'object') return false;
-        const incomingTs = Number(payload.updatedAt) || 0;
+      function applyWinterWarsPayload(payload, animateChanges = true) {
+        const hasWwObj = payload && typeof payload === 'object';
+        const incomingTs = hasWwObj ? (Number(payload.updatedAt) || 0) : 0;
         if (incomingTs && wwLastUpdatedAt && incomingTs < wwLastUpdatedAt) return false;
         if (incomingTs) wwLastUpdatedAt = incomingTs;
 
-        let changed = false;
-        const nextState = payload.wwState || payload;
+        const nextState = hasWwObj ? (payload.wwState || payload) : null;
         if (
           nextState &&
           Array.isArray(nextState.fire) &&
@@ -8597,133 +8613,47 @@
             players: [...nextState.players],
             ice: [...nextState.ice]
           };
-          changed = true;
         }
-        if (payload.wwScores && typeof payload.wwScores === 'object') {
-          wwScores.fire = Math.max(0, Number(payload.wwScores.fire) || 0);
-          wwScores.ice = Math.max(0, Number(payload.wwScores.ice) || 0);
-          const fEl = $('wwFireScoreVal');
-          const iEl = $('wwIceScoreVal');
-          if (fEl) fEl.textContent = String(wwScores.fire);
-          if (iEl) iEl.textContent = String(wwScores.ice);
-          changed = true;
-        }
-        if (Array.isArray(payload.wwPlayerPoints)) {
-          wwPlayerPoints.clear();
-          payload.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
-          changed = true;
-        }
-        if (Array.isArray(payload.winterWarsShinyLog)) {
-          DATA.winterWarsShinyLog = [...payload.winterWarsShinyLog];
-          changed = true;
-        }
-        if (changed) {
-          DATA.winterWars = {
-            wwState: { fire: [...wwState.fire], players: [...wwState.players], ice: [...wwState.ice] },
-            wwScores: { fire: wwScores.fire, ice: wwScores.ice },
-            wwPlayerPoints: Array.from(wwPlayerPoints.entries()),
-            updatedAt: wwLastUpdatedAt || Date.now()
-          };
-          if (shouldPersistLocal) {
-            try {
-              localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(DATA.winterWars));
-              localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
-            } catch (_) {}
-          }
-          renderWinterWarsBoard();
-        }
-        return changed;
-      }
 
-      async function pushWinterWarsToServer(snapshot) {
-        DATA.winterWars = snapshot;
-        lastAppliedDataSig = computeDataSignature(DATA);
-        try {
-          localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
-        } catch (_) {}
-        try {
-          await fetch('/api/data', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ winterWars: snapshot }),
-            keepalive: true
+        const logs = Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [];
+        const derivedFromLogs = computeWinterWarsPointsFromLogs(logs);
+
+        const prevPoints = new Map(wwPlayerPoints);
+        wwPlayerPoints.clear();
+        if (hasWwObj && Array.isArray(payload.wwPlayerPoints) && payload.wwPlayerPoints.length) {
+          payload.wwPlayerPoints.forEach(([k, v]) => {
+            wwPlayerPoints.set(String(k).trim().toLowerCase(), Math.max(0, Number(v) || 0));
           });
-        } catch (_) {}
-      }
-
-      function persistWinterWarsState() {
-        wwLastUpdatedAt = Date.now();
-        const snapshot = {
-          wwState: {
-            fire: [...wwState.fire],
-            players: [...wwState.players],
-            ice: [...wwState.ice]
-          },
-          wwScores: {
-            fire: wwScores.fire,
-            ice: wwScores.ice
-          },
-          wwPlayerPoints: Array.from(wwPlayerPoints.entries()),
-          updatedAt: wwLastUpdatedAt
-        };
-        try {
-          localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(snapshot));
-        } catch (_) {}
-        try {
-          window.name = 'WW_STATE:' + JSON.stringify(snapshot);
-        } catch (_) {}
-        return snapshot;
-      }
-
-      function restoreWinterWarsStateFromStorage() {
-        let restored = false;
-        try {
-          const raw = localStorage.getItem(WW_STORAGE_KEY);
-          if (raw) {
-            restored = applyWinterWarsPayload(JSON.parse(raw), false) || restored;
-          }
-        } catch (_) {}
-
-        if (!restored) {
-          try {
-            const overrideRaw = localStorage.getItem('WINTER_DATA_OVERRIDE');
-            if (overrideRaw) {
-              const overrideObj = JSON.parse(overrideRaw);
-              if (overrideObj && overrideObj.winterWars) {
-                restored = applyWinterWarsPayload(overrideObj.winterWars, true) || restored;
-              }
-            }
-          } catch (_) {}
+        } else {
+          derivedFromLogs.perPlayer.forEach((v, k) => wwPlayerPoints.set(k, v));
         }
 
-        if (DATA && DATA.winterWars && typeof DATA.winterWars === 'object') {
-          const serverTs = Number(DATA.winterWars.updatedAt) || 0;
-          if (!restored || serverTs > wwLastUpdatedAt) {
-            applyWinterWarsPayload(DATA.winterWars, true);
-          }
+        const changedPlayers = new Set();
+        if (animateChanges) {
+          wwPlayerPoints.forEach((val, key) => {
+            if ((prevPoints.get(key) || 0) !== val) changedPlayers.add(key);
+          });
         }
+
+        const nextFireScore = hasWwObj && payload.wwScores && typeof payload.wwScores.fire === 'number'
+          ? Math.max(0, Number(payload.wwScores.fire) || 0)
+          : derivedFromLogs.fireTotal;
+        const nextIceScore = hasWwObj && payload.wwScores && typeof payload.wwScores.ice === 'number'
+          ? Math.max(0, Number(payload.wwScores.ice) || 0)
+          : derivedFromLogs.iceTotal;
+
+        animateWinterWarScoreTo('fire', nextFireScore, animateChanges);
+        animateWinterWarScoreTo('ice', nextIceScore, animateChanges);
+
+        renderWinterWarsBoard({
+          animateLogs: animateChanges,
+          changedPlayers: animateChanges ? changedPlayers : null
+        });
+        return true;
       }
 
-      window.WINTER_LIVE_SYNC = {
-        getData: () => DATA,
-        updateData: patch => {
-          applyIncomingDataPatch(patch, true);
-          try {
-            if (patch && Array.isArray(patch.bounties)) {
-              localStorage.setItem('WINTER_BOUNTIES_OVERRIDE', JSON.stringify(patch.bounties));
-            }
-            localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
-          } catch (_) {}
-        },
-        syncWinterWarsState: () => {
-          const snapshot = persistWinterWarsState();
-          broadcastSyncEvent('WW_STATE_UPDATED', snapshot);
-          pushWinterWarsToServer(snapshot);
-        }
-      };
-
-      restoreWinterWarsStateFromStorage();
-      renderWinterWarsBoard();
+      // Apply initial online state without replay burst on cold load
+      applyWinterWarsPayload(DATA.winterWars || {}, false);
 
       function handleIncomingSyncMessage(msg) {
         if (!msg || msg.source === TAB_INSTANCE_ID) return;
@@ -8747,6 +8677,9 @@
           payload.favs.forEach(k => favoriteBountyKeys.add(k));
           renderBountiesPoster();
         } else if (type === 'WW_STATE_UPDATED' && payload) {
+          if (Array.isArray(payload.winterWarsShinyLog)) {
+            DATA.winterWarsShinyLog = [...payload.winterWarsShinyLog];
+          }
           applyWinterWarsPayload(payload, true);
         }
       }
@@ -8760,14 +8693,6 @@
         if (e.key === 'WINTER_SYNC_PING') {
           try {
             handleIncomingSyncMessage(JSON.parse(e.newValue));
-          } catch (_) {}
-        } else if (e.key === 'WINTER_DATA_OVERRIDE') {
-          try {
-            applyIncomingDataPatch(JSON.parse(e.newValue), false);
-          } catch (_) {}
-        } else if (e.key === 'WINTER_BOUNTIES_OVERRIDE') {
-          try {
-            applyIncomingDataPatch({ bounties: JSON.parse(e.newValue) }, false);
           } catch (_) {}
         } else if (e.key === FAV_HUNTS_KEY) {
           try {
@@ -8790,9 +8715,6 @@
               renderBountiesPoster();
             }
           } catch (_) {}
-        } else if (e.key === WW_STORAGE_KEY) {
-          restoreWinterWarsStateFromStorage();
-          renderWinterWarsBoard();
         }
       });
 
@@ -8805,7 +8727,12 @@
           if (res.ok) {
             const apiData = await res.json();
             if (apiData && typeof apiData === 'object') {
-              applyIncomingDataPatch(apiData, true);
+              const normalized = {
+                ...apiData,
+                winterWarsShinyLog: Array.isArray(apiData.winterWarsShinyLog) ? apiData.winterWarsShinyLog : [],
+                winterWars: apiData.winterWars && typeof apiData.winterWars === 'object' ? apiData.winterWars : {}
+              };
+              applyIncomingDataPatch(normalized, false);
             }
           }
         } catch (_) {
@@ -8816,10 +8743,9 @@
 
       setInterval(() => {
         if (!document.hidden) pollLiveServerData();
-      }, 3000);
+      }, 2000);
 
       function syncOnTabActivate() {
-        restoreWinterWarsStateFromStorage();
         pollLiveServerData();
       }
 
