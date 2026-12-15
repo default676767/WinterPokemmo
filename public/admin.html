@@ -682,7 +682,7 @@
       color: #8be0ff;
     }
 
-        .winter-dd-menu {
+    .winter-dd-menu {
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
@@ -754,7 +754,7 @@
       border-radius: 99px;
     }
 
-        .winter-dd-opt {
+    .winter-dd-opt {
       width: 100%;
       display: flex;
       align-items: center;
@@ -2337,21 +2337,29 @@
       bindSpeciesAutocomplete($('scMonNameInput'), $('scDexInput'), $('scSpeciesCustomDd'), $('scSpeciesDdList'));
 
       /* ======================================================================
-         LOAD INITIAL DATA
+         LOAD INITIAL DATA (Prioritize Live /api/data KV over Stale localStorage)
          ====================================================================== */
       let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
+      let serverUpdatedAt = 0;
+      let hasServerWinterWars = false;
+
       try {
-        const res = await fetch('/api/data', { cache: 'no-store' });
+        const res = await fetch(`/api/data?_=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const apiData = await res.json();
           if (apiData && typeof apiData === 'object') {
+            serverUpdatedAt = Number(apiData.updatedAt || apiData.winterWars?.updatedAt || 0);
+            hasServerWinterWars = Boolean(apiData.winterWars && typeof apiData.winterWars === 'object');
             DATA = {
               ...DATA,
               ...apiData,
               showcases: Array.isArray(apiData.showcases) && apiData.showcases.length ? apiData.showcases : (DATA.showcases || []),
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
               bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || []),
-              winterWars: apiData.winterWars && typeof apiData.winterWars === 'object' ? apiData.winterWars : DATA.winterWars
+              winterWars: hasServerWinterWars ? apiData.winterWars : DATA.winterWars,
+              winterWarsShinyLog: Array.isArray(apiData.winterWarsShinyLog)
+                ? apiData.winterWarsShinyLog
+                : (Array.isArray(apiData.winterWars?.winterWarsShinyLog) ? apiData.winterWars.winterWarsShinyLog : (DATA.winterWarsShinyLog || []))
             };
           }
         }
@@ -2361,12 +2369,15 @@
         const localData = localStorage.getItem('WINTER_DATA_OVERRIDE');
         if (localData) {
           const parsed = JSON.parse(localData);
-          if (parsed && typeof parsed === 'object') {
+          const localUpdatedAt = Number(parsed?.updatedAt || parsed?.winterWars?.updatedAt || 0);
+          if (parsed && typeof parsed === 'object' && localUpdatedAt > serverUpdatedAt) {
             DATA = { ...DATA, ...parsed };
           }
         }
-        const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
-        if (localBounties) DATA.bounties = JSON.parse(localBounties);
+        if (serverUpdatedAt === 0) {
+          const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
+          if (localBounties) DATA.bounties = JSON.parse(localBounties);
+        }
       } catch (_) {}
 
       if (!Array.isArray(DATA.showcases)) DATA.showcases = [];
@@ -2454,7 +2465,7 @@
           syncBadgeTimer = setTimeout(() => {
             adminSyncPill.classList.remove('saving');
             adminSyncText.textContent = 'Saved & Synced';
-          }, 1100);
+          }, 1800);
         }
       }
 
@@ -2466,15 +2477,28 @@
         try { localStorage.setItem('WINTER_SYNC_PING', JSON.stringify(msg)); } catch (_) {}
       }
 
-      async function pushFullDataToServer(patchObj) {
+      async function pushFullDataToServer(fullPayload) {
         try {
-          await fetch('/api/data', {
+          const res = await fetch('/api/data', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(patchObj),
+            body: JSON.stringify(fullPayload),
             keepalive: true
           });
-        } catch (_) {}
+          if (res.ok) {
+            clearTimeout(syncBadgeTimer);
+            adminSyncPill?.classList.remove('saving');
+            if (adminSyncText) adminSyncText.textContent = 'Saved & Synced';
+          } else {
+            clearTimeout(syncBadgeTimer);
+            adminSyncPill?.classList.remove('saving');
+            if (adminSyncText) adminSyncText.textContent = 'Local Only (API Error)';
+          }
+        } catch (_) {
+          clearTimeout(syncBadgeTimer);
+          adminSyncPill?.classList.remove('saving');
+          if (adminSyncText) adminSyncText.textContent = 'Local Only (Offline)';
+        }
       }
 
       function buildWinterWarsSnapshot() {
@@ -2495,7 +2519,13 @@
       function persistAllChanges(patchObj = {}) {
         setSyncStatus('Saving Online...', true);
         const wwSnapshot = buildWinterWarsSnapshot();
-        DATA.winterWars = wwSnapshot;
+        DATA = {
+          ...DATA,
+          ...patchObj,
+          winterWars: wwSnapshot,
+          winterWarsShinyLog: DATA.winterWarsShinyLog,
+          updatedAt: wwSnapshot.updatedAt
+        };
 
         try {
           localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(wwSnapshot));
@@ -2514,18 +2544,21 @@
         });
         broadcastSyncEvent('DATA_UPDATED', { data: DATA });
 
-        pushFullDataToServer({
-          ...patchObj,
-          winterWars: wwSnapshot,
-          winterWarsShinyLog: DATA.winterWarsShinyLog,
-          updatedAt: wwSnapshot.updatedAt
-        });
+        pushFullDataToServer(DATA);
       }
 
-      function restoreWinterWarsState() {
+      function restoreWinterWarsState(preferLocal = false) {
         try {
           const raw = localStorage.getItem(WW_STORAGE_KEY);
-          const snap = raw ? JSON.parse(raw) : DATA.winterWars;
+          const localSnap = raw ? JSON.parse(raw) : null;
+          const serverSnap = DATA.winterWars && typeof DATA.winterWars === 'object' ? DATA.winterWars : null;
+          const localTs = Number(localSnap?.updatedAt || 0);
+          const serverTs = Number(serverSnap?.updatedAt || serverUpdatedAt || 0);
+
+          const snap = (preferLocal || !serverSnap || localTs > serverTs) && localSnap
+            ? localSnap
+            : (serverSnap || localSnap);
+
           if (snap && typeof snap === 'object') {
             const st = snap.wwState || snap;
             if (Array.isArray(st.fire) && Array.isArray(st.players) && Array.isArray(st.ice)) {
@@ -2539,19 +2572,40 @@
               wwPlayerPoints.clear();
               snap.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
             }
-            if (Array.isArray(snap.winterWarsShinyLog)) {
+            if (Array.isArray(snap.winterWarsShinyLog) && snap.winterWarsShinyLog.length) {
               DATA.winterWarsShinyLog = [...snap.winterWarsShinyLog];
             }
           }
-          const dedicatedLog = localStorage.getItem('WINTER_SHINY_LOG_OVERRIDE');
-          if (dedicatedLog) {
-            const parsedLog = JSON.parse(dedicatedLog);
-            if (Array.isArray(parsedLog)) DATA.winterWarsShinyLog = parsedLog;
+
+          if (preferLocal || (!hasServerWinterWars && serverTs === 0)) {
+            const dedicatedLog = localStorage.getItem('WINTER_SHINY_LOG_OVERRIDE');
+            if (dedicatedLog) {
+              const parsedLog = JSON.parse(dedicatedLog);
+              if (Array.isArray(parsedLog) && parsedLog.length) DATA.winterWarsShinyLog = parsedLog;
+            }
           }
         } catch (_) {}
       }
 
-      restoreWinterWarsState();
+      restoreWinterWarsState(false);
+
+      if (syncChannel) {
+        syncChannel.addEventListener('message', ev => {
+          const msg = ev.data;
+          if (!msg || msg.source === TAB_INSTANCE_ID) return;
+          if (msg.type === 'WW_STATE_UPDATED' && msg.payload) {
+            restoreWinterWarsState(true);
+            renderWinterWarsAdminBoard();
+          }
+        });
+      }
+
+      window.addEventListener('storage', ev => {
+        if (ev.key === WW_STORAGE_KEY || ev.key === 'WINTER_SHINY_LOG_OVERRIDE') {
+          restoreWinterWarsState(true);
+          renderWinterWarsAdminBoard();
+        }
+      });
 
       window.addEventListener('beforeunload', () => {
         try {
@@ -2914,25 +2968,8 @@
           if (fromTeam === 'fire' || fromTeam === 'ice') animateWinterWarScore(fromTeam, -pts, false);
           if (toTeam === 'fire' || toTeam === 'ice') animateWinterWarScore(toTeam, pts, false);
         }
-  
-      if (syncChannel) {
-        syncChannel.addEventListener('message', ev => {
-          const msg = ev.data;
-          if (!msg || msg.source === TAB_INSTANCE_ID) return;
-          if (msg.type === 'WW_STATE_UPDATED' && msg.payload) {
-            restoreWinterWarsState();
-            renderWinterWarsAdminBoard();
-          }
-        });
-      }
-      window.addEventListener('storage', ev => {
-        if (ev.key === WW_STORAGE_KEY || ev.key === 'WINTER_SHINY_LOG_OVERRIDE') {
-          restoreWinterWarsState();
-          renderWinterWarsAdminBoard();
-        }
-      });
 
-      renderWinterWarsAdminBoard();
+        renderWinterWarsAdminBoard();
         persistAllChanges();
       }
 
@@ -3675,6 +3712,10 @@
       renderWinterWarsAdminBoard();
       renderAdminBounties();
       renderSingleShowcaseWorkspace();
+
+      if (!hasServerWinterWars) {
+        persistAllChanges();
+      }
       initSnowAndParticles();
       window.addEventListener('resize', initSnowAndParticles, { passive: true });
       requestAnimationFrame(tick);
