@@ -24,9 +24,20 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles-v2.css" />
+  <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
   <style>
+    /* Ensure global ambient & burst snow canvas is always fixed full-viewport and non-blocking */
+    #snowCanvas {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      pointer-events: none !important;
+      z-index: 2 !important;
+      display: block !important;
+    }
+
     /* Scoped typography, spacing, borderless art, and localized snow for Winter section */
     #winterPaneWinter .winter-editorial {
       max-width: none;
@@ -5914,9 +5925,10 @@
       }
 
       const snowCanvas = $('snowCanvas');
-      const snowCtx = snowCanvas.getContext('2d', { alpha: true });
+      const snowCtx = snowCanvas ? snowCanvas.getContext('2d', { alpha: true }) : null;
       let snowW = 0;
       let snowH = 0;
+      let snowDpr = 1;
       let snowFlakes = [];
       let snowBursts = [];
       let titleSnowFlakes = [];
@@ -5925,33 +5937,50 @@
       const MAX_TITLE_FLAKES = 26;
       const TWO_PI = Math.PI * 2;
 
+      function getViewportSize() {
+        const docEl = document.documentElement;
+        const w = Math.max(1, window.innerWidth || (docEl && docEl.clientWidth) || 1280);
+        const h = Math.max(1, window.innerHeight || (docEl && docEl.clientHeight) || 720);
+        return { w, h };
+      }
+
       function initSnow() {
+        if (!snowCanvas || !snowCtx) return;
+        const { w, h } = getViewportSize();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        snowW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1280);
-        snowH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 720);
-
-        snowCanvas.style.position = 'fixed';
-        snowCanvas.style.inset = '0';
-        snowCanvas.style.width = '100vw';
-        snowCanvas.style.height = '100vh';
-        snowCanvas.style.pointerEvents = 'none';
-
+        const prevW = snowW;
+        const prevH = snowH;
+        snowW = w;
+        snowH = h;
+        snowDpr = dpr;
         snowCanvas.width = Math.round(snowW * dpr);
         snowCanvas.height = Math.round(snowH * dpr);
+        snowCanvas.style.width = `${snowW}px`;
+        snowCanvas.style.height = `${snowH}px`;
         snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = Math.min(140, Math.max(72, Math.round((snowW * snowH) / 14500)));
+        const count = Math.min(130, Math.max(68, Math.round((snowW * snowH) / 15500)));
+        if (snowFlakes.length && prevW > 0 && prevH > 0) {
+          const sx = snowW / prevW;
+          const sy = snowH / prevH;
+          for (let i = 0; i < snowFlakes.length; i++) {
+            snowFlakes[i].x = Math.min(snowW, Math.max(0, snowFlakes[i].x * sx));
+            snowFlakes[i].y = Math.min(snowH, Math.max(0, snowFlakes[i].y * sy));
+          }
+          return;
+        }
+
         snowFlakes = Array.from({ length: count }, (_, idx) => {
           const isSoftFlake = (idx & 3) === 0;
           return {
             x: Math.random() * snowW,
             y: Math.random() * snowH,
-            r: isSoftFlake ? (2.0 + Math.random() * 1.4) : (1.1 + Math.random() * 1.4),
+            r: isSoftFlake ? (1.8 + Math.random() * 1.4) : (0.9 + Math.random() * 1.4),
             vy: isSoftFlake ? (14 + Math.random() * 14) : (18 + Math.random() * 22),
             vx: -6 + Math.random() * 12,
             phase: Math.random() * TWO_PI,
             sway: 10 + Math.random() * 14,
-            alpha: isSoftFlake ? (0.28 + Math.random() * 0.18) : (0.36 + Math.random() * 0.28)
+            alpha: isSoftFlake ? (0.18 + Math.random() * 0.16) : (0.24 + Math.random() * 0.24)
           };
         });
       }
@@ -6020,25 +6049,22 @@
         if (snowBursts.length > MAX_BURST_FLAKES) snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
       }
 
-      function spawnSnowBurst(cx, cy, maxLifeSec = 0, palette = 'ice', force = false) {
-        if (prefersReducedMotion && !force) return;
-        const safeX = (typeof cx === 'number' && Number.isFinite(cx) && cx > 0) ? cx : snowW * 0.5;
-        const safeY = (typeof cy === 'number' && Number.isFinite(cy) && cy > 0) ? cy : snowH * 0.5;
+      function spawnSnowBurst(cx, cy, maxLifeSec = 0, palette = 'ice') {
         const isFire = palette === 'fire';
-        const count = isFire ? 26 : (maxLifeSec > 0 ? 18 : 28);
+        const count = isFire ? 26 : (maxLifeSec > 0 ? 18 : 26);
         for (let i = 0; i < count; i++) {
           const angle = (TWO_PI * i) / count + (Math.random() - 0.5) * 0.48;
           const speed = maxLifeSec > 0 ? (48 + Math.random() * 135) : (55 + Math.random() * 195);
           snowBursts.push({
-            x: safeX + (Math.random() - 0.5) * 6,
-            y: safeY + (Math.random() - 0.5) * 6,
+            x: cx + (Math.random() - 0.5) * 6,
+            y: cy + (Math.random() - 0.5) * 6,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed - (isFire ? (26 + Math.random() * 24) : (14 + Math.random() * 18)),
             fallSpeed: isFire ? -(14 + Math.random() * 22) : (18 + Math.random() * 24),
-            r: isFire ? (1.4 + Math.random() * 2.2) : (1.3 + Math.random() * 2.0),
+            r: isFire ? (1.4 + Math.random() * 2.2) : (1.2 + Math.random() * 1.9),
             phase: Math.random() * TWO_PI,
             sway: 12 + Math.random() * 16,
-            alpha: isFire ? (0.72 + Math.random() * 0.28) : (0.62 + Math.random() * 0.35),
+            alpha: isFire ? (0.68 + Math.random() * 0.30) : (0.48 + Math.random() * 0.42),
             age: 0,
             maxAge: maxLifeSec,
             palette: isFire ? (Math.random() < 0.35 ? 'fire-hot' : 'fire') : 'ice'
@@ -6047,48 +6073,40 @@
         if (snowBursts.length > MAX_BURST_FLAKES) snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
       }
 
-      // Right-click snow burst: handle mousedown/pointerdown right-button presses directly,
-      // with contextmenu as a fallback for trackpads/browsers that only emit contextmenu.
+      // Right-click snow burst: handle the physical right-button press directly,
+      // with contextmenu as a fallback for browsers/devices that only emit that event.
       let lastRightSnowPointerAt = 0;
-      function handleRightClickSnow(e) {
-        const target = e.target instanceof Element ? e.target : null;
-        if (target && target.closest('#themeWrap, #dexWrap')) return false;
-        const x = (typeof e.clientX === 'number' && e.clientX > 0) ? e.clientX : snowW * 0.5;
-        const y = (typeof e.clientY === 'number' && e.clientY > 0) ? e.clientY : snowH * 0.5;
-        spawnSnowBurst(x, y, 0, 'ice', true);
-        return true;
-      }
-
-      document.addEventListener('mousedown', e => {
-        if (e.button !== 2) return;
-        if (handleRightClickSnow(e)) {
-          lastRightSnowPointerAt = performance.now();
-        }
-      }, true);
-
       document.addEventListener('pointerdown', e => {
         if (e.button !== 2) return;
-        if (performance.now() - lastRightSnowPointerAt < 600) return;
-        if (handleRightClickSnow(e)) {
-          lastRightSnowPointerAt = performance.now();
-        }
-      }, { passive: true, capture: true });
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest('#themeWrap, #dexWrap')) return;
+        lastRightSnowPointerAt = performance.now();
+        spawnSnowBurst(e.clientX, e.clientY);
+      }, { passive: true });
 
       document.addEventListener('contextmenu', e => {
         const target = e.target instanceof Element ? e.target : null;
         if (target && target.closest('#themeWrap, #dexWrap')) return;
         e.preventDefault();
-        if (performance.now() - lastRightSnowPointerAt < 600) return;
-        handleRightClickSnow(e);
-      }, true);
+        // Avoid spawning twice when pointerdown already handled this right-click.
+        if (performance.now() - lastRightSnowPointerAt < 800) return;
+        spawnSnowBurst(e.clientX, e.clientY);
+      });
 
       const SNOW_BUCKET_STYLES = [
-        'rgba(240, 250, 255, 0.32)',
-        'rgba(244, 252, 255, 0.48)',
-        'rgba(255, 255, 255, 0.65)'
+        'rgba(236, 247, 255, 0.22)',
+        'rgba(236, 247, 255, 0.33)',
+        'rgba(236, 247, 255, 0.44)'
       ];
 
       function updateAndDrawSnow(dt, nowSec) {
+        if (!snowCanvas || !snowCtx) return;
+        const vp = getViewportSize();
+        if (vp.w !== snowW || vp.h !== snowH || snowCanvas.width === 0 || snowCanvas.height === 0) {
+          initSnow();
+        }
+        snowCtx.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
+
         if ((isDexMode || isHuntMode || isBountiesMode || isMonthlyMode) && !prefersReducedMotion) {
           titleDripAccum += dt;
           if (titleDripAccum >= 0.34) {
@@ -8954,6 +8972,10 @@
       setEventsSubTab('winter-wars');
 
       window.addEventListener('resize', resize, { passive: true });
+      window.addEventListener('load', resize, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resize, { passive: true });
+      }
       resize();
       requestAnimationFrame(tick);
     })();
