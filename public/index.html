@@ -5951,9 +5951,23 @@
         if (snowBursts.length > MAX_BURST_FLAKES) snowBursts.splice(0, snowBursts.length - MAX_BURST_FLAKES);
       }
 
+      // Right-click snow burst: handle the physical right-button press directly,
+      // with contextmenu as a fallback for browsers/devices that only emit that event.
+      let lastRightSnowPointerAt = 0;
+      document.addEventListener('pointerdown', e => {
+        if (e.button !== 2) return;
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest('#themeWrap, #dexWrap')) return;
+        lastRightSnowPointerAt = performance.now();
+        spawnSnowBurst(e.clientX, e.clientY);
+      }, { passive: true });
+
       document.addEventListener('contextmenu', e => {
-        if (e.target.closest('#themeWrap, #dexWrap')) return;
+        const target = e.target instanceof Element ? e.target : null;
+        if (target && target.closest('#themeWrap, #dexWrap')) return;
         e.preventDefault();
+        // Avoid spawning twice when pointerdown already handled this right-click.
+        if (performance.now() - lastRightSnowPointerAt < 800) return;
         spawnSnowBurst(e.clientX, e.clientY);
       });
 
