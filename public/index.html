@@ -893,7 +893,8 @@
     }
 
     .bounty-follower-wrap,
-    .monthly-follower-wrap {
+    .monthly-follower-wrap,
+    .wars-follower-wrap {
       display: none;
       width: 100%;
       max-width: 100%;
@@ -903,14 +904,16 @@
       z-index: 5;
     }
 
-    body.monthly-mode .monthly-follower-wrap {
+    body.monthly-mode .monthly-follower-wrap,
+    body.events-mode.ww-rules-visible .wars-follower-wrap {
       margin-top: auto !important;
       flex-shrink: 0 !important;
       padding-top: 24px !important;
     }
 
     body.bounties-mode .bounty-follower-wrap,
-    body.monthly-mode .monthly-follower-wrap {
+    body.monthly-mode .monthly-follower-wrap,
+    body.events-mode.ww-rules-visible .wars-follower-wrap {
       display: block !important;
     }
 
@@ -2459,8 +2462,18 @@
       transition: opacity 0.22s ease;
     }
 
+    body.events-mode {
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
     body.events-mode .events-stage {
       display: block;
+      flex: 1 0 auto !important;
+      min-height: 0 !important;
+      padding-bottom: 36px !important;
     }
 
     .events-stage.fading {
@@ -3300,6 +3313,10 @@
 
     </div>
   </section>
+
+  <div class="wars-follower-wrap">
+    <div class="bounty-follower-stage" id="warsFollowerStage" aria-label="Roaming Winter Wars Shiny Followers"></div>
+  </div>
 
   <!-- Generic Extra Sections (Team Events, Useful Tools, Rules & Changelogs) -->  <!-- Generic Extra Sections (Team Events, Useful Tools, Rules & Changelogs) -->
   <section class="extra-stage" id="extraStage" aria-label="Archive Section">
@@ -5365,7 +5382,8 @@
       }
 
       function updateFollowerActors(dt, nowSec) {
-        if (prefersReducedMotion || !followerActors.length || (!modal.classList.contains('open') && !isBountiesMode && !isMonthlyMode)) return;
+        const isWarsActive = isEventsMode && activeEventsTab === 'winter-wars';
+        if (prefersReducedMotion || !followerActors.length || (!modal.classList.contains('open') && !isBountiesMode && !isMonthlyMode && !isWarsActive)) return;
 
         for (let i = 0; i < followerActors.length; i++) {
           const a = followerActors[i];
@@ -5669,6 +5687,29 @@
           }
         }
         initFollowerRoam(monthlyMons, 'monthlyFollowerStage');
+      }
+
+      function initWarsFollowerRoam() {
+        const logs = Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [];
+        const warsMons = [];
+        for (let i = 0; i < logs.length; i++) {
+          const entry = logs[i];
+          const dexNum = Number(entry && entry.dex);
+          if (!dexNum) continue;
+          const cleanName = String(entry.pokemon || `#${dexNum}`).replace(/^shiny\s+/i, '').trim();
+          warsMons.push({
+            dex: dexNum,
+            name: cleanName || `#${dexNum}`,
+            best: false
+          });
+        }
+        const stageEl = $('warsFollowerStage');
+        if (!warsMons.length) {
+          stopFollowerRoam();
+          if (stageEl) stageEl.innerHTML = createSnowgroundSvg('warsFollowerStage');
+          return;
+        }
+        initFollowerRoam(warsMons, 'warsFollowerStage');
       }
 
       let activeSparkleCell = null;
@@ -6153,6 +6194,7 @@
           document.body.style.height = 'auto';
           if (isBountiesMode) syncFollowerBounds($('bountyFollowerStage'));
           if (isMonthlyMode) syncFollowerBounds($('monthlyFollowerStage'));
+          if (isEventsMode && activeEventsTab === 'winter-wars') syncFollowerBounds($('warsFollowerStage'));
           return;
         }
         cacheCardHorizontalPositions();
@@ -7010,6 +7052,7 @@
         modalCard.classList.remove('trainer-card-shell', 'best-hunt-modal', 'ww-rules-modal');
         if (isBountiesMode) initBountyFollowerRoam();
         else if (isMonthlyMode) initMonthlyFollowerRoam();
+        else if (isEventsMode && activeEventsTab === 'winter-wars') initWarsFollowerRoam();
       }
 
       track.addEventListener('click', e => {
@@ -8020,13 +8063,21 @@
 
       function setEventsSubTab(tabId) {
         activeEventsTab = tabId || 'winter-wars';
-        document.body.classList.toggle('ww-rules-visible', isEventsMode && activeEventsTab === 'winter-wars');
+        const isWarsNow = isEventsMode && activeEventsTab === 'winter-wars';
+        document.body.classList.toggle('ww-rules-visible', isWarsNow);
         eventsPanes.forEach(pane => {
           pane.classList.toggle('active', pane.dataset.eventsPane === activeEventsTab);
         });
-        if (activeEventsTab === 'winter-wars') {
+        if (isWarsNow) {
           renderWinterWarsBoard({ cascade: true });
+          initWarsFollowerRoam();
           requestAnimationFrame(initWinterWarsParticles);
+        } else {
+          const warsStageEl = $('warsFollowerStage');
+          if (warsStageEl) warsStageEl.innerHTML = '';
+          if (!isBountiesMode && !isMonthlyMode && !modal.classList.contains('open')) {
+            stopFollowerRoam();
+          }
         }
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
@@ -8047,6 +8098,8 @@
         isEventsMode = false;
         isExtraMode = false;
         document.body.classList.remove('winter-mode', 'events-mode', 'extra-mode', 'ww-rules-visible');
+        const warsStageEl = $('warsFollowerStage');
+        if (warsStageEl) warsStageEl.innerHTML = '';
         winterStage.classList.remove('fading');
         eventsStage.classList.remove('fading');
         extraStage.classList.remove('fading');
@@ -8085,6 +8138,8 @@
           if (bountyStageEl) bountyStageEl.innerHTML = '';
           const monthlyStageEl = $('monthlyFollowerStage');
           if (monthlyStageEl) monthlyStageEl.innerHTML = '';
+          const warsStageEl = $('warsFollowerStage');
+          if (warsStageEl) warsStageEl.innerHTML = '';
           stopFollowerRoam();
 
           const defaultWinterIdx = winterDial.getIndexByCat('winter');
@@ -8195,6 +8250,8 @@
           if (bountyStageEl) bountyStageEl.innerHTML = '';
           const monthlyStageEl = $('monthlyFollowerStage');
           if (monthlyStageEl) monthlyStageEl.innerHTML = '';
+          const warsStageEl = $('warsFollowerStage');
+          if (warsStageEl) warsStageEl.innerHTML = '';
           stopFollowerRoam();
 
           extraHeroTitle.textContent = item.title;
@@ -8664,6 +8721,9 @@
           animateLogs: animateChanges,
           changedPlayers: animateChanges ? changedPlayers : null
         });
+        if (isEventsMode && activeEventsTab === 'winter-wars' && !modal.classList.contains('open')) {
+          initWarsFollowerRoam();
+        }
         return true;
       }
 
@@ -8788,7 +8848,6 @@
       if (bountyStageElInit) bountyStageElInit.innerHTML = '';
       const monthlyStageElInit = $('monthlyFollowerStage');
       if (monthlyStageElInit) monthlyStageElInit.innerHTML = '';
-      stopFollowerRoam();
       eventsDial.layout(eventsDial.getIndexByCat('winter-wars'), false);
       setEventsSubTab('winter-wars');
 
