@@ -75,37 +75,37 @@
       display: none !important;
     }
 
-    /* Top bar sync status indicator */
-    .admin-sync-pill {
+    /* Ultra-minimal Top Status Indicator */
+    .admin-sync-status {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--ink, #ffffff) 5.5%, transparent);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.14em;
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--ink, #ffffff);
-      opacity: 0.88;
-      pointer-events: auto;
+      opacity: 0.62;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .admin-sync-status.saving {
+      opacity: 0.98;
     }
 
     .admin-sync-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: #4ade80;
-      box-shadow: 0 0 10px rgba(74, 222, 128, 0.85);
-      animation: pulse 2s infinite;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .admin-sync-pill.saving .admin-sync-dot {
-      background: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+    .admin-sync-status.saving .admin-sync-dot {
+      background: #5cc8ff;
+      box-shadow: 0 0 10px rgba(92, 200, 255, 0.9);
     }
 
     .admin-back-link {
@@ -113,28 +113,32 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      border: none !important;
+      background: transparent !important;
+      opacity: 0.72;
+      transition: opacity 0.2s ease;
     }
 
-    /* Main Admin Stage */
+    .admin-back-link:hover {
+      opacity: 1;
+    }
+
+    /* Main Admin Stage — Generous Airy Spacing */
     .admin-stage {
       position: relative;
       z-index: 5;
       width: 100%;
-      max-width: 1460px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 96px 44px 124px 228px;
+      padding: 104px 48px 136px 228px;
       box-sizing: border-box;
       transition: opacity 0.22s var(--ease);
-    }
-
-    .admin-stage.fading {
-      opacity: 0;
     }
 
     .admin-pane {
       display: none;
       width: 100%;
-      animation: adminPaneFadeIn 0.32s var(--ease) both;
+      animation: adminPaneFadeIn 0.34s var(--ease) both;
     }
 
     .admin-pane.active {
@@ -142,65 +146,46 @@
     }
 
     @keyframes adminPaneFadeIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .admin-sub-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: -14px auto 34px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--ink, #ffffff);
-      opacity: 0.58;
-    }
-
     /* ==========================================================================
-       WINTER WARS SCOREBOARD & CONTROLS (1:1 Match with index.html)
+       MINIMALIST SCOREBOARD (Borderless, Typographic)
        ========================================================================== */
     .admin-ww-scoreboard-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: clamp(18px, 3vw, 38px);
-      margin: 0 auto 30px;
-      padding: 14px 26px;
-      width: fit-content;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--ink, #ffffff) 4%, transparent);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      gap: clamp(24px, 4.5vw, 56px);
+      margin: 8px auto 44px;
+      padding: 4px 0;
     }
 
     .ww-score-side {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
     }
 
     .ww-score-team-tag {
       font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
       font-weight: 600;
-      font-size: 0.84rem;
-      letter-spacing: 0.14em;
+      font-size: 0.92rem;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       opacity: 0.92;
     }
 
     .ww-score-side.fire .ww-score-team-tag {
       color: #ffffff;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.52);
     }
 
     .ww-score-side.ice .ww-score-team-tag {
       color: #5cc8ff;
-      text-shadow: 0 0 12px rgba(56, 178, 255, 0.65);
+      text-shadow: 0 0 12px rgba(56, 178, 255, 0.52);
     }
 
     .ww-score-num-wrap {
@@ -208,14 +193,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 48px;
-      padding: 2px 8px;
+      min-width: 44px;
     }
 
     .ww-score-val {
       display: inline-block;
       font-family: "Bebas Neue", "JetBrains Mono", sans-serif;
-      font-size: clamp(1.7rem, 2.5vw, 2.25rem);
+      font-size: clamp(2rem, 2.9vw, 2.6rem);
       line-height: 1;
       letter-spacing: 0.06em;
       font-variant-numeric: tabular-nums;
@@ -224,110 +208,84 @@
 
     .ww-score-side.fire .ww-score-val {
       color: #ffffff;
-      text-shadow: 0 0 14px rgba(255, 255, 255, 0.82), 0 0 28px rgba(255, 255, 255, 0.48);
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.72);
     }
 
     .ww-score-side.ice .ww-score-val {
       color: #5cc8ff;
-      text-shadow: 0 0 14px rgba(56, 178, 255, 0.78), 0 0 28px rgba(30, 144, 255, 0.52);
+      text-shadow: 0 0 14px rgba(56, 178, 255, 0.68);
     }
 
     @keyframes wwScoreBump {
       0% { transform: scale(1) translateY(0); }
-      40% { transform: scale(1.34) translateY(-3px); }
+      40% { transform: scale(1.28) translateY(-2px); }
       100% { transform: scale(1) translateY(0); }
     }
 
     .ww-score-val.ww-score-pop {
-      animation: wwScoreBump 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: wwScoreBump 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ww-score-delta {
       position: absolute;
-      top: -12px;
-      right: -8px;
+      top: -14px;
+      right: -6px;
       font-family: "JetBrains Mono", monospace;
-      font-weight: 600;
+      font-weight: 500;
       font-size: 0.68rem;
       pointer-events: none;
-      animation: wwDeltaFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: wwDeltaFloat 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .ww-score-side.fire .ww-score-delta {
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.95);
-    }
-
-    .ww-score-side.ice .ww-score-delta {
-      color: #7dd3fc;
-      text-shadow: 0 0 10px rgba(56, 178, 255, 0.95);
-    }
+    .ww-score-side.fire .ww-score-delta { color: #ffffff; }
+    .ww-score-side.ice .ww-score-delta { color: #7dd3fc; }
 
     @keyframes wwDeltaFloat {
-      0% { opacity: 0; transform: translateY(6px) scale(0.8); }
-      22% { opacity: 1; transform: translateY(0) scale(1.06); }
-      100% { opacity: 0; transform: translateY(-16px) scale(0.95); }
+      0% { opacity: 0; transform: translateY(5px); }
+      25% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-14px); }
     }
 
     .ww-score-controls {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
     .ww-score-btn {
-      padding: 3px 8px;
-      border-radius: 999px;
+      padding: 2px 6px;
+      border: none;
+      background: transparent;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
-      font-weight: 500;
+      font-size: 0.7rem;
       letter-spacing: 0.04em;
       cursor: pointer;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      opacity: 0.46;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .ww-score-side.fire .ww-score-btn {
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+    .ww-score-side.fire .ww-score-btn { color: #ffffff; }
+    .ww-score-side.ice .ww-score-btn { color: #7dd3fc; }
+
+    .ww-score-btn:hover {
+      opacity: 1;
+      transform: translateY(-1px);
     }
 
-    .ww-score-side.fire .ww-score-btn:hover {
-      background: rgba(255, 255, 255, 0.26);
-      transform: translateY(-1px) scale(1.06);
-    }
-
-    .ww-score-side.ice .ww-score-btn {
-      border: 1px solid rgba(56, 178, 255, 0.38);
-      background: rgba(38, 152, 255, 0.16);
-      color: #8ad8ff;
-    }
-
-    .ww-score-side.ice .ww-score-btn:hover {
-      background: rgba(38, 152, 255, 0.30);
-      color: #ffffff;
-      transform: translateY(-1px) scale(1.06);
-    }
-
-    .ww-score-sep {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--ink, #f4f9ff);
-      opacity: 0.44;
+    .ww-score-divider {
+      width: 1px;
+      height: 24px;
+      background: color-mix(in srgb, var(--ink, #ffffff) 14%, transparent);
     }
 
     /* ==========================================================================
-       3-COLUMN TEAM SWITCHING ARENA (Fih · Unassigned Pool · Soak)
+       MINIMALIST 3-COLUMN ARENA (Fih · Pool · Soak — Drag Only)
        ========================================================================== */
     .ww-arena {
       display: flex;
       justify-content: center;
       align-items: stretch;
-      gap: clamp(16px, 2.2vw, 28px);
+      gap: clamp(20px, 3vw, 40px);
       width: 100%;
       margin: 0 auto;
     }
@@ -335,59 +293,44 @@
     .ww-col {
       position: relative;
       overflow: hidden;
-      border-radius: 18px;
-      padding: 22px 18px 24px;
+      border-radius: 14px;
+      padding: 20px 16px 22px;
       min-height: 460px;
       display: flex;
       flex-direction: column;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+      transition: background-color 0.25s ease;
     }
 
     .ww-col-fire,
     .ww-col-ice {
-      flex: 1 1 360px;
-      max-width: 410px;
+      flex: 1 1 340px;
+      max-width: 390px;
     }
 
     .ww-col-players {
-      flex: 0 0 280px;
-      width: 280px;
-      background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--ink, #f4f9ff) 3%, transparent) 0%,
-        color-mix(in srgb, var(--ink, #f4f9ff) 1%, transparent) 100%
-      );
-      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink, #f4f9ff) 9%, transparent);
+      flex: 0 0 260px;
+      width: 260px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 1.8%, transparent);
     }
 
     .ww-col-fire {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(240, 245, 255, 0.05) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 100%);
     }
 
     .ww-col-fire.drag-over {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(240, 245, 255, 0.11) 100%);
-      transform: translateY(-2px);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
     }
 
     .ww-col-ice {
-      background: linear-gradient(180deg, rgba(36, 148, 255, 0.16) 0%, rgba(18, 102, 215, 0.07) 100%);
-      box-shadow: inset 0 1px 0 rgba(92, 200, 255, 0.32);
+      background: linear-gradient(180deg, rgba(56, 178, 255, 0.085) 0%, rgba(30, 136, 255, 0.02) 100%);
     }
 
     .ww-col-ice.drag-over {
-      background: linear-gradient(180deg, rgba(48, 165, 255, 0.25) 0%, rgba(22, 118, 235, 0.13) 100%);
-      transform: translateY(-2px);
+      background: linear-gradient(180deg, rgba(56, 178, 255, 0.15) 0%, rgba(30, 136, 255, 0.05) 100%);
     }
 
     .ww-col-players.drag-over {
-      background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--ink, #f4f9ff) 6.5%, transparent) 0%,
-        color-mix(in srgb, var(--ink, #f4f9ff) 2.5%, transparent) 100%
-      );
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4%, transparent);
     }
 
     .ww-fx-canvas {
@@ -403,53 +346,51 @@
       position: relative;
       z-index: 2;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 11%, transparent);
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 6px 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 9%, transparent);
     }
 
     .ww-col-fire .ww-col-head {
-      border-bottom-color: rgba(255, 255, 255, 0.36);
+      border-bottom-color: rgba(255, 255, 255, 0.2);
     }
 
     .ww-col-ice .ww-col-head {
-      border-bottom-color: rgba(72, 185, 255, 0.38);
+      border-bottom-color: rgba(72, 185, 255, 0.22);
     }
 
     .ww-col-title {
       margin: 0;
       font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
       font-weight: 600;
-      font-size: clamp(1.2rem, 1.65vw, 1.48rem);
-      letter-spacing: 0.08em;
+      font-size: 1.15rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      white-space: nowrap;
     }
 
     .ww-col-fire .ww-col-title {
       color: #ffffff;
-      text-shadow: 0 0 14px rgba(255, 255, 255, 0.72), 0 0 28px rgba(255, 255, 255, 0.38);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
     }
 
     .ww-col-ice .ww-col-title {
       color: #5cc8ff;
-      text-shadow: 0 0 14px rgba(56, 178, 255, 0.72), 0 0 28px rgba(28, 136, 255, 0.42);
+      text-shadow: 0 0 12px rgba(56, 178, 255, 0.45);
     }
 
     .ww-col-players .ww-col-title {
       color: var(--ink, #f4f9ff);
-      opacity: 0.9;
+      opacity: 0.82;
     }
 
     .ww-col-count {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      opacity: 0.68;
+      opacity: 0.48;
       color: var(--ink, #f4f9ff);
     }
 
@@ -459,8 +400,8 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-height: 280px;
+      gap: 2px;
+      min-height: 300px;
       max-height: 540px;
       overflow-y: auto;
       scrollbar-width: none;
@@ -470,52 +411,48 @@
       display: none;
     }
 
+    /* Clean borderless draggable rows */
     .ww-player-pill {
       position: relative;
-      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 12px 9px 14px;
-      border-radius: 11px;
-      background: color-mix(in srgb, var(--ink, #f4f9ff) 4%, transparent);
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: transparent;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       font-weight: 500;
       font-size: 0.88rem;
-      letter-spacing: 0.025em;
+      letter-spacing: 0.02em;
       color: var(--ink, #f4f9ff);
       cursor: grab;
       user-select: none;
-      transition: transform 0.22s var(--ease), opacity 0.22s ease, background-color 0.2s ease;
-    }
-
-    .ww-col-fire .ww-player-pill {
-      background: rgba(255, 255, 255, 0.13);
-      color: #ffffff;
-    }
-
-    .ww-col-fire .ww-player-pill.is-leader {
-      background: rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.26);
-    }
-
-    .ww-col-ice .ww-player-pill {
-      background: rgba(38, 152, 255, 0.17);
-      color: #e6f6ff;
-    }
-
-    .ww-col-ice .ww-player-pill.is-leader {
-      background: rgba(38, 152, 255, 0.26);
-      box-shadow: inset 0 0 14px rgba(56, 178, 255, 0.28);
+      transition: background-color 0.18s ease, opacity 0.18s ease;
     }
 
     .ww-player-pill:hover {
-      transform: translateY(-1px);
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent);
+    }
+
+    .ww-col-fire .ww-player-pill {
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .ww-col-fire .ww-player-pill.is-leader {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .ww-col-ice .ww-player-pill {
+      color: rgba(224, 244, 255, 0.94);
+    }
+
+    .ww-col-ice .ww-player-pill.is-leader {
+      background: rgba(56, 178, 255, 0.09);
     }
 
     .ww-player-pill.dragging {
-      opacity: 0.48;
+      opacity: 0.4;
       cursor: grabbing;
     }
 
@@ -533,9 +470,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
+      opacity: 0.9;
     }
 
     .ww-leader-crown svg {
@@ -544,161 +482,110 @@
       display: block;
     }
 
-    .ww-col-fire .ww-leader-crown {
-      color: #ffffff;
-      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
-    }
+    .ww-col-fire .ww-leader-crown { color: #ffffff; }
+    .ww-col-ice .ww-leader-crown { color: #5cc8ff; }
 
-    .ww-col-ice .ww-leader-crown {
-      color: #5cc8ff;
-      filter: drop-shadow(0 0 5px rgba(56, 178, 255, 0.95));
-    }
-
-    /* Admin quick team switch + points controls on each player row */
     .admin-pill-actions {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .admin-pts-badge {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(0, 0, 0, 0.24);
-      color: inherit;
-      min-width: 28px;
-      text-align: center;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      opacity: 0.62;
+      min-width: 20px;
+      text-align: right;
     }
 
     .admin-mini-btn {
-      border: 1px solid color-mix(in srgb, var(--ink, #ffffff) 22%, transparent);
-      background: color-mix(in srgb, var(--ink, #ffffff) 8%, transparent);
+      border: none;
+      background: transparent;
       color: var(--ink, #ffffff);
-      border-radius: 6px;
-      padding: 2px 7px;
+      padding: 2px 4px;
       font-family: "JetBrains Mono", monospace;
       font-size: 0.64rem;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+      opacity: 0.36;
+      transition: opacity 0.16s ease;
+    }
+
+    .ww-player-pill:hover .admin-mini-btn {
+      opacity: 0.72;
     }
 
     .admin-mini-btn:hover {
-      background: color-mix(in srgb, var(--ink, #ffffff) 20%, transparent);
-      transform: translateY(-1px);
-    }
-
-    .admin-mini-btn.to-fire {
-      border-color: rgba(255, 255, 255, 0.42);
-      color: #ffffff;
-    }
-
-    .admin-mini-btn.to-ice {
-      border-color: rgba(92, 200, 255, 0.45);
-      color: #7dd3fc;
-    }
-
-    .admin-mini-btn.to-pool {
-      opacity: 0.72;
+      opacity: 1 !important;
     }
 
     .ww-empty-hint {
       margin: auto;
       padding: 18px 10px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--ink, #f4f9ff);
-      opacity: 0.38;
+      opacity: 0.3;
       text-align: center;
     }
 
+    /* Ghost Text Toolbar */
     .admin-arena-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin-top: 20px;
+      gap: 24px;
+      margin-top: 28px;
     }
 
-    .ww-reset-btn {
-      padding: 8px 18px;
-      border-radius: 999px;
-      border: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 18%, transparent);
-      background: color-mix(in srgb, var(--ink, #f4f9ff) 5%, transparent);
+    .ww-ghost-btn {
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.14em;
+      font-size: 0.66rem;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
       color: var(--ink, #f4f9ff);
-      opacity: 0.82;
+      opacity: 0.5;
       cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+      transition: opacity 0.2s ease, color 0.2s ease;
     }
 
-    .ww-reset-btn:hover {
+    .ww-ghost-btn:hover {
       opacity: 1;
-      transform: translateY(-1px);
-      background: color-mix(in srgb, var(--ink, #f4f9ff) 12%, transparent);
     }
 
-    .ww-reset-btn.danger:hover {
-      border-color: rgba(248, 113, 113, 0.55);
+    .ww-ghost-btn.danger:hover {
       color: #fca5a5;
     }
 
     /* ==========================================================================
-       ADMIN FORM CARDS & LISTS (Shiny Log, Bounties, Showcases, Monthly)
+       FROSTED GLASS CUSTOM DROPDOWNS & UNDERLINE FORMS
        ========================================================================== */
-    .admin-panel-box {
-      width: min(100%, 980px);
-      margin: 0 auto 32px;
-      padding: 26px 28px;
-      border-radius: 16px;
-      background: color-mix(in srgb, var(--ink, #ffffff) 4.5%, transparent);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink, #ffffff) 11%, transparent);
-    }
-
-    .admin-section-subhead {
-      position: relative;
-      margin: 0 auto 22px;
-      padding-bottom: 12px;
-      text-align: center;
-      font-family: "SackersGothicLocal", "Sackers Gothic", "Plus Jakarta Sans", sans-serif;
-      font-weight: 400;
-      font-size: clamp(0.95rem, 1.4vw, 1.16rem);
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(232, 246, 255, 0.94);
-    }
-
-    .admin-section-subhead::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 130px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.42), transparent);
+    .admin-form-strip {
+      width: min(100%, 880px);
+      margin: 0 auto 48px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 9%, transparent);
     }
 
     .admin-form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 18px 22px;
       align-items: end;
     }
 
     .admin-field {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -706,54 +593,271 @@
 
     .admin-label {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.14em;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--ink, #ffffff);
-      opacity: 0.65;
+      opacity: 0.48;
     }
 
-    .admin-input,
-    .admin-select,
-    .admin-textarea {
+    .admin-input {
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid color-mix(in srgb, var(--ink, #ffffff) 14%, transparent);
-      background: color-mix(in srgb, var(--bg, #161616) 72%, transparent);
+      padding: 7px 2px;
+      border: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 16%, transparent);
+      border-radius: 0;
+      background: transparent;
       color: var(--ink, #ffffff);
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       outline: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.22s ease, color 0.22s ease;
     }
 
-    .admin-input:focus,
-    .admin-select:focus,
+    .admin-input:focus {
+      border-bottom-color: rgba(139, 224, 255, 0.78);
+    }
+
+    .admin-input::placeholder {
+      color: color-mix(in srgb, var(--ink, #ffffff) 26%, transparent);
+    }
+
+    /* Frosted Glass Custom Dropdown Trigger + Floating Popover */
+    .winter-dd {
+      position: relative;
+      width: 100%;
+    }
+
+    .winter-dd-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 4px 7px 2px;
+      border: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 16%, transparent);
+      background: transparent;
+      color: var(--ink, #ffffff);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.22s ease, opacity 0.2s ease;
+    }
+
+    .winter-dd.is-mono .winter-dd-trigger {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 500;
+      font-size: 0.86rem;
+      letter-spacing: 0.05em;
+    }
+
+    .winter-dd-trigger:hover,
+    .winter-dd.open .winter-dd-trigger,
+    .winter-dd-trigger:focus-visible {
+      border-bottom-color: rgba(139, 224, 255, 0.8);
+    }
+
+    .winter-dd-val {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .winter-dd-val.is-placeholder {
+      opacity: 0.34;
+    }
+
+    .winter-dd-chevron {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      opacity: 0.45;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .winter-dd.open .winter-dd-chevron {
+      transform: rotate(180deg);
+      opacity: 0.9;
+      color: #8be0ff;
+    }
+
+    .winter-dd-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 100%;
+      width: max-content;
+      max-width: 260px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(13, 18, 26, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(139, 224, 255, 0.06) inset,
+        0 0 24px rgba(56, 178, 255, 0.08);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top left;
+      pointer-events: none;
+      transition:
+        opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.2s;
+    }
+
+    .winter-dd.open .winter-dd-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .winter-dd-search-wrap {
+      padding: 4px 6px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 3px;
+    }
+
+    .winter-dd-search {
+      width: 100%;
+      padding: 5px 8px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #f4f9ff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .winter-dd-search::placeholder {
+      color: rgba(244, 249, 255, 0.34);
+    }
+
+    .winter-dd-list {
+      max-height: 224px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(139, 224, 255, 0.22) transparent;
+    }
+
+    .winter-dd-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .winter-dd-list::-webkit-scrollbar-thumb {
+      background: rgba(139, 224, 255, 0.22);
+      border-radius: 99px;
+    }
+
+    .winter-dd-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: rgba(244, 249, 255, 0.76);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .winter-dd.is-mono .winter-dd-opt {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+
+    .winter-dd-opt:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      transform: translateX(2px);
+    }
+
+    .winter-dd-opt.selected {
+      background: linear-gradient(90deg, rgba(92, 200, 255, 0.16) 0%, rgba(92, 200, 255, 0.05) 100%);
+      color: #8be0ff;
+    }
+
+    .winter-dd-opt-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.55;
+    }
+
+    .winter-dd-opt-tag.team-fire { color: #ffffff; opacity: 0.78; }
+    .winter-dd-opt-tag.team-ice { color: #5cc8ff; opacity: 0.88; }
+
+    .winter-dd-empty {
+      padding: 10px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(244, 249, 255, 0.34);
+    }
+
+    .admin-textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid color-mix(in srgb, var(--ink, #ffffff) 10%, transparent);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--ink, #ffffff) 2%, transparent);
+      color: var(--ink, #ffffff);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
     .admin-textarea:focus {
-      border-color: rgba(139, 224, 255, 0.55);
-      background: color-mix(in srgb, var(--bg, #161616) 88%, transparent);
+      border-color: rgba(139, 224, 255, 0.45);
     }
 
     .admin-primary-btn {
-      padding: 10px 20px;
-      border-radius: 10px;
-      border: 1px solid rgba(139, 224, 255, 0.38);
-      background: rgba(139, 224, 255, 0.14);
-      color: #f0f9ff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--ink, #ffffff) 22%, transparent);
+      background: transparent;
+      color: var(--ink, #ffffff);
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 500;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.2s var(--ease), background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
 
     .admin-primary-btn:hover {
-      background: rgba(139, 224, 255, 0.25);
-      border-color: rgba(139, 224, 255, 0.65);
+      background: color-mix(in srgb, var(--ink, #ffffff) 8%, transparent);
+      border-color: color-mix(in srgb, var(--ink, #ffffff) 44%, transparent);
       transform: translateY(-1px);
     }
 
@@ -761,23 +865,23 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 38px;
+      height: 34px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--ink, #ffffff);
-      opacity: 0.84;
+      opacity: 0.72;
       cursor: pointer;
     }
 
-    /* Shiny Log Split Display inside Admin (matches index.html) */
+    /* Minimalist Split Shiny Log (1:1 index.html look) */
     .ww-shiny-log-split {
-      width: min(100%, 980px);
+      width: min(100%, 880px);
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(20px, 3vw, 44px);
+      gap: clamp(28px, 4.5vw, 64px);
       align-items: start;
     }
 
@@ -790,28 +894,28 @@
     .admin-log-col-title {
       font-family: "Cinzel", Georgia, serif;
       font-weight: 600;
-      font-size: 1.08rem;
-      letter-spacing: 0.1em;
+      font-size: 0.96rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      padding-bottom: 8px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 12%, transparent);
+      padding-bottom: 10px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 9%, transparent);
     }
 
     .ww-shiny-log-col.team-fire .admin-log-col-title {
       color: #ffffff;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.56);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
     }
 
     .ww-shiny-log-col.team-ice .admin-log-col-title {
       color: #5cc8ff;
-      text-shadow: 0 0 12px rgba(56, 178, 255, 0.58);
+      text-shadow: 0 0 12px rgba(56, 178, 255, 0.45);
     }
 
     .ww-shiny-log-list {
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .ww-shiny-log-row {
@@ -819,15 +923,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 8px 12px;
-      border-radius: 11px;
-      background: color-mix(in srgb, var(--ink, #ffffff) 3.5%, transparent);
-      transition: transform 0.22s var(--ease), background-color 0.22s ease;
+      padding: 4px 2px;
+      transition: transform 0.2s var(--ease);
     }
 
     .ww-shiny-log-row:hover {
       transform: translateX(3px);
-      background: color-mix(in srgb, var(--ink, #ffffff) 6.5%, transparent);
     }
 
     .ww-shiny-log-left {
@@ -838,34 +939,33 @@
     }
 
     .ww-shiny-log-sprite {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       object-fit: contain;
       image-rendering: pixelated;
       flex-shrink: 0;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
     }
 
     .ww-shiny-log-player {
       font-family: "Plus Jakarta Sans", sans-serif;
       font-weight: 600;
-      font-size: 0.94rem;
-      letter-spacing: 0.03em;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
       white-space: nowrap;
     }
 
     .ww-shiny-log-mon {
       font-family: "Cinzel", Georgia, serif;
       font-weight: 500;
-      font-size: 1rem;
+      font-size: 0.98rem;
       letter-spacing: 0.05em;
       white-space: nowrap;
     }
 
     .ww-shiny-log-pts {
       font-family: "JetBrains Mono", monospace;
-      font-weight: 700;
-      font-size: 0.88rem;
+      font-weight: 600;
+      font-size: 0.84rem;
       letter-spacing: 0.06em;
     }
 
@@ -873,130 +973,118 @@
     .ww-shiny-log-col.team-fire .ww-shiny-log-mon,
     .ww-shiny-log-col.team-fire .ww-shiny-log-pts {
       color: #ffffff;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.56);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
     }
 
     .ww-shiny-log-col.team-ice .ww-shiny-log-player,
     .ww-shiny-log-col.team-ice .ww-shiny-log-mon,
     .ww-shiny-log-col.team-ice .ww-shiny-log-pts {
       color: #5cc8ff;
-      text-shadow: 0 0 12px rgba(56, 178, 255, 0.58);
+      text-shadow: 0 0 12px rgba(56, 178, 255, 0.45);
     }
 
     .ww-shiny-log-empty {
-      padding: 14px 6px;
+      padding: 14px 2px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      opacity: 0.45;
+      opacity: 0.36;
     }
 
-    /* Bounty & Showcase Admin Lists */
-    .admin-cards-grid {
-      width: min(100%, 980px);
+    /* Clean Borderless Grids for Bounties & Showcases */
+    .admin-clean-list {
+      width: min(100%, 880px);
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-
-    .admin-item-card {
-      position: relative;
-      padding: 18px 18px 16px;
-      border-radius: 14px;
-      background: color-mix(in srgb, var(--ink, #ffffff) 4.2%, transparent);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: transform 0.22s var(--ease), background-color 0.22s ease;
     }
 
-    .admin-item-card:hover {
-      transform: translateY(-2px);
-      background: color-mix(in srgb, var(--ink, #ffffff) 6.5%, transparent);
-    }
-
-    .admin-item-top {
+    .admin-clean-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 16px;
+      padding: 14px 4px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 7%, transparent);
+    }
+
+    .admin-clean-row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
     }
 
     .admin-item-sprite {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       object-fit: contain;
       image-rendering: pixelated;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.4));
+      flex-shrink: 0;
     }
 
     .admin-item-title {
       font-family: "Cinzel", Georgia, serif;
       font-weight: 600;
-      font-size: 1.05rem;
-      letter-spacing: 0.05em;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
       color: var(--ink, #ffffff);
       margin: 0;
     }
 
     .admin-item-sub {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
       color: var(--ink, #ffffff);
-      opacity: 0.65;
+      opacity: 0.5;
     }
 
     .admin-mini-sprites {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      padding-top: 6px;
-      border-top: 1px solid color-mix(in srgb, var(--ink, #ffffff) 9%, transparent);
+      gap: 10px;
+      margin-top: 8px;
     }
 
     .admin-mini-mon {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 8px 3px 4px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--ink, #ffffff) 5%, transparent);
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--ink, #ffffff);
+      opacity: 0.86;
     }
 
     .admin-mini-mon img {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       object-fit: contain;
       image-rendering: pixelated;
     }
 
     .admin-del-btn {
-      background: none;
-      border: 1px solid rgba(248, 113, 113, 0.34);
-      color: #fca5a5;
-      border-radius: 7px;
-      padding: 2px 8px;
+      background: transparent;
+      border: none;
+      color: var(--ink, #ffffff);
+      opacity: 0.34;
+      padding: 2px 6px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.65rem;
+      font-size: 0.72rem;
       cursor: pointer;
-      transition: background-color 0.18s ease;
+      transition: opacity 0.18s ease, color 0.18s ease;
     }
 
     .admin-del-btn:hover {
-      background: rgba(248, 113, 113, 0.18);
+      opacity: 1;
+      color: #fca5a5;
     }
 
     @media (max-width: 1120px) {
       .admin-stage {
-        padding: 92px 24px 110px 180px;
+        padding: 96px 24px 110px 180px;
       }
       .ww-arena {
         flex-direction: column;
@@ -1005,15 +1093,15 @@
       .ww-col-fire,
       .ww-col-ice,
       .ww-col-players {
-        width: min(92vw, 440px);
-        max-width: 440px;
+        width: min(92vw, 420px);
+        max-width: 420px;
         flex: 0 0 auto;
       }
     }
 
     @media (max-width: 760px) {
       .admin-stage {
-        padding: 88px 16px 110px 16px;
+        padding: 88px 18px 110px 18px;
       }
       .ww-shiny-log-split {
         grid-template-columns: 1fr;
@@ -1031,12 +1119,12 @@
     <header class="top-bar">
       <a href="index.html" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">Winter</a>
 
-      <div class="admin-sync-pill" id="adminSyncPill" title="Changes sync live to index.html across open tabs and storage">
+      <div class="admin-sync-status" id="adminSyncPill">
         <span class="admin-sync-dot"></span>
-        <span id="adminSyncText">Live Sync · Ready</span>
+        <span id="adminSyncText">Saved &amp; Synced</span>
       </div>
 
-      <a href="index.html" class="pill-btn admin-back-link font-sans font-medium tracking-[0.02em]">Open Portal</a>
+      <a href="index.html" class="pill-btn admin-back-link font-sans font-medium tracking-[0.02em]">Portal &nearr;</a>
     </header>
 
     <footer class="bottom-bar">
@@ -1096,21 +1184,14 @@
   <!-- Main Admin Control Stage -->
   <main class="admin-stage" id="adminStage">
 
-    <!-- PANE 1: WINTER WARS (Team Switching, Live Point Increase & Shiny Log) -->
+    <!-- PANE 1: WINTER WARS -->
     <section class="admin-pane active" id="adminPaneWars" data-admin-pane="winter-wars">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Winter Wars</h1>
         <div class="dex-hero-line"></div>
       </header>
-      <div class="admin-sub-strip">
-        <span>Team Switching</span>
-        <span>&middot;</span>
-        <span>Live Score Control</span>
-        <span>&middot;</span>
-        <span>Synced to Index</span>
-      </div>
 
-      <!-- Live Scoreboard Bar (Fih vs Soak) -->
+      <!-- Minimalist Scoreboard -->
       <div class="admin-ww-scoreboard-bar" aria-label="Winter Wars Live Score Controls">
         <div class="ww-score-side fire">
           <div class="ww-score-controls">
@@ -1125,7 +1206,7 @@
           </div>
         </div>
 
-        <span class="ww-score-sep">LIVE</span>
+        <span class="ww-score-divider" aria-hidden="true"></span>
 
         <div class="ww-score-side ice">
           <div class="ww-score-num-wrap" id="wwIceScoreWrap">
@@ -1141,21 +1222,21 @@
         </div>
       </div>
 
-      <!-- 3-Column Team Switching Arena (Drag & Drop OR One-Click Team Switch) -->
+      <!-- 3-Column Team Switching Arena (Drag Only) -->
       <div class="ww-arena" id="wwArena">
         <section class="ww-col ww-col-fire" data-team="fire" aria-label="Fih Roster">
           <canvas class="ww-fx-canvas" id="wwFireCanvas" aria-hidden="true"></canvas>
           <header class="ww-col-head">
             <h2 class="ww-col-title">Fih</h2>
-            <span class="ww-col-count" id="wwFireCount">0 Players</span>
+            <span class="ww-col-count" id="wwFireCount">0</span>
           </header>
           <div class="ww-drop-list" id="wwFireList" data-team="fire"></div>
         </section>
 
-        <section class="ww-col ww-col-players" id="wwPlayersCol" data-team="players" aria-label="Unassigned Pool">
+        <section class="ww-col ww-col-players" id="wwPlayersCol" data-team="players" aria-label="Draft Pool">
           <header class="ww-col-head">
-            <h2 class="ww-col-title">Draft Pool</h2>
-            <span class="ww-col-count" id="wwPlayersCount">0 Left</span>
+            <h2 class="ww-col-title">Pool</h2>
+            <span class="ww-col-count" id="wwPlayersCount">0</span>
           </header>
           <div class="ww-drop-list" id="wwPlayersList" data-team="players"></div>
         </section>
@@ -1164,69 +1245,93 @@
           <canvas class="ww-fx-canvas" id="wwIceCanvas" aria-hidden="true"></canvas>
           <header class="ww-col-head">
             <h2 class="ww-col-title">Soak</h2>
-            <span class="ww-col-count" id="wwIceCount">0 Players</span>
+            <span class="ww-col-count" id="wwIceCount">0</span>
           </header>
           <div class="ww-drop-list" id="wwIceList" data-team="ice"></div>
         </section>
       </div>
 
       <div class="admin-arena-toolbar">
-        <button type="button" class="ww-reset-btn" id="wwAutoSplitBtn">Auto-Split Remaining Evenly</button>
-        <button type="button" class="ww-reset-btn" id="wwRecalcScoreBtn">Sync Team Scores From Logs</button>
-        <button type="button" class="ww-reset-btn danger" id="wwResetBtn">Reset Rosters &amp; Scores</button>
+        <button type="button" class="ww-ghost-btn" id="wwAutoSplitBtn">Auto-Split Pool</button>
+        <button type="button" class="ww-ghost-btn danger" id="wwResetBtn">Reset All</button>
       </div>
     </section>
 
-    <!-- PANE 2: SHINY LOG & POINT INCREASE -->
+    <!-- PANE 2: SHINY LOG -->
     <section class="admin-pane" id="adminPaneShinyLog" data-admin-pane="shiny-log">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Shiny Log</h1>
         <div class="dex-hero-line"></div>
       </header>
-      <div class="admin-sub-strip">
-        <span>Log Event Catch</span>
-        <span>&middot;</span>
-        <span>Auto-Increment Team &amp; Player Points</span>
-      </div>
 
-      <div class="admin-panel-box">
-        <h2 class="admin-section-subhead">Add Shiny Catch</h2>
-        <form class="admin-form-grid" id="addShinyLogForm">
+      <div class="admin-form-strip">
+        <form class="admin-form-grid" id="addShinyLogForm" autocomplete="off">
           <div class="admin-field">
-            <label class="admin-label" for="logPlayerInput">Trainer</label>
-            <input type="text" id="logPlayerInput" list="wwAllPlayersDatalist" class="admin-input" placeholder="e.g. Febas, Default..." required />
-            <datalist id="wwAllPlayersDatalist"></datalist>
+            <label class="admin-label">Trainer</label>
+            <div class="winter-dd" id="trainerCustomDd" data-searchable="true">
+              <input type="hidden" id="logPlayerInput" value="" />
+              <button type="button" class="winter-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="winter-dd-val is-placeholder">Select trainer</span>
+                <svg class="winter-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="winter-dd-menu" role="listbox">
+                <div class="winter-dd-search-wrap">
+                  <input type="text" class="winter-dd-search" placeholder="Search trainer..." />
+                </div>
+                <div class="winter-dd-list" id="trainerDdList"></div>
+              </div>
+            </div>
           </div>
+
           <div class="admin-field">
-            <label class="admin-label" for="logDexInput">Pokédex #</label>
-            <input type="number" id="logDexInput" min="1" max="649" class="admin-input" placeholder="e.g. 280" required />
+            <label class="admin-label" for="logDexInput">Dex #</label>
+            <input type="number" id="logDexInput" min="1" max="649" class="admin-input" placeholder="280" required />
           </div>
+
           <div class="admin-field">
-            <label class="admin-label" for="logPokemonInput">Pokémon Name</label>
-            <input type="text" id="logPokemonInput" class="admin-input" placeholder="e.g. Ralts" required />
+            <label class="admin-label" for="logPokemonInput">Pokémon</label>
+            <div class="winter-dd" id="speciesCustomDd">
+              <input type="text" id="logPokemonInput" class="admin-input" placeholder="Ralts" required />
+              <div class="winter-dd-menu" id="speciesDdMenu" role="listbox">
+                <div class="winter-dd-list" id="speciesDdList"></div>
+              </div>
+            </div>
           </div>
+
           <div class="admin-field">
-            <label class="admin-label" for="logPointsInput">Points (+)</label>
-            <select id="logPointsInput" class="admin-select">
-              <option value="1">+1 PT (5x Horde)</option>
-              <option value="2">+2 PTS (3x Horde / Bonus)</option>
-              <option value="3">+3 PTS (3x + Bonus)</option>
-              <option value="4">+4 PTS (Double / Zorua)</option>
-              <option value="5">+5 PTS (Single / Fossil)</option>
-              <option value="6">+6 PTS (Egg Shiny)</option>
-              <option value="7">+7 PTS (Single + Bonus)</option>
-              <option value="8">+8 PTS (Egg + Bonus)</option>
-              <option value="15">+15 PTS (Alpha Shiny)</option>
-              <option value="25">+25 PTS (Legendary)</option>
-            </select>
+            <label class="admin-label">Points</label>
+            <div class="winter-dd is-mono" id="pointsCustomDd">
+              <input type="hidden" id="logPointsInput" value="1" />
+              <button type="button" class="winter-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="winter-dd-val">+1</span>
+                <svg class="winter-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="winter-dd-menu" role="listbox">
+                <div class="winter-dd-list">
+                  <button type="button" class="winter-dd-opt selected" data-value="1">+1</button>
+                  <button type="button" class="winter-dd-opt" data-value="2">+2</button>
+                  <button type="button" class="winter-dd-opt" data-value="3">+3</button>
+                  <button type="button" class="winter-dd-opt" data-value="4">+4</button>
+                  <button type="button" class="winter-dd-opt" data-value="5">+5</button>
+                  <button type="button" class="winter-dd-opt" data-value="6">+6</button>
+                  <button type="button" class="winter-dd-opt" data-value="7">+7</button>
+                  <button type="button" class="winter-dd-opt" data-value="8">+8</button>
+                  <button type="button" class="winter-dd-opt" data-value="10">+10</button>
+                  <button type="button" class="winter-dd-opt" data-value="15">+15</button>
+                  <button type="button" class="winter-dd-opt" data-value="25">+25</button>
+                </div>
+              </div>
+            </div>
           </div>
+
           <div class="admin-field">
             <label class="admin-checkbox-row">
               <input type="checkbox" id="logAutoAddScore" checked />
-              <span>Add to Team Score</span>
+              <span>Add Score</span>
             </label>
           </div>
-          <div class="admin-field">
+
+          <div class="admin-field" style="align-items: flex-end;">
             <button type="submit" class="admin-primary-btn">Log Catch</button>
           </div>
         </form>
@@ -1234,138 +1339,133 @@
 
       <div class="ww-shiny-log-split">
         <div class="ww-shiny-log-col team-fire">
-          <div class="admin-log-col-title">Fih · Shiny Log</div>
+          <div class="admin-log-col-title">Fih</div>
           <div class="ww-shiny-log-list" id="adminShinyLogFireList"></div>
         </div>
         <div class="ww-shiny-log-col team-ice">
-          <div class="admin-log-col-title">Soak · Shiny Log</div>
+          <div class="admin-log-col-title">Soak</div>
           <div class="ww-shiny-log-list" id="adminShinyLogIceList"></div>
         </div>
       </div>
     </section>
 
-    <!-- PANE 3: BOUNTIES MANAGER -->
+    <!-- PANE 3: BOUNTIES -->
     <section class="admin-pane" id="adminPaneBounties" data-admin-pane="bounties">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Bounties</h1>
         <div class="dex-hero-line"></div>
       </header>
-      <div class="admin-sub-strip">
-        <span>Active Wanted Targets</span>
-        <span>&middot;</span>
-        <span>Live Bounty Board Update</span>
-      </div>
 
-      <div class="admin-panel-box">
-        <h2 class="admin-section-subhead">Add New Bounty Target</h2>
-        <form class="admin-form-grid" id="addBountyForm">
+      <div class="admin-form-strip">
+        <form class="admin-form-grid" id="addBountyForm" autocomplete="off">
           <div class="admin-field">
-            <label class="admin-label" for="bountyTierInput">Tier Label</label>
-            <input type="text" id="bountyTierInput" class="admin-input" placeholder="e.g. Bounty · VIII" required />
+            <label class="admin-label" for="bountyTierInput">Tier</label>
+            <input type="text" id="bountyTierInput" class="admin-input" placeholder="Bounty · VIII" required />
           </div>
           <div class="admin-field">
-            <label class="admin-label" for="bountyDexInput">Pokédex #</label>
-            <input type="number" id="bountyDexInput" min="1" max="649" class="admin-input" placeholder="e.g. 133" required />
+            <label class="admin-label" for="bountyDexInput">Dex #</label>
+            <input type="number" id="bountyDexInput" min="1" max="649" class="admin-input" placeholder="133" required />
           </div>
           <div class="admin-field">
-            <label class="admin-label" for="bountyNameInput">Target Name</label>
-            <input type="text" id="bountyNameInput" class="admin-input" placeholder="e.g. Eevee" required />
+            <label class="admin-label" for="bountyNameInput">Target</label>
+            <input type="text" id="bountyNameInput" class="admin-input" placeholder="Eevee" required />
           </div>
           <div class="admin-field">
             <label class="admin-label" for="bountyRewardInput">Reward</label>
-            <input type="text" id="bountyRewardInput" class="admin-input" placeholder="e.g. 1,500 RP" required />
+            <input type="text" id="bountyRewardInput" class="admin-input" placeholder="1,500 RP" required />
           </div>
           <div class="admin-field">
-            <label class="admin-label" for="bountyHostInput">Hosted By</label>
+            <label class="admin-label" for="bountyHostInput">Host</label>
             <input type="text" id="bountyHostInput" class="admin-input" value="Default" required />
           </div>
           <div class="admin-field">
             <label class="admin-checkbox-row">
               <input type="checkbox" id="bountyFeaturedInput" />
-              <span>Apex / Featured</span>
+              <span>Featured</span>
             </label>
           </div>
-          <div class="admin-field">
-            <button type="submit" class="admin-primary-btn">Add Bounty</button>
+          <div class="admin-field" style="align-items: flex-end;">
+            <button type="submit" class="admin-primary-btn">Add Target</button>
           </div>
         </form>
       </div>
 
-      <div class="admin-cards-grid" id="adminBountiesGrid"></div>
+      <div class="admin-clean-list" id="adminBountiesGrid"></div>
     </section>
 
-    <!-- PANE 4: SHOWCASE & MONTHLY MANAGER -->
+    <!-- PANE 4: SHOWCASE -->
     <section class="admin-pane" id="adminPaneShowcase" data-admin-pane="showcase">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Showcase</h1>
         <div class="dex-hero-line"></div>
       </header>
-      <div class="admin-sub-strip">
-        <span>Member Shiny Showcases</span>
-        <span>&middot;</span>
-        <span>Monthly Showcase Sync</span>
-      </div>
 
-      <div class="admin-panel-box">
-        <h2 class="admin-section-subhead">Add Shiny to Member Showcase</h2>
-        <form class="admin-form-grid" id="addShowcaseShinyForm">
+      <div class="admin-form-strip">
+        <form class="admin-form-grid" id="addShowcaseShinyForm" autocomplete="off">
           <div class="admin-field">
-            <label class="admin-label" for="scMemberInput">Member Name</label>
-            <input type="text" id="scMemberInput" list="scMembersDatalist" class="admin-input" placeholder="e.g. Default" required />
-            <datalist id="scMembersDatalist"></datalist>
+            <label class="admin-label">Member</label>
+            <div class="winter-dd" id="memberCustomDd" data-searchable="true">
+              <input type="hidden" id="scMemberInput" value="" />
+              <button type="button" class="winter-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="winter-dd-val is-placeholder">Select member</span>
+                <svg class="winter-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="winter-dd-menu" role="listbox">
+                <div class="winter-dd-search-wrap">
+                  <input type="text" class="winter-dd-search" placeholder="Search or type new..." />
+                </div>
+                <div class="winter-dd-list" id="memberDdList"></div>
+              </div>
+            </div>
           </div>
+
           <div class="admin-field">
-            <label class="admin-label" for="scDexInput">Pokédex #</label>
-            <input type="number" id="scDexInput" min="1" max="649" class="admin-input" placeholder="e.g. 197" required />
+            <label class="admin-label" for="scDexInput">Dex #</label>
+            <input type="number" id="scDexInput" min="1" max="649" class="admin-input" placeholder="197" required />
           </div>
+
           <div class="admin-field">
-            <label class="admin-label" for="scMonNameInput">Pokémon Name</label>
-            <input type="text" id="scMonNameInput" class="admin-input" placeholder="e.g. Umbreon" required />
+            <label class="admin-label" for="scMonNameInput">Pokémon</label>
+            <input type="text" id="scMonNameInput" class="admin-input" placeholder="Umbreon" required />
           </div>
+
           <div class="admin-field">
             <label class="admin-checkbox-row">
               <input type="checkbox" id="scBestInput" />
-              <span>Mark Best Shiny ★</span>
+              <span>Best ★</span>
             </label>
           </div>
+
           <div class="admin-field">
             <label class="admin-checkbox-row">
               <input type="checkbox" id="scAlsoMonthlyInput" checked />
-              <span>Also Add to Monthly</span>
+              <span>Monthly</span>
             </label>
           </div>
-          <div class="admin-field">
+
+          <div class="admin-field" style="align-items: flex-end;">
             <button type="submit" class="admin-primary-btn">Add Shiny</button>
           </div>
         </form>
       </div>
 
-      <div class="admin-cards-grid" id="adminShowcasesGrid"></div>
+      <div class="admin-clean-list" id="adminShowcasesGrid"></div>
     </section>
 
-    <!-- PANE 5: JSON BACKUP & EXPORT -->
+    <!-- PANE 5: DATA & SYNC -->
     <section class="admin-pane" id="adminPaneExport" data-admin-pane="export">
       <header class="dex-hero-head">
-        <h1 class="dex-hero-title">Data &amp; Sync</h1>
+        <h1 class="dex-hero-title">Data</h1>
         <div class="dex-hero-line"></div>
       </header>
-      <div class="admin-sub-strip">
-        <span>Live State Snapshot</span>
-        <span>&middot;</span>
-        <span>Export / Restore JSON</span>
-      </div>
 
-      <div class="admin-panel-box">
-        <h2 class="admin-section-subhead">Live Portal Data Payload</h2>
-        <div class="admin-field" style="margin-bottom: 16px;">
-          <label class="admin-label" for="adminJsonTextarea">Current Synced State (JSON)</label>
-          <textarea id="adminJsonTextarea" class="admin-textarea" rows="14" spellcheck="false" style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.55;"></textarea>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
-          <button type="button" class="admin-primary-btn" id="adminApplyJsonBtn">Apply JSON to Index</button>
-          <button type="button" class="ww-reset-btn" id="adminCopyJsonBtn">Copy JSON</button>
-          <button type="button" class="ww-reset-btn" id="adminDownloadDataJsBtn">Download data.js</button>
-          <button type="button" class="ww-reset-btn danger" id="adminClearLocalBtn">Clear Local Overrides</button>
+      <div style="width: min(100%, 880px); margin: 0 auto;">
+        <textarea id="adminJsonTextarea" class="admin-textarea" rows="15" spellcheck="false"></textarea>
+        <div class="admin-arena-toolbar">
+          <button type="button" class="admin-primary-btn" id="adminApplyJsonBtn">Apply JSON</button>
+          <button type="button" class="ww-ghost-btn" id="adminCopyJsonBtn">Copy JSON</button>
+          <button type="button" class="ww-ghost-btn" id="adminDownloadDataJsBtn">Download data.js</button>
+          <button type="button" class="ww-ghost-btn danger" id="adminClearLocalBtn">Reset Local Overrides</button>
         </div>
       </div>
     </section>
@@ -1417,6 +1517,286 @@
           img.src = `${HOME_SPRITE}${dex}.png`;
         }
       }, true);
+
+      /* ======================================================================
+         POKÉDEX # <-> POKÉMON NAME BI-DIRECTIONAL AUTO-FILL (Gen 1–5 · #1–#649)
+         ====================================================================== */
+      const GEN1_TO_5_SPECIES = [
+        "Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise","Caterpie",
+        "Metapod","Butterfree","Weedle","Kakuna","Beedrill","Pidgey","Pidgeotto","Pidgeot","Rattata","Raticate",
+        "Spearow","Fearow","Ekans","Arbok","Pikachu","Raichu","Sandshrew","Sandslash","Nidoran♀","Nidorina",
+        "Nidoqueen","Nidoran♂","Nidorino","Nidoking","Clefairy","Clefable","Vulpix","Ninetales","Jigglypuff","Wigglytuff",
+        "Zubat","Golbat","Oddish","Gloom","Vileplume","Paras","Parasect","Venonat","Venomoth","Diglett",
+        "Dugtrio","Meowth","Persian","Psyduck","Golduck","Mankey","Primeape","Growlithe","Arcanine","Poliwag",
+        "Poliwhirl","Poliwrath","Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Bellsprout","Weepinbell",
+        "Victreebel","Tentacool","Tentacruel","Geodude","Graveler","Golem","Ponyta","Rapidash","Slowpoke","Slowbro",
+        "Magnemite","Magneton","Farfetch'd","Doduo","Dodrio","Seel","Dewgong","Grimer","Muk","Shellder",
+        "Cloyster","Gastly","Haunter","Gengar","Onix","Drowzee","Hypno","Krabby","Kingler","Voltorb",
+        "Electrode","Exeggcute","Exeggutor","Cubone","Marowak","Hitmonlee","Hitmonchan","Lickitung","Koffing","Weezing",
+        "Rhyhorn","Rhydon","Chansey","Tangela","Kangaskhan","Horsea","Seadra","Goldeen","Seaking","Staryu",
+        "Starmie","Mr. Mime","Scyther","Jynx","Electabuzz","Magmar","Pinsir","Tauros","Magikarp","Gyarados",
+        "Lapras","Ditto","Eevee","Vaporeon","Jolteon","Flareon","Porygon","Omanyte","Omastar","Kabuto",
+        "Kabutops","Aerodactyl","Snorlax","Articuno","Zapdos","Moltres","Dratini","Dragonair","Dragonite","Mewtwo",
+        "Mew","Chikorita","Bayleef","Meganium","Cyndaquil","Quilava","Typhlosion","Totodile","Croconaw","Feraligatr",
+        "Sentret","Furret","Hoothoot","Noctowl","Ledyba","Ledian","Spinarak","Ariados","Crobat","Chinchou",
+        "Lanturn","Pichu","Cleffa","Igglybuff","Togepi","Togetic","Natu","Xatu","Mareep","Flaaffy",
+        "Ampharos","Bellossom","Marill","Azumarill","Sudowoodo","Politoed","Hoppip","Skiploom","Jumpluff","Aipom",
+        "Sunkern","Sunflora","Yanma","Wooper","Quagsire","Espeon","Umbreon","Murkrow","Slowking","Misdreavus",
+        "Unown","Wobbuffet","Girafarig","Pineco","Forretress","Dunsparce","Gligar","Steelix","Snubbull","Granbull",
+        "Qwilfish","Scizor","Shuckle","Heracross","Sneasel","Teddiursa","Ursaring","Slugma","Magcargo","Swinub",
+        "Piloswine","Corsola","Remoraid","Octillery","Delibird","Mantine","Skarmory","Houndour","Houndoom","Kingdra",
+        "Phanpy","Donphan","Porygon2","Stantler","Smeargle","Tyrogue","Hitmontop","Smoochum","Elekid","Magby",
+        "Miltank","Blissey","Raikou","Entei","Suicune","Larvitar","Pupitar","Tyranitar","Lugia","Ho-Oh",
+        "Celebi","Treecko","Grovyle","Sceptile","Torchic","Combusken","Blaziken","Mudkip","Marshtomp","Swampert",
+        "Poochyena","Mightyena","Zigzagoon","Linoone","Wurmple","Silcoon","Beautifly","Cascoon","Dustox","Lotad",
+        "Lombre","Ludicolo","Seedot","Nuzleaf","Shiftry","Taillow","Swellow","Wingull","Pelipper","Ralts",
+        "Kirlia","Gardevoir","Surskit","Masquerain","Shroomish","Breloom","Slakoth","Vigoroth","Slaking","Nincada",
+        "Ninjask","Shedinja","Whismur","Loudred","Exploud","Makuhita","Hariyama","Azurill","Nosepass","Skitty",
+        "Delcatty","Sableye","Mawile","Aron","Lairon","Aggron","Meditite","Medicham","Electrike","Manectric",
+        "Plusle","Minun","Volbeat","Illumise","Roselia","Gulpin","Swalot","Carvanha","Sharpedo","Wailmer",
+        "Wailord","Numel","Camerupt","Torkoal","Spoink","Grumpig","Spinda","Trapinch","Vibrava","Flygon",
+        "Cacnea","Cacturne","Swablu","Altaria","Zangoose","Seviper","Lunatone","Solrock","Barboach","Whiscash",
+        "Corphish","Crawdaunt","Baltoy","Claydol","Lileep","Cradily","Anorith","Armaldo","Feebas","Milotic",
+        "Castform","Kecleon","Shuppet","Banette","Duskull","Dusclops","Tropius","Chimecho","Absol","Wynaut",
+        "Snorunt","Glalie","Spheal","Sealeo","Walrein","Clamperl","Huntail","Gorebyss","Relicanth","Luvdisc",
+        "Bagon","Shelgon","Salamence","Beldum","Metang","Metagross","Regirock","Regice","Registeel","Latias",
+        "Latios","Kyogre","Groudon","Rayquaza","Jirachi","Deoxys","Turtwig","Grotle","Torterra","Chimchar",
+        "Monferno","Infernape","Piplup","Prinplup","Empoleon","Starly","Staravia","Staraptor","Bidoof","Bibarel",
+        "Kricketot","Kricketune","Shinx","Luxio","Luxray","Budew","Roserade","Cranidos","Rampardos","Shieldon",
+        "Bastiodon","Burmy","Wormadam","Mothim","Combee","Vespiquen","Pachirisu","Buizel","Floatzel","Cherubi",
+        "Cherrim","Shellos","Gastrodon","Ambipom","Drifloon","Drifblim","Buneary","Lopunny","Mismagius","Honchkrow",
+        "Glameow","Purugly","Chingling","Stunky","Skuntank","Bronzor","Bronzong","Bonsly","Mime Jr.","Happiny",
+        "Chatot","Spiritomb","Gible","Gabite","Garchomp","Munchlax","Riolu","Lucario","Hippopotas","Hippowdon",
+        "Skorupi","Drapion","Croagunk","Toxicroak","Carnivine","Finneon","Lumineon","Mantyke","Snover","Abomasnow",
+        "Weavile","Magnezone","Lickilicky","Rhyperior","Tangrowth","Electivire","Magmortar","Togekiss","Yanmega","Leafeon",
+        "Glaceon","Gliscor","Mamoswine","Porygon-Z","Gallade","Probopass","Dusknoir","Froslass","Rotom","Uxie",
+        "Mesprit","Azelf","Dialga","Palkia","Heatran","Regigigas","Giratina","Cresselia","Phione","Manaphy",
+        "Darkrai","Shaymin","Arceus","Victini","Snivy","Servine","Serperior","Tepig","Pignite","Emboar",
+        "Oshawott","Dewott","Samurott","Patrat","Watchog","Lillipup","Herdier","Stoutland","Purrloin","Liepard",
+        "Pansage","Simisage","Pansear","Simisear","Panpour","Simipour","Munna","Musharna","Pidove","Tranquill",
+        "Unfezant","Blitzle","Zebstrika","Roggenrola","Boldore","Gigalith","Woobat","Swoobat","Drilbur","Excadrill",
+        "Audino","Timburr","Gurdurr","Conkeldurr","Tympole","Palpitoad","Seismitoad","Throh","Sawk","Sewaddle",
+        "Swadloon","Leavanny","Venipede","Whirlipede","Scolipede","Cottonee","Whimsicott","Petilil","Lilligant","Basculin",
+        "Sandile","Krokorok","Krookodile","Darumaka","Darmanitan","Maractus","Dwebble","Crustle","Scraggy","Scrafty",
+        "Sigilyph","Yamask","Cofagrigus","Tirtouga","Carracosta","Archen","Archeops","Trubbish","Garbodor","Zorua",
+        "Zoroark","Minccino","Cinccino","Gothita","Gothorita","Gothitelle","Solosis","Duosion","Reuniclus","Ducklett",
+        "Swanna","Vanillite","Vanillish","Vanilluxe","Deerling","Sawsbuck","Emolga","Karrablast","Escavalier","Foongus",
+        "Amoonguss","Frillish","Jellicent","Alomomola","Joltik","Galvantula","Ferroseed","Ferrothorn","Klink","Klang",
+        "Klinklang","Tynamo","Eelektrik","Eelektross","Elgyem","Beheeyem","Litwick","Lampent","Chandelure","Axew",
+        "Fraxure","Haxorus","Cubchoo","Beartic","Cryogonal","Shelmet","Accelgor","Stunfisk","Mienfoo","Mienshao",
+        "Druddigon","Golett","Golurk","Pawniard","Bisharp","Bouffalant","Rufflet","Braviary","Vullaby","Mandibuzz",
+        "Heatmor","Durant","Deino","Zweilous","Hydreigon","Larvesta","Volcarona","Cobalion","Terrakion","Virizion",
+        "Tornadus","Thundurus","Reshiram","Zekrom","Landorus","Kyurem","Keldeo","Meloetta","Genesect"
+      ];
+
+      const DEX_TO_NAME = new Map();
+      const NAME_TO_DEX = new Map();
+      const normalizeSpeciesKey = str => String(str || '')
+        .toLowerCase()
+        .replace(/♀/g, 'f')
+        .replace(/♂/g, 'm')
+        .replace(/[^a-z0-9]/g, '');
+
+      GEN1_TO_5_SPECIES.forEach((name, idx) => {
+        const dex = idx + 1;
+        DEX_TO_NAME.set(dex, name);
+        NAME_TO_DEX.set(normalizeSpeciesKey(name), dex);
+      });
+      NAME_TO_DEX.set('nidoranf', 29);
+      NAME_TO_DEX.set('nidoranfemale', 29);
+      NAME_TO_DEX.set('nidoranm', 32);
+      NAME_TO_DEX.set('nidoranmale', 32);
+
+      try {
+        const mRes = await fetch('monsters.json', { cache: 'force-cache' });
+        if (mRes.ok) {
+          const monsters = await mRes.json();
+          if (Array.isArray(monsters)) {
+            monsters.forEach(m => {
+              const id = Number(m.id || m.dex);
+              const name = String(m.name || '').trim();
+              if (id > 0 && name) {
+                DEX_TO_NAME.set(id, name);
+                NAME_TO_DEX.set(normalizeSpeciesKey(name), id);
+              }
+            });
+          }
+        }
+      } catch (_) {}
+
+      function bindDexNameAutoFill(dexInputEl, nameInputEl) {
+        if (!dexInputEl || !nameInputEl) return;
+
+        const syncNameFromDex = () => {
+          const dexNum = Number(dexInputEl.value);
+          if (dexNum > 0 && DEX_TO_NAME.has(dexNum)) {
+            nameInputEl.value = DEX_TO_NAME.get(dexNum);
+          }
+        };
+
+        const syncDexFromName = () => {
+          const key = normalizeSpeciesKey(nameInputEl.value);
+          if (key && NAME_TO_DEX.has(key)) {
+            dexInputEl.value = String(NAME_TO_DEX.get(key));
+          }
+        };
+
+        dexInputEl.addEventListener('input', syncNameFromDex);
+        dexInputEl.addEventListener('change', syncNameFromDex);
+        nameInputEl.addEventListener('input', syncDexFromName);
+        nameInputEl.addEventListener('change', syncDexFromName);
+      }
+
+      bindDexNameAutoFill($('logDexInput'), $('logPokemonInput'));
+      bindDexNameAutoFill($('bountyDexInput'), $('bountyNameInput'));
+      bindDexNameAutoFill($('scDexInput'), $('scMonNameInput'));
+
+      /* ======================================================================
+         FROSTED GLASS CUSTOM DROPDOWN CONTROLLER
+         ====================================================================== */
+      const ALL_CUSTOM_DDS = [];
+
+      function closeAllCustomDropdowns(exceptDd = null) {
+        ALL_CUSTOM_DDS.forEach(dd => {
+          if (dd !== exceptDd) {
+            dd.classList.remove('open');
+            const trig = dd.querySelector('.winter-dd-trigger');
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.winter-dd')) closeAllCustomDropdowns();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAllCustomDropdowns();
+      });
+
+      function setupCustomDropdown(ddEl, { allowCustomText = false, onChange = null } = {}) {
+        if (!ddEl) return null;
+        ALL_CUSTOM_DDS.push(ddEl);
+
+        const trigger = ddEl.querySelector('.winter-dd-trigger');
+        const valSpan = ddEl.querySelector('.winter-dd-val');
+        const hiddenInput = ddEl.querySelector('input[type="hidden"]');
+        const searchInput = ddEl.querySelector('.winter-dd-search');
+        const listEl = ddEl.querySelector('.winter-dd-list');
+
+        const setSelected = (value, labelText = null) => {
+          const finalLabel = labelText || value;
+          if (hiddenInput) hiddenInput.value = value;
+          if (valSpan) {
+            valSpan.textContent = finalLabel;
+            valSpan.classList.toggle('is-placeholder', !value);
+          }
+          listEl?.querySelectorAll('.winter-dd-opt').forEach(opt => {
+            opt.classList.toggle('selected', opt.dataset.value === value);
+          });
+          if (onChange) onChange(value);
+        };
+
+        trigger?.addEventListener('click', e => {
+          e.stopPropagation();
+          const willOpen = !ddEl.classList.contains('open');
+          closeAllCustomDropdowns(ddEl);
+          ddEl.classList.toggle('open', willOpen);
+          trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          if (willOpen && searchInput) {
+            searchInput.value = '';
+            listEl?.querySelectorAll('.winter-dd-opt').forEach(opt => { opt.style.display = ''; });
+            requestAnimationFrame(() => searchInput.focus());
+          }
+        });
+
+        listEl?.addEventListener('click', e => {
+          const opt = e.target.closest('.winter-dd-opt');
+          if (!opt) return;
+          const val = opt.dataset.value;
+          const label = opt.dataset.label || opt.firstChild?.textContent?.trim() || val;
+          setSelected(val, label);
+          ddEl.classList.remove('open');
+          trigger?.setAttribute('aria-expanded', 'false');
+        });
+
+        searchInput?.addEventListener('input', () => {
+          const q = searchInput.value.trim().toLowerCase();
+          if (allowCustomText && hiddenInput && searchInput.value.trim()) {
+            hiddenInput.value = searchInput.value.trim();
+            if (valSpan) {
+              valSpan.textContent = searchInput.value.trim();
+              valSpan.classList.remove('is-placeholder');
+            }
+          }
+          listEl?.querySelectorAll('.winter-dd-opt').forEach(opt => {
+            const match = (opt.dataset.value || '').toLowerCase().includes(q);
+            opt.style.display = match ? '' : 'none';
+          });
+        });
+
+        searchInput?.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const firstVisible = Array.from(listEl?.querySelectorAll('.winter-dd-opt') || [])
+              .find(o => o.style.display !== 'none');
+            if (firstVisible) {
+              firstVisible.click();
+            } else if (allowCustomText && searchInput.value.trim()) {
+              setSelected(searchInput.value.trim(), searchInput.value.trim());
+              ddEl.classList.remove('open');
+            }
+          }
+        });
+
+        return { setSelected, listEl };
+      }
+
+      const pointsDdCtrl = setupCustomDropdown($('pointsCustomDd'));
+      const trainerDdCtrl = setupCustomDropdown($('trainerCustomDd'), { allowCustomText: true });
+      const memberDdCtrl = setupCustomDropdown($('memberCustomDd'), { allowCustomText: true });
+
+      /* Pokémon Species Autocomplete Dropdown on Shiny Log */
+      const logPokemonInput = $('logPokemonInput');
+      const logDexInput = $('logDexInput');
+      const speciesCustomDd = $('speciesCustomDd');
+      const speciesDdList = $('speciesDdList');
+      if (speciesCustomDd) ALL_CUSTOM_DDS.push(speciesCustomDd);
+
+      function renderSpeciesSuggestions(queryText) {
+        if (!speciesDdList || !speciesCustomDd) return;
+        const q = String(queryText || '').trim().toLowerCase();
+        if (!q) {
+          speciesCustomDd.classList.remove('open');
+          return;
+        }
+        const matches = GEN1_TO_5_SPECIES
+          .map((name, idx) => ({ name, dex: idx + 1 }))
+          .filter(item => item.name.toLowerCase().includes(q) || String(item.dex) === q)
+          .slice(0, 14);
+
+        if (!matches.length) {
+          speciesCustomDd.classList.remove('open');
+          return;
+        }
+
+        speciesDdList.innerHTML = matches.map(m => `
+          <button type="button" class="winter-dd-opt" data-dex="${m.dex}" data-name="${escapeAttr(m.name)}">
+            <span>${escapeAttr(m.name)}</span>
+            <span class="winter-dd-opt-tag">#${String(m.dex).padStart(3, '0')}</span>
+          </button>
+        `).join('');
+        closeAllCustomDropdowns(speciesCustomDd);
+        speciesCustomDd.classList.add('open');
+      }
+
+      logPokemonInput?.addEventListener('input', () => renderSpeciesSuggestions(logPokemonInput.value));
+      speciesDdList?.addEventListener('click', e => {
+        const opt = e.target.closest('.winter-dd-opt');
+        if (!opt) return;
+        logPokemonInput.value = opt.dataset.name;
+        logDexInput.value = opt.dataset.dex;
+        speciesCustomDd.classList.remove('open');
+      });
 
       /* ======================================================================
          LOAD INITIAL DATA (Same /api/data + localStorage cascade as index.html)
@@ -1499,7 +1879,7 @@
       }
 
       /* ======================================================================
-         REAL-TIME CROSS-TAB & SERVER SYNC (Mirrors index.html)
+         PERSISTENT SAVE & REAL-TIME SYNC ACROSS TABS + SERVER
          ====================================================================== */
       const SYNC_CHANNEL_NAME = 'winter_portal_live_sync_v1';
       const WW_STORAGE_KEY = 'winter_wars_live_state_v1';
@@ -1517,8 +1897,8 @@
         if (isSaving) {
           syncBadgeTimer = setTimeout(() => {
             adminSyncPill.classList.remove('saving');
-            adminSyncText.textContent = 'Live Sync · Synced';
-          }, 900);
+            adminSyncText.textContent = 'Saved & Synced';
+          }, 1100);
         }
       }
 
@@ -1541,9 +1921,8 @@
         } catch (_) {}
       }
 
-      function persistAllChanges(patchObj = {}) {
-        setSyncStatus('Syncing to Index...', true);
-        const wwSnapshot = {
+      function buildWinterWarsSnapshot() {
+        return {
           wwState: {
             fire: [...wwState.fire],
             players: [...wwState.players],
@@ -1551,8 +1930,14 @@
           },
           wwScores: { fire: wwScores.fire, ice: wwScores.ice },
           wwPlayerPoints: Array.from(wwPlayerPoints.entries()),
+          winterWarsShinyLog: Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [],
           updatedAt: Date.now()
         };
+      }
+
+      function persistAllChanges(patchObj = {}) {
+        setSyncStatus('Saving...', true);
+        const wwSnapshot = buildWinterWarsSnapshot();
         DATA.winterWars = wwSnapshot;
 
         try {
@@ -1565,7 +1950,11 @@
 
         broadcastSyncEvent('WW_STATE_UPDATED', wwSnapshot);
         broadcastSyncEvent('DATA_UPDATED', { data: DATA });
-        pushFullDataToServer({ ...patchObj, winterWars: wwSnapshot });
+        pushFullDataToServer({
+          ...patchObj,
+          winterWars: wwSnapshot,
+          winterWarsShinyLog: DATA.winterWarsShinyLog
+        });
         updateJsonPreviewBox();
       }
 
@@ -1586,11 +1975,24 @@
               wwPlayerPoints.clear();
               snap.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
             }
+            if (Array.isArray(snap.winterWarsShinyLog) && (!Array.isArray(DATA.winterWarsShinyLog) || !DATA.winterWarsShinyLog.length)) {
+              DATA.winterWarsShinyLog = [...snap.winterWarsShinyLog];
+            }
           }
         } catch (_) {}
       }
 
       restoreWinterWarsState();
+
+      // Save automatically before tab closes or refreshes
+      window.addEventListener('beforeunload', () => {
+        try {
+          const wwSnapshot = buildWinterWarsSnapshot();
+          DATA.winterWars = wwSnapshot;
+          localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(wwSnapshot));
+          localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
+        } catch (_) {}
+      });
 
       /* ======================================================================
          RADIAL DIAL & IM SLIDE-OUT DRAWER (1:1 Same Physics & Styling)
@@ -1600,7 +2002,7 @@
         { id: 'shiny-log', label: 'Shiny Log' },
         { id: 'winter-wars', label: 'Winter Wars', default: true },
         { id: 'showcase', label: 'Showcase' },
-        { id: 'export', label: 'Data & Sync' }
+        { id: 'export', label: 'Data' }
       ];
 
       const adminPanes = Array.from(document.querySelectorAll('.admin-pane'));
@@ -1760,12 +2162,12 @@
       const imDrawerList = $('imDrawerList');
 
       const DRAWER_LINKS = [
-        { id: 'winter-wars', idx: '01', title: 'Winter Wars', sub: 'Team switching, draft pool & live score' },
-        { id: 'shiny-log', idx: '02', title: 'Shiny Log', sub: 'Log event shinies & award points' },
-        { id: 'bounties', idx: '03', title: 'Bounties', sub: 'Add or remove active wanted targets' },
-        { id: 'showcase', idx: '04', title: 'Showcase', sub: 'Update member & monthly shinies' },
-        { id: 'export', idx: '05', title: 'Data & Sync', sub: 'Inspect JSON, copy or export data.js' },
-        { id: 'portal', idx: '06', title: 'Public Portal', sub: 'Return to live index.html view', href: 'index.html' }
+        { id: 'winter-wars', idx: '01', title: 'Winter Wars', sub: 'Team switching & live score' },
+        { id: 'shiny-log', idx: '02', title: 'Shiny Log', sub: 'Log catches & award points' },
+        { id: 'bounties', idx: '03', title: 'Bounties', sub: 'Manage wanted targets' },
+        { id: 'showcase', idx: '04', title: 'Showcase', sub: 'Update member shinies' },
+        { id: 'export', idx: '05', title: 'Data', sub: 'JSON & data.js export' },
+        { id: 'portal', idx: '06', title: 'Portal', sub: 'Return to index.html', href: 'index.html' }
       ];
 
       function renderDrawer() {
@@ -1811,7 +2213,7 @@
       });
 
       /* ======================================================================
-         WINTER WARS — LIVE SCOREBOARD & 3-COLUMN TEAM SWITCHING
+         WINTER WARS — LIVE SCOREBOARD & 3-COLUMN DRAG-ONLY TEAM ARENA
          ====================================================================== */
       const wwScoreAnimFrames = { fire: 0, ice: 0 };
 
@@ -1837,7 +2239,7 @@
         }
 
         if (wwScoreAnimFrames[team]) cancelAnimationFrame(wwScoreAnimFrames[team]);
-        const duration = 380;
+        const duration = 360;
         const startTime = performance.now();
         function stepCount(now) {
           const t = Math.min(1, (now - startTime) / duration);
@@ -1876,11 +2278,29 @@
         return 'players';
       }
 
-      function populatePlayersDatalist() {
-        const dl = $('wwAllPlayersDatalist');
-        if (!dl) return;
-        const all = Array.from(new Set([...wwState.fire, ...wwState.ice, ...wwState.players]));
-        dl.innerHTML = all.map(name => `<option value="${escapeAttr(name)}"></option>`).join('');
+      function populateTrainerDropdown() {
+        const listEl = $('trainerDdList');
+        if (!listEl) return;
+        const entries = [
+          ...wwState.fire.map(name => ({ name, team: 'fire', label: 'Fih' })),
+          ...wwState.ice.map(name => ({ name, team: 'ice', label: 'Soak' })),
+          ...wwState.players.map(name => ({ name, team: 'players', label: 'Pool' }))
+        ];
+        const seen = new Set();
+        const unique = entries.filter(e => {
+          const k = e.name.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+
+        const currentVal = $('logPlayerInput')?.value || '';
+        listEl.innerHTML = unique.map(item => `
+          <button type="button" class="winter-dd-opt${item.name === currentVal ? ' selected' : ''}" data-value="${escapeAttr(item.name)}" data-label="${escapeAttr(item.name)}">
+            <span>${escapeAttr(item.name)}</span>
+            <span class="winter-dd-opt-tag team-${escapeAttr(item.team)}">${escapeAttr(item.label)}</span>
+          </button>
+        `).join('');
       }
 
       function renderWinterWarsAdminBoard() {
@@ -1897,26 +2317,23 @@
               <div class="ww-player-pill ${isLeader ? 'is-leader' : ''}" draggable="true" data-player="${escapeAttr(name)}" data-from="${escapeAttr(teamKey)}">
                 <span class="ww-player-name">${escapeAttr(name)}${isLeader ? WW_CROWN_SVG : ''}</span>
                 <span class="admin-pill-actions">
-                  ${teamKey !== 'players' ? `<span class="admin-pts-badge">${pts}</span>` : ''}
+                  ${teamKey !== 'players' && pts > 0 ? `<span class="admin-pts-badge">${pts}</span>` : ''}
                   ${teamKey !== 'players' ? `<button type="button" class="admin-mini-btn" data-act="pts+1" title="Add +1 pt">+1</button>` : ''}
-                  ${teamKey !== 'fire' ? `<button type="button" class="admin-mini-btn to-fire" data-act="move-fire" title="Move to Fih">Fih</button>` : ''}
-                  ${teamKey !== 'ice' ? `<button type="button" class="admin-mini-btn to-ice" data-act="move-ice" title="Move to Soak">Soak</button>` : ''}
-                  ${teamKey !== 'players' && !isLeader ? `<button type="button" class="admin-mini-btn to-pool" data-act="move-players" title="Return to Draft Pool">Pool</button>` : ''}
                 </span>
               </div>
             `;
           }).join('');
         };
 
-        wwFireList.innerHTML = renderColumn(wwState.fire, 'fire', 'Drop or Move Fih Players Here');
-        wwPlayersList.innerHTML = renderColumn(wwState.players, 'players', 'All Players Assigned');
-        wwIceList.innerHTML = renderColumn(wwState.ice, 'ice', 'Drop or Move Soak Players Here');
+        wwFireList.innerHTML = renderColumn(wwState.fire, 'fire', 'Drag Players Here');
+        wwPlayersList.innerHTML = renderColumn(wwState.players, 'players', 'Empty');
+        wwIceList.innerHTML = renderColumn(wwState.ice, 'ice', 'Drag Players Here');
 
-        $('wwFireCount').textContent = `${wwState.fire.length} Player${wwState.fire.length === 1 ? '' : 's'}`;
-        $('wwPlayersCount').textContent = `${wwState.players.length} Left`;
-        $('wwIceCount').textContent = `${wwState.ice.length} Player${wwState.ice.length === 1 ? '' : 's'}`;
+        $('wwFireCount').textContent = String(wwState.fire.length);
+        $('wwPlayersCount').textContent = String(wwState.players.length);
+        $('wwIceCount').textContent = String(wwState.ice.length);
 
-        populatePlayersDatalist();
+        populateTrainerDropdown();
         renderAdminShinyLog();
       }
 
@@ -1945,10 +2362,7 @@
         const fromTeam = pill.dataset.from;
         const act = btn.dataset.act;
 
-        if (act === 'move-fire') moveWinterWarPlayer(player, fromTeam, 'fire');
-        else if (act === 'move-ice') moveWinterWarPlayer(player, fromTeam, 'ice');
-        else if (act === 'move-players') moveWinterWarPlayer(player, fromTeam, 'players');
-        else if (act === 'pts+1') {
+        if (act === 'pts+1') {
           setPlayerPts(player, getPlayerPts(player) + 1);
           if (fromTeam === 'fire' || fromTeam === 'ice') animateWinterWarScore(fromTeam, 1, false);
           renderWinterWarsAdminBoard();
@@ -2005,23 +2419,6 @@
         persistAllChanges();
       });
 
-      $('wwRecalcScoreBtn').addEventListener('click', () => {
-        wwPlayerPoints.clear();
-        let fireSum = 0;
-        let iceSum = 0;
-        (DATA.winterWarsShinyLog || []).forEach(item => {
-          const pts = Number(item.points) || 0;
-          setPlayerPts(item.player, getPlayerPts(item.player) + pts);
-          const team = getPlayerTeamKey(item.player);
-          if (team === 'fire') fireSum += pts;
-          else if (team === 'ice') iceSum += pts;
-        });
-        wwScores.fire = fireSum;
-        wwScores.ice = iceSum;
-        renderWinterWarsAdminBoard();
-        persistAllChanges();
-      });
-
       $('wwResetBtn').addEventListener('click', () => {
         wwPlayerPoints.clear();
         wwScores.fire = 0;
@@ -2067,17 +2464,17 @@
                   <span class="ww-shiny-log-player">${escapeAttr(item.player)}</span>
                   <span class="ww-shiny-log-mon">&middot; ${escapeAttr(cleanMon)}</span>
                 </div>
-                <div style="display:inline-flex;align-items:center;gap:10px;">
+                <div style="display:inline-flex;align-items:center;gap:8px;">
                   <span class="ww-shiny-log-pts">${escapeAttr(ptsText)}</span>
-                  <button type="button" class="admin-del-btn" data-del-log="${item.originalIdx}" title="Remove entry">&times;</button>
+                  <button type="button" class="admin-del-btn" data-del-log="${item.originalIdx}" title="Remove">&times;</button>
                 </div>
               </div>
             `;
           }).join('');
         };
 
-        fireEl.innerHTML = renderSide(fireLogs, 'No Fih catches logged yet');
-        iceEl.innerHTML = renderSide(iceLogs, 'No Soak catches logged yet');
+        fireEl.innerHTML = renderSide(fireLogs, 'No entries');
+        iceEl.innerHTML = renderSide(iceLogs, 'No entries');
         fireEl.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
         iceEl.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
       }
@@ -2085,11 +2482,23 @@
       $('addShinyLogForm').addEventListener('submit', e => {
         e.preventDefault();
         const player = $('logPlayerInput').value.trim();
-        const dex = Number($('logDexInput').value);
-        const pokemon = $('logPokemonInput').value.trim();
+        let dex = Number($('logDexInput').value);
+        let pokemon = $('logPokemonInput').value.trim();
+
+        if (!pokemon && dex > 0 && DEX_TO_NAME.has(dex)) {
+          pokemon = DEX_TO_NAME.get(dex);
+        } else if (!dex && pokemon) {
+          const foundDex = NAME_TO_DEX.get(normalizeSpeciesKey(pokemon));
+          if (foundDex) dex = foundDex;
+        }
+
         const points = Number($('logPointsInput').value) || 1;
         const autoAdd = $('logAutoAddScore').checked;
-        if (!player || !dex || !pokemon) return;
+        if (!player) {
+          $('trainerCustomDd')?.querySelector('.winter-dd-trigger')?.click();
+          return;
+        }
+        if (!dex || !pokemon) return;
 
         DATA.winterWarsShinyLog.unshift({ player, dex, pokemon, points });
 
@@ -2136,23 +2545,20 @@
         if (!grid) return;
         const list = Array.isArray(DATA.bounties) ? DATA.bounties : [];
         if (!list.length) {
-          grid.innerHTML = `<div class="ww-shiny-log-empty" style="grid-column:1/-1;text-align:center;">No custom bounties stored — index.html will show defaults until you add one.</div>`;
+          grid.innerHTML = `<div class="ww-shiny-log-empty" style="text-align:center;">Using default bounty board</div>`;
           return;
         }
         grid.innerHTML = list.map((b, idx) => `
-          <article class="admin-item-card">
-            <div class="admin-item-top">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <img class="admin-item-sprite" src="${getPrimarySpriteUrl(b.dex)}" data-dex="${b.dex}" alt="${escapeAttr(b.name)}" />
-                <div>
-                  <div class="admin-item-sub">${escapeAttr(b.tier || `Bounty · ${idx + 1}`)}${b.featured ? ' · APEX' : ''}</div>
-                  <h3 class="admin-item-title">${escapeAttr(b.name)}</h3>
-                  <div class="admin-item-sub">${escapeAttr(b.reward)} · ${escapeAttr(b.host || 'Default')}</div>
-                </div>
+          <div class="admin-clean-row">
+            <div class="admin-clean-row-left">
+              <img class="admin-item-sprite" src="${getPrimarySpriteUrl(b.dex)}" data-dex="${b.dex}" alt="${escapeAttr(b.name)}" />
+              <div>
+                <h3 class="admin-item-title">${escapeAttr(b.name)}</h3>
+                <div class="admin-item-sub">${escapeAttr(b.tier || `Bounty · ${idx + 1}`)} &middot; ${escapeAttr(b.reward)} &middot; ${escapeAttr(b.host || 'Default')}${b.featured ? ' &middot; Featured' : ''}</div>
               </div>
-              <button type="button" class="admin-del-btn" data-del-bounty="${idx}">Remove</button>
             </div>
-          </article>
+            <button type="button" class="admin-del-btn" data-del-bounty="${idx}">&times;</button>
+          </div>
         `).join('');
         grid.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
       }
@@ -2160,10 +2566,15 @@
       $('addBountyForm').addEventListener('submit', e => {
         e.preventDefault();
         if (!Array.isArray(DATA.bounties)) DATA.bounties = [];
+        let dex = Number($('bountyDexInput').value);
+        let name = $('bountyNameInput').value.trim();
+        if (!name && dex > 0 && DEX_TO_NAME.has(dex)) name = DEX_TO_NAME.get(dex);
+        else if (!dex && name && NAME_TO_DEX.has(normalizeSpeciesKey(name))) dex = NAME_TO_DEX.get(normalizeSpeciesKey(name));
+
         DATA.bounties.push({
           tier: $('bountyTierInput').value.trim(),
-          dex: Number($('bountyDexInput').value),
-          name: $('bountyNameInput').value.trim(),
+          dex,
+          name,
           reward: $('bountyRewardInput').value.trim(),
           host: $('bountyHostInput').value.trim(),
           featured: $('bountyFeaturedInput').checked
@@ -2187,41 +2598,54 @@
          ====================================================================== */
       function renderAdminShowcases() {
         const grid = $('adminShowcasesGrid');
-        const dl = $('scMembersDatalist');
+        const memberListEl = $('memberDdList');
         if (!grid) return;
         const list = Array.isArray(DATA.showcases) ? DATA.showcases : [];
-        if (dl) {
-          dl.innerHTML = list.map(s => `<option value="${escapeAttr(s.member)}"></option>`).join('');
+        if (memberListEl) {
+          const curMember = $('scMemberInput')?.value || '';
+          memberListEl.innerHTML = list.map(s => `
+            <button type="button" class="winter-dd-opt${s.member === curMember ? ' selected' : ''}" data-value="${escapeAttr(s.member)}" data-label="${escapeAttr(s.member)}">
+              <span>${escapeAttr(s.member)}</span>
+              <span class="winter-dd-opt-tag">${(s.shinies || []).length}</span>
+            </button>
+          `).join('');
         }
         grid.innerHTML = list.map((s, sIdx) => `
-          <article class="admin-item-card">
-            <div class="admin-item-top">
-              <div>
+          <div class="admin-clean-row" style="align-items: flex-start;">
+            <div style="flex: 1 1 auto; min-width: 0;">
+              <div style="display:flex;align-items:baseline;gap:10px;">
                 <h3 class="admin-item-title">${escapeAttr(s.member)}</h3>
-                <div class="admin-item-sub">${(s.shinies || []).length} Shinies · ${escapeAttr(s.profile?.rank || 'Member')}</div>
+                <span class="admin-item-sub">${(s.shinies || []).length}</span>
+              </div>
+              <div class="admin-mini-sprites">
+                ${(s.shinies || []).map((mon, mIdx) => `
+                  <span class="admin-mini-mon">
+                    <img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="${escapeAttr(mon.name)}" />
+                    <span>${escapeAttr(mon.name)}${mon.best ? ' ★' : ''}</span>
+                    <button type="button" class="admin-del-btn" data-sc-idx="${sIdx}" data-mon-idx="${mIdx}" title="Remove">&times;</button>
+                  </span>
+                `).join('')}
               </div>
             </div>
-            <div class="admin-mini-sprites">
-              ${(s.shinies || []).map((mon, mIdx) => `
-                <span class="admin-mini-mon">
-                  <img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="${escapeAttr(mon.name)}" />
-                  <span>${escapeAttr(mon.name)}${mon.best ? ' ★' : ''}</span>
-                  <button type="button" class="admin-del-btn" style="padding:0 5px;border:none;" data-sc-idx="${sIdx}" data-mon-idx="${mIdx}" title="Remove">&times;</button>
-                </span>
-              `).join('')}
-            </div>
-          </article>
+          </div>
         `).join('');
       }
 
       $('addShowcaseShinyForm').addEventListener('submit', e => {
         e.preventDefault();
         const memberName = $('scMemberInput').value.trim();
-        const dex = Number($('scDexInput').value);
-        const name = $('scMonNameInput').value.trim();
+        let dex = Number($('scDexInput').value);
+        let name = $('scMonNameInput').value.trim();
+        if (!name && dex > 0 && DEX_TO_NAME.has(dex)) name = DEX_TO_NAME.get(dex);
+        else if (!dex && name && NAME_TO_DEX.has(normalizeSpeciesKey(name))) dex = NAME_TO_DEX.get(normalizeSpeciesKey(name));
+
         const best = $('scBestInput').checked;
         const alsoMonthly = $('scAlsoMonthlyInput').checked;
-        if (!memberName || !dex || !name) return;
+        if (!memberName) {
+          $('memberCustomDd')?.querySelector('.winter-dd-trigger')?.click();
+          return;
+        }
+        if (!dex || !name) return;
 
         let memberObj = DATA.showcases.find(s => String(s.member).trim().toLowerCase() === memberName.toLowerCase());
         if (!memberObj) {
@@ -2300,7 +2724,7 @@
 
       $('adminCopyJsonBtn').addEventListener('click', () => {
         navigator.clipboard?.writeText($('adminJsonTextarea').value);
-        setSyncStatus('Copied JSON', true);
+        setSyncStatus('Copied', true);
       });
 
       $('adminDownloadDataJsBtn').addEventListener('click', () => {
@@ -2439,7 +2863,7 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         if (wwFireCanvas && wwFireCtx) {
           const rect = wwFireCanvas.parentElement.getBoundingClientRect();
-          const w = Math.max(1, Math.round(rect.width || 360));
+          const w = Math.max(1, Math.round(rect.width || 340));
           const h = Math.max(1, Math.round(rect.height || 460));
           if (w !== wwFireW || h !== wwFireH || !wwFireParticles.length) {
             wwFireW = w;
@@ -2447,21 +2871,21 @@
             wwFireCanvas.width = Math.round(w * dpr);
             wwFireCanvas.height = Math.round(h * dpr);
             wwFireCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            wwFireParticles = Array.from({ length: 64 }, () => ({
+            wwFireParticles = Array.from({ length: 56 }, () => ({
               x: Math.random() * wwFireW,
               y: Math.random() * wwFireH,
-              r: 1.0 + Math.random() * 2.0,
-              vy: -(22 + Math.random() * 34),
-              vx: -10 + Math.random() * 20,
+              r: 1.0 + Math.random() * 1.8,
+              vy: -(20 + Math.random() * 30),
+              vx: -9 + Math.random() * 18,
               phase: Math.random() * TWO_PI,
-              sway: 14 + Math.random() * 18,
-              alpha: 0.32 + Math.random() * 0.45
+              sway: 12 + Math.random() * 16,
+              alpha: 0.28 + Math.random() * 0.38
             }));
           }
         }
         if (wwIceCanvas && wwIceCtx) {
           const rect = wwIceCanvas.parentElement.getBoundingClientRect();
-          const w = Math.max(1, Math.round(rect.width || 360));
+          const w = Math.max(1, Math.round(rect.width || 340));
           const h = Math.max(1, Math.round(rect.height || 460));
           if (w !== wwIceW || h !== wwIceH || !wwIceParticles.length) {
             wwIceW = w;
@@ -2469,15 +2893,15 @@
             wwIceCanvas.width = Math.round(w * dpr);
             wwIceCanvas.height = Math.round(h * dpr);
             wwIceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            wwIceParticles = Array.from({ length: 82 }, () => ({
+            wwIceParticles = Array.from({ length: 72 }, () => ({
               x: Math.random() * wwIceW,
               y: Math.random() * wwIceH,
-              r: 1.0 + Math.random() * 1.8,
-              vy: 20 + Math.random() * 24,
-              vx: -8 + Math.random() * 16,
+              r: 1.0 + Math.random() * 1.6,
+              vy: 18 + Math.random() * 22,
+              vx: -7 + Math.random() * 14,
               phase: Math.random() * TWO_PI,
-              sway: 12 + Math.random() * 16,
-              alpha: 0.36 + Math.random() * 0.36
+              sway: 11 + Math.random() * 14,
+              alpha: 0.3 + Math.random() * 0.32
             }));
           }
         }
