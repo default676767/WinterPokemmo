@@ -144,11 +144,11 @@ body {
 #snowCanvas {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   z-index: 101;
   pointer-events: none;
-  opacity: 0.96;
+  opacity: 0.92;
 }
 
 /* ==========================================================================
@@ -3661,5 +3661,5 @@ body.monthly-mode .monthly-follower-wrap {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-  #snowCanvas { opacity: 0.55; }
+  #snowCanvas { display: none; }
 }
