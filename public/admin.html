@@ -57,7 +57,6 @@
       min-height: 100vh;
     }
 
-    /* Hide main index stage elements so admin stage owns the canvas */
     .stage,
     .dex-stage,
     .dex-progress-rail,
@@ -75,17 +74,17 @@
       display: none !important;
     }
 
-    /* Ultra-minimal Top Status Indicator */
+    /* Minimal Top Status Pill */
     .admin-sync-status {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--ink, #ffffff);
-      opacity: 0.62;
+      opacity: 0.56;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
@@ -115,7 +114,7 @@
       gap: 6px;
       border: none !important;
       background: transparent !important;
-      opacity: 0.72;
+      opacity: 0.68;
       transition: opacity 0.2s ease;
     }
 
@@ -123,7 +122,7 @@
       opacity: 1;
     }
 
-    /* Main Admin Stage — Generous Airy Spacing */
+    /* Main Admin Stage */
     .admin-stage {
       position: relative;
       z-index: 5;
@@ -151,7 +150,7 @@
     }
 
     /* ==========================================================================
-       MINIMALIST SCOREBOARD (Borderless, Typographic)
+       MINIMALIST SCOREBOARD
        ========================================================================== */
     .admin-ww-scoreboard-bar {
       display: flex;
@@ -260,7 +259,7 @@
       font-size: 0.7rem;
       letter-spacing: 0.04em;
       cursor: pointer;
-      opacity: 0.46;
+      opacity: 0.44;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
@@ -279,7 +278,7 @@
     }
 
     /* ==========================================================================
-       MINIMALIST 3-COLUMN ARENA (Fih · Pool · Soak — Drag Only)
+       MINIMALIST 3-COLUMN ARENA (Fih · Pool · Soak)
        ========================================================================== */
     .ww-arena {
       display: flex;
@@ -411,7 +410,6 @@
       display: none;
     }
 
-    /* Clean borderless draggable rows */
     .ww-player-pill {
       position: relative;
       display: flex;
@@ -572,14 +570,14 @@
        ========================================================================== */
     .admin-form-strip {
       width: min(100%, 880px);
-      margin: 0 auto 48px;
+      margin: 0 auto 44px;
       padding-bottom: 24px;
       border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 9%, transparent);
     }
 
     .admin-form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
       gap: 18px 22px;
       align-items: end;
     }
@@ -684,43 +682,52 @@
       color: #8be0ff;
     }
 
-    .winter-dd-menu {
+        .winter-dd-menu {
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 100%;
+      min-width: 136px;
       width: max-content;
-      max-width: 260px;
+      max-width: 240px;
       z-index: 60;
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 6px;
-      border-radius: 14px;
-      background: rgba(13, 18, 26, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.55),
-        0 0 0 1px rgba(139, 224, 255, 0.06) inset,
-        0 0 24px rgba(56, 178, 255, 0.08);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      gap: 1px;
+      padding: 4px;
+      border-radius: 3px;
+      background: var(--bg, #161616);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
       opacity: 0;
       visibility: hidden;
-      transform: translateY(-6px) scale(0.98);
+      transform: translateY(4px);
       transform-origin: top left;
       pointer-events: none;
-      transition:
-        opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0.2s;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease), visibility 0.2s, background-color var(--t-theme) var(--ease);
     }
 
-    .winter-dd.open .winter-dd-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
+    .winter-dd.open     .winter-dd-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 136px;
+      width: max-content;
+      max-width: 240px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 4px;
+      border-radius: 3px;
+      background: var(--bg, #161616);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transform-origin: top left;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease), visibility 0.2s, background-color var(--t-theme) var(--ease);
     }
 
     .winter-dd-search-wrap {
@@ -764,40 +771,52 @@
       border-radius: 99px;
     }
 
-    .winter-dd-opt {
+        .winter-dd-opt {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 7px 10px;
+      gap: 8px;
+      padding: 5px 8px;
       border: none;
-      border-radius: 9px;
+      border-radius: 2px;
       background: transparent;
-      color: rgba(244, 249, 255, 0.76);
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 0.82rem;
-      font-weight: 500;
+      color: var(--muted, #666666);
+      font-family: var(--font-small, 'JetBrains Mono', sans-serif);
+      font-size: 10px;
+      letter-spacing: 0.04em;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .winter-dd.is-mono .winter-dd-opt {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.8rem;
+    .winter-dd.is-mono     .winter-dd-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border: none;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--muted, #666666);
+      font-family: var(--font-small, 'JetBrains Mono', sans-serif);
+      font-size: 10px;
       letter-spacing: 0.04em;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .winter-dd-opt:hover {
-      background: rgba(255, 255, 255, 0.07);
-      color: #ffffff;
-      transform: translateX(2px);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink, #ffffff);
     }
 
     .winter-dd-opt.selected {
-      background: linear-gradient(90deg, rgba(92, 200, 255, 0.16) 0%, rgba(92, 200, 255, 0.05) 100%);
-      color: #8be0ff;
+      background: var(--surface, #262626);
+      color: var(--ink, #ffffff);
     }
 
     .winter-dd-opt-tag {
@@ -810,16 +829,6 @@
 
     .winter-dd-opt-tag.team-fire { color: #ffffff; opacity: 0.78; }
     .winter-dd-opt-tag.team-ice { color: #5cc8ff; opacity: 0.88; }
-
-    .winter-dd-empty {
-      padding: 10px;
-      text-align: center;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.64rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: rgba(244, 249, 255, 0.34);
-    }
 
     .admin-textarea {
       width: 100%;
@@ -873,6 +882,319 @@
       color: var(--ink, #ffffff);
       opacity: 0.72;
       cursor: pointer;
+    }
+
+    /* ==========================================================================
+       SHINY SHOWCASE WORKSPACE — Single Member Focus + Encounter Tag Controls
+       ========================================================================== */
+    .sc-workspace {
+      width: min(100%, 880px);
+      margin: 0 auto;
+    }
+
+    .sc-member-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 9%, transparent);
+    }
+
+    .sc-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink, #ffffff);
+      opacity: 0.56;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .sc-nav-btn:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .sc-member-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 220px;
+    }
+
+    .sc-member-picker .winter-dd-trigger {
+      justify-content: center;
+      border-bottom: none;
+      padding: 2px 8px;
+      gap: 10px;
+    }
+
+    .sc-member-picker .winter-dd-val {
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.32rem, 2.2vw, 1.72rem);
+      letter-spacing: 0.08em;
+      color: var(--ink, #ffffff);
+    }
+
+    .sc-member-picker     .winter-dd-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 136px;
+      width: max-content;
+      max-width: 240px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 4px;
+      border-radius: 3px;
+      background: var(--bg, #161616);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transform-origin: top left;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease), visibility 0.2s, background-color var(--t-theme) var(--ease);
+    }
+
+    .sc-member-picker.open     .winter-dd-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 136px;
+      width: max-content;
+      max-width: 240px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 4px;
+      border-radius: 3px;
+      background: var(--bg, #161616);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transform-origin: top left;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s var(--ease), visibility 0.2s, background-color var(--t-theme) var(--ease);
+    }
+
+    .sc-member-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink, #ffffff);
+      opacity: 0.44;
+    }
+
+    /* Encounter Category Attribute Pills (Alpha, Fishing, Honey, Safari, Fossil, Best, Monthly) */
+    .sc-attr-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed color-mix(in srgb, var(--ink, #ffffff) 7%, transparent);
+    }
+
+    .sc-attr-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sc-attr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--ink, #ffffff) 12%, transparent);
+      background: transparent;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink, #ffffff);
+      opacity: 0.56;
+      cursor: pointer;
+      transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sc-attr-pill:hover {
+      opacity: 0.92;
+      border-color: color-mix(in srgb, var(--ink, #ffffff) 28%, transparent);
+    }
+
+    .sc-attr-pill.active {
+      opacity: 1;
+      border-color: rgba(139, 224, 255, 0.55);
+      background: rgba(92, 200, 255, 0.12);
+      color: #bceaff;
+    }
+
+    .sc-attr-pill[data-attr="alpha"].active {
+      border-color: rgba(255, 75, 95, 0.68);
+      background: rgba(255, 45, 70, 0.14);
+      color: #ff9aa6;
+      box-shadow: 0 0 12px rgba(255, 45, 70, 0.22);
+    }
+
+    .sc-attr-pill img {
+      width: 15px;
+      height: 15px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .sc-fossil-row {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .sc-fossil-row.visible {
+      display: flex;
+    }
+
+    /* Single-Member Shiny Sprite Grid (Minimalist Borderless) */
+    .sc-single-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 16px 14px;
+      padding-top: 6px;
+    }
+
+    .sc-mon-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 8px 10px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--ink, #ffffff) 2.2%, transparent);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sc-mon-tile:hover {
+      background: color-mix(in srgb, var(--ink, #ffffff) 5%, transparent);
+      transform: translateY(-2px);
+    }
+
+    .sc-mon-sprite-box {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sc-mon-sprite-box img.sc-mon-img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .sc-mon-tile.is-alpha .sc-mon-sprite-box img.sc-mon-img {
+      filter:
+        drop-shadow(0 0 2px rgba(255, 65, 85, 0.95))
+        drop-shadow(0 0 7px rgba(255, 35, 60, 0.85))
+        drop-shadow(0 0 14px rgba(220, 20, 45, 0.65));
+    }
+
+    .sc-cat-badges {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .sc-cat-logo {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+    }
+
+    .sc-mon-name {
+      margin-top: 6px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink, #ffffff);
+      opacity: 0.86;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .sc-mon-actions {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .sc-mon-tile:hover .sc-mon-actions {
+      opacity: 1;
+    }
+
+    .sc-tile-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink, #ffffff);
+      opacity: 0.56;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      padding: 1px 4px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+
+    .sc-tile-btn:hover {
+      opacity: 1;
+    }
+
+    .sc-tile-btn.is-best {
+      color: #ffe878;
+      opacity: 1;
+    }
+
+    .sc-tile-btn.del:hover {
+      color: #fca5a5;
     }
 
     /* Minimalist Split Shiny Log (1:1 index.html look) */
@@ -992,7 +1314,7 @@
       opacity: 0.36;
     }
 
-    /* Clean Borderless Grids for Bounties & Showcases */
+    /* Clean Borderless List for Bounties */
     .admin-clean-list {
       width: min(100%, 880px);
       margin: 0 auto;
@@ -1041,30 +1363,6 @@
       opacity: 0.5;
     }
 
-    .admin-mini-sprites {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .admin-mini-mon {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 0.8rem;
-      color: var(--ink, #ffffff);
-      opacity: 0.86;
-    }
-
-    .admin-mini-mon img {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-      image-rendering: pixelated;
-    }
-
     .admin-del-btn {
       background: transparent;
       border: none;
@@ -1106,7 +1404,208 @@
       .ww-shiny-log-split {
         grid-template-columns: 1fr;
       }
+      .sc-member-nav {
+        flex-direction: column;
+      }
     }
+
+    .sc-layout-split {
+      width: min(100%, 960px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 210px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .sc-active-member-heading {
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.25rem, 2vw, 1.62rem);
+      letter-spacing: 0.08em;
+      color: var(--ink, #ffffff);
+      text-align: center;
+    }
+
+    .sc-roster-rail {
+      position: sticky;
+      top: 96px;
+      background: transparent;
+      padding: 4px 0 4px 16px;
+      border-left: 1px dashed color-mix(in srgb, var(--ink, #ffffff) 11%, transparent);
+    }
+
+    .sc-roster-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 9%, transparent);
+    }
+
+    .sc-roster-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink, #ffffff);
+      opacity: 0.68;
+    }
+
+    .sc-roster-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: var(--ink, #ffffff);
+      opacity: 0.45;
+    }
+
+    .sc-roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 460px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .sc-roster-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sc-roster-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      border-radius: 4px;
+      transition: background-color 0.18s ease;
+    }
+
+    .sc-roster-item:hover {
+      background: color-mix(in srgb, var(--ink, #ffffff) 4%, transparent);
+    }
+
+    .sc-roster-item.active {
+      background: color-mix(in srgb, var(--ink, #ffffff) 8%, transparent);
+    }
+
+    .sc-roster-name-btn {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink, #ffffff);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.18s ease;
+    }
+
+    .sc-roster-item.active .sc-roster-name-btn,
+    .sc-roster-name-btn:hover {
+      opacity: 1;
+    }
+
+    .sc-roster-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sc-roster-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      opacity: 0.5;
+      flex-shrink: 0;
+    }
+
+    .sc-roster-del-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink, #ffffff);
+      opacity: 0.28;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1;
+      padding: 4px 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.16s ease, color 0.16s ease;
+    }
+
+    .sc-roster-item:hover .sc-roster-del-btn {
+      opacity: 0.65;
+    }
+
+    .sc-roster-del-btn:hover {
+      opacity: 1 !important;
+      color: #fca5a5;
+    }
+
+    .sc-mon-tile {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .sc-mon-tile:hover {
+      background: transparent !important;
+    }
+
+    .sc-tile-btn.is-secret {
+      color: #bceaff;
+      opacity: 1;
+    }
+
+    .admin-clean-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 38%, transparent) 0%, color-mix(in srgb, var(--bg) 46%, transparent) 100%);
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      transition: transform 0.24s var(--ease), border-color 0.24s ease, background-color 0.24s ease;
+    }
+
+    .admin-clean-row:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--ink) 20%, rgba(139, 224, 255, 0.35));
+      background: color-mix(in srgb, var(--surface) 56%, transparent);
+    }
+
+    .admin-bounty-reward-chip {
+      font-family: "IM Fell Double Pica", Georgia, serif;
+      font-size: 0.96rem;
+      letter-spacing: 0.04em;
+      color: var(--ink, #ffffff);
+      text-shadow: 0 0 12px rgba(184, 242, 255, 0.25);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 960px) {
+      .sc-layout-split {
+        grid-template-columns: 1fr;
+      }
+      .sc-roster-rail {
+        position: static;
+        border-left: none;
+        border-top: 1px dashed color-mix(in srgb, var(--ink, #ffffff) 11%, transparent);
+        padding: 16px 0 0;
+      }
+    }
+
   </style>
 </head>
 <body data-theme="dark" class="antialiased selection:bg-white/10">
@@ -1151,13 +1650,13 @@
     </footer>
   </div>
 
-  <!-- Primary Admin Radial Dial (1:1 Same Dial & Menu Style as index.html) -->
+  <!-- Primary Admin Radial Dial -->
   <nav class="radial-nav" id="adminRadialNav" aria-label="Admin Category Wheel">
     <div class="im-mark font-display" id="adminImMark">I<span class="rot-m">M</span></div>
     <div class="wheel" id="adminWheel"></div>
   </nav>
 
-  <!-- Secondary Slide-Out Drawer — Same Arc & IM Bulge as index.html -->
+  <!-- Secondary Slide-Out Drawer -->
   <div class="im-drawer-backdrop" id="imDrawerBackdrop" aria-hidden="true"></div>
   <aside class="im-drawer" id="imDrawer" aria-label="Admin Navigation Drawer">
     <svg class="im-drawer-curve-bg" viewBox="0 0 400 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -1191,7 +1690,6 @@
         <div class="dex-hero-line"></div>
       </header>
 
-      <!-- Minimalist Scoreboard -->
       <div class="admin-ww-scoreboard-bar" aria-label="Winter Wars Live Score Controls">
         <div class="ww-score-side fire">
           <div class="ww-score-controls">
@@ -1222,7 +1720,6 @@
         </div>
       </div>
 
-      <!-- 3-Column Team Switching Arena (Drag Only) -->
       <div class="ww-arena" id="wwArena">
         <section class="ww-col ww-col-fire" data-team="fire" aria-label="Fih Roster">
           <canvas class="ww-fx-canvas" id="wwFireCanvas" aria-hidden="true"></canvas>
@@ -1393,80 +1890,120 @@
       <div class="admin-clean-list" id="adminBountiesGrid"></div>
     </section>
 
-    <!-- PANE 4: SHOWCASE -->
+    <!-- PANE 4: SHINY SHOWCASE (Single Member Focused Workspace + All Encounter Categories) -->
     <section class="admin-pane" id="adminPaneShowcase" data-admin-pane="showcase">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Showcase</h1>
         <div class="dex-hero-line"></div>
       </header>
 
-      <div class="admin-form-strip">
-        <form class="admin-form-grid" id="addShowcaseShinyForm" autocomplete="off">
-          <div class="admin-field">
-            <label class="admin-label">Member</label>
-            <div class="winter-dd" id="memberCustomDd" data-searchable="true">
-              <input type="hidden" id="scMemberInput" value="" />
-              <button type="button" class="winter-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
-                <span class="winter-dd-val is-placeholder">Select member</span>
-                <svg class="winter-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </button>
-              <div class="winter-dd-menu" role="listbox">
-                <div class="winter-dd-search-wrap">
-                  <input type="text" class="winter-dd-search" placeholder="Search or type new..." />
-                </div>
-                <div class="winter-dd-list" id="memberDdList"></div>
-              </div>
+      <div class="sc-layout-split">
+        <div class="sc-workspace">
+          <!-- Focused 1-Member Navigator -->
+          <div class="sc-member-nav">
+            <button type="button" class="sc-nav-btn" id="scPrevMemberBtn">&larr; Prev</button>
+
+            <div class="sc-member-center">
+              <div class="sc-active-member-heading" id="scActiveMemberTitle">Showcase Demo</div>
+              <div class="sc-member-meta" id="scFocusedMemberMeta">0 Shinies · 1 / 1</div>
             </div>
+
+            <button type="button" class="sc-nav-btn" id="scNextMemberBtn">Next &rarr;</button>
           </div>
 
-          <div class="admin-field">
-            <label class="admin-label" for="scDexInput">Dex #</label>
-            <input type="number" id="scDexInput" min="1" max="649" class="admin-input" placeholder="197" required />
+          <!-- Minimalist Add Shiny Form for the Active Showcase -->
+          <div class="admin-form-strip">
+            <form id="addShowcaseShinyForm" autocomplete="off">
+              <div class="admin-form-grid">
+                <div class="admin-field">
+                  <label class="admin-label" for="scMemberNewInput">Member</label>
+                  <input type="text" id="scMemberNewInput" class="admin-input" placeholder="Default" />
+                </div>
+
+                <div class="admin-field">
+                  <label class="admin-label" for="scDexInput">Dex #</label>
+                  <input type="number" id="scDexInput" min="1" max="649" class="admin-input" placeholder="130" required />
+                </div>
+
+                <div class="admin-field">
+                  <label class="admin-label" for="scMonNameInput">Pokémon</label>
+                  <div class="winter-dd" id="scSpeciesCustomDd">
+                    <input type="text" id="scMonNameInput" class="admin-input" placeholder="Gyarados" required />
+                    <div class="winter-dd-menu" role="listbox">
+                      <div class="winter-dd-list" id="scSpeciesDdList"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="admin-field" style="align-items: flex-end;">
+                  <button type="submit" class="admin-primary-btn">Add to Showcase</button>
+                </div>
+              </div>
+
+              <!-- Encounter Category Toggles (Alpha, Fishing, Honey, Safari, Fossil, Secret Shiny, Monthly) -->
+              <div class="sc-attr-strip">
+                <div class="sc-attr-pills" id="scAttrPills">
+                  <button type="button" class="sc-attr-pill" data-attr="alpha">Alpha</button>
+                  <button type="button" class="sc-attr-pill" data-attr="fishing">
+                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/super-rod.png" alt="" />
+                    <span>Fishing</span>
+                  </button>
+                  <button type="button" class="sc-attr-pill" data-attr="honey">
+                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/honey.png" alt="" />
+                    <span>Honey</span>
+                  </button>
+                  <button type="button" class="sc-attr-pill" data-attr="safari">
+                    <span id="scSafariMiniIcon"></span>
+                    <span>Safari</span>
+                  </button>
+                  <button type="button" class="sc-attr-pill" data-attr="fossil">
+                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/dome-fossil.png" alt="" />
+                    <span>Fossil</span>
+                  </button>
+                  <button type="button" class="sc-attr-pill" data-attr="secret_shiny">Secret Shiny</button>
+                  <button type="button" class="sc-attr-pill active" data-attr="monthly">Monthly</button>
+                </div>
+
+                <!-- Optional Fossil Type Selector (Visible when Fossil is toggled on) -->
+                <div class="sc-fossil-row" id="scFossilRow">
+                  <div class="winter-dd" id="fossilTypeCustomDd" style="min-width: 155px;">
+                    <input type="hidden" id="scFossilTypeInput" value="" />
+                    <button type="button" class="winter-dd-trigger" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="winter-dd-val is-placeholder">Auto fossil</span>
+                      <svg class="winter-dd-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="winter-dd-menu" role="listbox">
+                      <div class="winter-dd-list">
+                        <button type="button" class="winter-dd-opt selected" data-value="" data-label="Auto fossil">Auto fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="dome-fossil" data-label="Dome Fossil">Dome Fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="helix-fossil" data-label="Helix Fossil">Helix Fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="old-amber" data-label="Old Amber">Old Amber</button>
+                        <button type="button" class="winter-dd-opt" data-value="root-fossil" data-label="Root Fossil">Root Fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="claw-fossil" data-label="Claw Fossil">Claw Fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="skull-fossil" data-label="Skull Fossil">Skull Fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="armor-fossil" data-label="Armor Fossil">Armor Fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="cover-fossil" data-label="Cover Fossil">Cover Fossil</button>
+                        <button type="button" class="winter-dd-opt" data-value="plume-fossil" data-label="Plume Fossil">Plume Fossil</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
           </div>
 
-          <div class="admin-field">
-            <label class="admin-label" for="scMonNameInput">Pokémon</label>
-            <input type="text" id="scMonNameInput" class="admin-input" placeholder="Umbreon" required />
-          </div>
-
-          <div class="admin-field">
-            <label class="admin-checkbox-row">
-              <input type="checkbox" id="scBestInput" />
-              <span>Best ★</span>
-            </label>
-          </div>
-
-          <div class="admin-field">
-            <label class="admin-checkbox-row">
-              <input type="checkbox" id="scAlsoMonthlyInput" checked />
-              <span>Monthly</span>
-            </label>
-          </div>
-
-          <div class="admin-field" style="align-items: flex-end;">
-            <button type="submit" class="admin-primary-btn">Add Shiny</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="admin-clean-list" id="adminShowcasesGrid"></div>
-    </section>
-
-    <!-- PANE 5: DATA & SYNC -->
-    <section class="admin-pane" id="adminPaneExport" data-admin-pane="export">
-      <header class="dex-hero-head">
-        <h1 class="dex-hero-title">Data</h1>
-        <div class="dex-hero-line"></div>
-      </header>
-
-      <div style="width: min(100%, 880px); margin: 0 auto;">
-        <textarea id="adminJsonTextarea" class="admin-textarea" rows="15" spellcheck="false"></textarea>
-        <div class="admin-arena-toolbar">
-          <button type="button" class="admin-primary-btn" id="adminApplyJsonBtn">Apply JSON</button>
-          <button type="button" class="ww-ghost-btn" id="adminCopyJsonBtn">Copy JSON</button>
-          <button type="button" class="ww-ghost-btn" id="adminDownloadDataJsBtn">Download data.js</button>
-          <button type="button" class="ww-ghost-btn danger" id="adminClearLocalBtn">Reset Local Overrides</button>
+          <!-- Single-Member Shiny Grid -->
+          <div class="sc-single-grid" id="scSingleMemberGrid"></div>
         </div>
+
+        <!-- Right Side: Full List of All Showcase Names (Not a Dropdown) + Full Member Delete -->
+        <aside class="sc-roster-rail" aria-label="All Showcase Members">
+          <div class="sc-roster-head">
+            <span class="sc-roster-title">All Names</span>
+            <span class="sc-roster-count" id="scRosterCount">0</span>
+          </div>
+          <div class="sc-roster-list" id="scRightNamesList"></div>
+        </aside>
       </div>
     </section>
 
@@ -1480,6 +2017,39 @@
       const GEN5_STATIC = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/shiny/';
       const FALLBACK_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/';
       const HOME_SPRITE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/shiny/';
+      const ITEM_SPRITE_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
+
+      const FOSSIL_LOGO_BY_DEX = {
+        138: 'helix-fossil', 139: 'helix-fossil',
+        140: 'dome-fossil',  141: 'dome-fossil',
+        142: 'old-amber',
+        345: 'root-fossil',  346: 'root-fossil',
+        347: 'claw-fossil',  348: 'claw-fossil',
+        408: 'skull-fossil', 409: 'skull-fossil',
+        410: 'armor-fossil', 411: 'armor-fossil',
+        564: 'cover-fossil', 565: 'cover-fossil',
+        566: 'plume-fossil', 567: 'plume-fossil'
+      };
+
+      const SAFARI_GRASS_DATA_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">' +
+        '<rect x="1" y="11" width="14" height="4" fill="#2d7a31"/>' +
+        '<rect x="2" y="9" width="2" height="4" fill="#46b349"/>' +
+        '<rect x="1" y="7" width="2" height="3" fill="#67d968"/>' +
+        '<rect x="5" y="7" width="2" height="6" fill="#3da342"/>' +
+        '<rect x="4" y="5" width="2" height="3" fill="#67d968"/>' +
+        '<rect x="8" y="6" width="2" height="7" fill="#46b349"/>' +
+        '<rect x="9" y="4" width="2" height="3" fill="#86ed84"/>' +
+        '<rect x="11" y="8" width="2" height="5" fill="#3da342"/>' +
+        '<rect x="12" y="6" width="2" height="3" fill="#67d968"/>' +
+        '<rect x="2" y="13" width="12" height="2" fill="#1e5922"/>' +
+        '</svg>'
+      );
+
+      const safariMiniEl = document.getElementById('scSafariMiniIcon');
+      if (safariMiniEl) {
+        safariMiniEl.innerHTML = `<img src="${SAFARI_GRASS_DATA_URI}" alt="" style="width:15px;height:15px;image-rendering:pixelated;display:block;" />`;
+      }
 
       const $ = id => document.getElementById(id);
       const escapeAttr = s => (s == null ? '' : String(s))
@@ -1626,21 +2196,18 @@
 
       function bindDexNameAutoFill(dexInputEl, nameInputEl) {
         if (!dexInputEl || !nameInputEl) return;
-
         const syncNameFromDex = () => {
           const dexNum = Number(dexInputEl.value);
           if (dexNum > 0 && DEX_TO_NAME.has(dexNum)) {
             nameInputEl.value = DEX_TO_NAME.get(dexNum);
           }
         };
-
         const syncDexFromName = () => {
           const key = normalizeSpeciesKey(nameInputEl.value);
           if (key && NAME_TO_DEX.has(key)) {
             dexInputEl.value = String(NAME_TO_DEX.get(key));
           }
         };
-
         dexInputEl.addEventListener('input', syncNameFromDex);
         dexInputEl.addEventListener('change', syncNameFromDex);
         nameInputEl.addEventListener('input', syncDexFromName);
@@ -1683,7 +2250,7 @@
         const searchInput = ddEl.querySelector('.winter-dd-search');
         const listEl = ddEl.querySelector('.winter-dd-list');
 
-        const setSelected = (value, labelText = null) => {
+        const setSelected = (value, labelText = null, triggerCallback = true) => {
           const finalLabel = labelText || value;
           if (hiddenInput) hiddenInput.value = value;
           if (valSpan) {
@@ -1693,7 +2260,7 @@
           listEl?.querySelectorAll('.winter-dd-opt').forEach(opt => {
             opt.classList.toggle('selected', opt.dataset.value === value);
           });
-          if (onChange) onChange(value);
+          if (triggerCallback && onChange) onChange(value);
         };
 
         trigger?.addEventListener('click', e => {
@@ -1714,7 +2281,7 @@
           if (!opt) return;
           const val = opt.dataset.value;
           const label = opt.dataset.label || opt.firstChild?.textContent?.trim() || val;
-          setSelected(val, label);
+          setSelected(val, label, true);
           ddEl.classList.remove('open');
           trigger?.setAttribute('aria-expanded', 'false');
         });
@@ -1742,7 +2309,7 @@
             if (firstVisible) {
               firstVisible.click();
             } else if (allowCustomText && searchInput.value.trim()) {
-              setSelected(searchInput.value.trim(), searchInput.value.trim());
+              setSelected(searchInput.value.trim(), searchInput.value.trim(), true);
               ddEl.classList.remove('open');
             }
           }
@@ -1753,53 +2320,49 @@
 
       const pointsDdCtrl = setupCustomDropdown($('pointsCustomDd'));
       const trainerDdCtrl = setupCustomDropdown($('trainerCustomDd'), { allowCustomText: true });
-      const memberDdCtrl = setupCustomDropdown($('memberCustomDd'), { allowCustomText: true });
+      const fossilTypeDdCtrl = setupCustomDropdown($('fossilTypeCustomDd'));
 
-      /* Pokémon Species Autocomplete Dropdown on Shiny Log */
-      const logPokemonInput = $('logPokemonInput');
-      const logDexInput = $('logDexInput');
-      const speciesCustomDd = $('speciesCustomDd');
-      const speciesDdList = $('speciesDdList');
-      if (speciesCustomDd) ALL_CUSTOM_DDS.push(speciesCustomDd);
+      function bindSpeciesAutocomplete(nameInput, dexInput, ddContainer, listEl) {
+        if (!nameInput || !dexInput || !ddContainer || !listEl) return;
+        ALL_CUSTOM_DDS.push(ddContainer);
+        nameInput.addEventListener('input', () => {
+          const q = String(nameInput.value || '').trim().toLowerCase();
+          if (!q) {
+            ddContainer.classList.remove('open');
+            return;
+          }
+          const matches = GEN1_TO_5_SPECIES
+            .map((name, idx) => ({ name, dex: idx + 1 }))
+            .filter(item => item.name.toLowerCase().includes(q) || String(item.dex) === q)
+            .slice(0, 14);
+          if (!matches.length) {
+            ddContainer.classList.remove('open');
+            return;
+          }
+          listEl.innerHTML = matches.map(m => `
+            <button type="button" class="winter-dd-opt" data-dex="${m.dex}" data-name="${escapeAttr(m.name)}">
+              <span>${escapeAttr(m.name)}</span>
+              <span class="winter-dd-opt-tag">#${String(m.dex).padStart(3, '0')}</span>
+            </button>
+          `).join('');
+          closeAllCustomDropdowns(ddContainer);
+          ddContainer.classList.add('open');
+        });
 
-      function renderSpeciesSuggestions(queryText) {
-        if (!speciesDdList || !speciesCustomDd) return;
-        const q = String(queryText || '').trim().toLowerCase();
-        if (!q) {
-          speciesCustomDd.classList.remove('open');
-          return;
-        }
-        const matches = GEN1_TO_5_SPECIES
-          .map((name, idx) => ({ name, dex: idx + 1 }))
-          .filter(item => item.name.toLowerCase().includes(q) || String(item.dex) === q)
-          .slice(0, 14);
-
-        if (!matches.length) {
-          speciesCustomDd.classList.remove('open');
-          return;
-        }
-
-        speciesDdList.innerHTML = matches.map(m => `
-          <button type="button" class="winter-dd-opt" data-dex="${m.dex}" data-name="${escapeAttr(m.name)}">
-            <span>${escapeAttr(m.name)}</span>
-            <span class="winter-dd-opt-tag">#${String(m.dex).padStart(3, '0')}</span>
-          </button>
-        `).join('');
-        closeAllCustomDropdowns(speciesCustomDd);
-        speciesCustomDd.classList.add('open');
+        listEl.addEventListener('click', e => {
+          const opt = e.target.closest('.winter-dd-opt');
+          if (!opt) return;
+          nameInput.value = opt.dataset.name;
+          dexInput.value = opt.dataset.dex;
+          ddContainer.classList.remove('open');
+        });
       }
 
-      logPokemonInput?.addEventListener('input', () => renderSpeciesSuggestions(logPokemonInput.value));
-      speciesDdList?.addEventListener('click', e => {
-        const opt = e.target.closest('.winter-dd-opt');
-        if (!opt) return;
-        logPokemonInput.value = opt.dataset.name;
-        logDexInput.value = opt.dataset.dex;
-        speciesCustomDd.classList.remove('open');
-      });
+      bindSpeciesAutocomplete($('logPokemonInput'), $('logDexInput'), $('speciesCustomDd'), $('speciesDdList'));
+      bindSpeciesAutocomplete($('scMonNameInput'), $('scDexInput'), $('scSpeciesCustomDd'), $('scSpeciesDdList'));
 
       /* ======================================================================
-         LOAD INITIAL DATA (Same /api/data + localStorage cascade as index.html)
+         LOAD INITIAL DATA
          ====================================================================== */
       let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
       try {
@@ -1830,6 +2393,24 @@
         const localBounties = localStorage.getItem('WINTER_BOUNTIES_OVERRIDE');
         if (localBounties) DATA.bounties = JSON.parse(localBounties);
       } catch (_) {}
+
+      if (!Array.isArray(DATA.showcases)) DATA.showcases = [];
+      const CATEGORY_DEMO_ENTRY = {
+        idx: '99',
+        member: 'Showcase Demo',
+        cats: ['all'],
+        profile: { joined: 'Dec 2026', rank: 'Hunter', favoriteShiny: 'Kabuto', outfit: 'Winter Coat', discord: 'WinterShowcase' },
+        shinies: [
+          { dex: 130, name: 'Gyarados', category: 'fishing' },
+          { dex: 448, name: 'Lucario', alpha: true },
+          { dex: 214, name: 'Heracross', category: 'honey' },
+          { dex: 115, name: 'Kangaskhan', category: 'safari' },
+          { dex: 140, name: 'Kabuto', category: 'fossil', fossilType: 'dome-fossil' }
+        ]
+      };
+      if (!DATA.showcases.some(s => String(s.member || '').toLowerCase() === 'showcase demo')) {
+        DATA.showcases.push(CATEGORY_DEMO_ENTRY);
+      }
 
       const THEMES = Array.isArray(DATA.themes) && DATA.themes.length ? DATA.themes : [
         { id: 'dark', label: 'Dark', swatch: '#222222', bg: 'none' },
@@ -1955,7 +2536,6 @@
           winterWars: wwSnapshot,
           winterWarsShinyLog: DATA.winterWarsShinyLog
         });
-        updateJsonPreviewBox();
       }
 
       function restoreWinterWarsState() {
@@ -1984,7 +2564,6 @@
 
       restoreWinterWarsState();
 
-      // Save automatically before tab closes or refreshes
       window.addEventListener('beforeunload', () => {
         try {
           const wwSnapshot = buildWinterWarsSnapshot();
@@ -1995,14 +2574,13 @@
       });
 
       /* ======================================================================
-         RADIAL DIAL & IM SLIDE-OUT DRAWER (1:1 Same Physics & Styling)
+         RADIAL DIAL & IM SLIDE-OUT DRAWER
          ====================================================================== */
       const ADMIN_DIAL_ITEMS = [
         { id: 'bounties', label: 'Bounties' },
         { id: 'shiny-log', label: 'Shiny Log' },
         { id: 'winter-wars', label: 'Winter Wars', default: true },
         { id: 'showcase', label: 'Showcase' },
-        { id: 'export', label: 'Data' }
       ];
 
       const adminPanes = Array.from(document.querySelectorAll('.admin-pane'));
@@ -2014,7 +2592,7 @@
           pane.classList.toggle('active', pane.dataset.adminPane === activeAdminTab);
         });
         if (activeAdminTab === 'winter-wars') requestAnimationFrame(initWinterWarsParticles);
-        if (activeAdminTab === 'export') updateJsonPreviewBox();
+        if (activeAdminTab === 'showcase') renderSingleShowcaseWorkspace();
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
@@ -2155,7 +2733,6 @@
         onSelect: nextTab => setAdminTab(nextTab)
       });
 
-      /* Secondary IM Slide-Out Drawer */
       const imDrawer = $('imDrawer');
       const imDrawerBackdrop = $('imDrawerBackdrop');
       const imDrawerClose = $('imDrawerClose');
@@ -2166,7 +2743,6 @@
         { id: 'shiny-log', idx: '02', title: 'Shiny Log', sub: 'Log catches & award points' },
         { id: 'bounties', idx: '03', title: 'Bounties', sub: 'Manage wanted targets' },
         { id: 'showcase', idx: '04', title: 'Showcase', sub: 'Update member shinies' },
-        { id: 'export', idx: '05', title: 'Data', sub: 'JSON & data.js export' },
         { id: 'portal', idx: '06', title: 'Portal', sub: 'Return to index.html', href: 'index.html' }
       ];
 
@@ -2554,10 +3130,13 @@
               <img class="admin-item-sprite" src="${getPrimarySpriteUrl(b.dex)}" data-dex="${b.dex}" alt="${escapeAttr(b.name)}" />
               <div>
                 <h3 class="admin-item-title">${escapeAttr(b.name)}</h3>
-                <div class="admin-item-sub">${escapeAttr(b.tier || `Bounty · ${idx + 1}`)} &middot; ${escapeAttr(b.reward)} &middot; ${escapeAttr(b.host || 'Default')}${b.featured ? ' &middot; Featured' : ''}</div>
+                <div class="admin-item-sub">${escapeAttr(b.tier || `Bounty · ${idx + 1}`)} &middot; Hosted by ${escapeAttr(b.host || 'Default')}${b.featured ? ' &middot; Featured' : ''}</div>
               </div>
             </div>
-            <button type="button" class="admin-del-btn" data-del-bounty="${idx}">&times;</button>
+            <div style="display:inline-flex;align-items:center;gap:14px;">
+              <span class="admin-bounty-reward-chip">${escapeAttr(b.reward)}</span>
+              <button type="button" class="admin-del-btn" data-del-bounty="${idx}" title="Remove Bounty">&times;</button>
+            </div>
           </div>
         `).join('');
         grid.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
@@ -2594,73 +3173,243 @@
       });
 
       /* ======================================================================
-         SHOWCASE & MONTHLY MANAGER
+         SINGLE-MEMBER FOCUSED SHINY SHOWCASE WORKSPACE + ALL ENCOUNTER CATEGORIES
          ====================================================================== */
-      function renderAdminShowcases() {
-        const grid = $('adminShowcasesGrid');
-        const memberListEl = $('memberDdList');
-        if (!grid) return;
+      let focusedShowcaseIdx = 0;
+
+      function deleteMemberFullyFromShowcase(memberIdx) {
         const list = Array.isArray(DATA.showcases) ? DATA.showcases : [];
-        if (memberListEl) {
-          const curMember = $('scMemberInput')?.value || '';
-          memberListEl.innerHTML = list.map(s => `
-            <button type="button" class="winter-dd-opt${s.member === curMember ? ' selected' : ''}" data-value="${escapeAttr(s.member)}" data-label="${escapeAttr(s.member)}">
-              <span>${escapeAttr(s.member)}</span>
-              <span class="winter-dd-opt-tag">${(s.shinies || []).length}</span>
-            </button>
-          `).join('');
+        const target = list[memberIdx];
+        if (!target) return;
+        const memberNameLower = String(target.member || '').trim().toLowerCase();
+        DATA.showcases.splice(memberIdx, 1);
+        if (Array.isArray(DATA.monthlyShowcase)) {
+          DATA.monthlyShowcase = DATA.monthlyShowcase.filter(
+            m => String(m.member || '').trim().toLowerCase() !== memberNameLower
+          );
         }
-        grid.innerHTML = list.map((s, sIdx) => `
-          <div class="admin-clean-row" style="align-items: flex-start;">
-            <div style="flex: 1 1 auto; min-width: 0;">
-              <div style="display:flex;align-items:baseline;gap:10px;">
-                <h3 class="admin-item-title">${escapeAttr(s.member)}</h3>
-                <span class="admin-item-sub">${(s.shinies || []).length}</span>
-              </div>
-              <div class="admin-mini-sprites">
-                ${(s.shinies || []).map((mon, mIdx) => `
-                  <span class="admin-mini-mon">
-                    <img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="${escapeAttr(mon.name)}" />
-                    <span>${escapeAttr(mon.name)}${mon.best ? ' ★' : ''}</span>
-                    <button type="button" class="admin-del-btn" data-sc-idx="${sIdx}" data-mon-idx="${mIdx}" title="Remove">&times;</button>
-                  </span>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        `).join('');
+        if (focusedShowcaseIdx >= DATA.showcases.length) {
+          focusedShowcaseIdx = Math.max(0, DATA.showcases.length - 1);
+        }
+        renderSingleShowcaseWorkspace();
+        persistAllChanges({ showcases: DATA.showcases, monthlyShowcase: DATA.monthlyShowcase });
       }
+
+      function getShinyCategories(mon) {
+        const cats = new Set();
+        if (!mon || typeof mon !== 'object') return cats;
+        const rawList = [];
+        if (Array.isArray(mon.categories)) rawList.push(...mon.categories);
+        if (Array.isArray(mon.tags)) rawList.push(...mon.tags);
+        if (mon.category) rawList.push(mon.category);
+        if (mon.method) rawList.push(mon.method);
+        if (mon.alpha || mon.isAlpha) cats.add('alpha');
+        if (mon.fishing || mon.superRod) cats.add('fishing');
+        if (mon.honey || mon.honeyTree) cats.add('honey');
+        if (mon.safari) cats.add('safari');
+        if (mon.fossil) cats.add('fossil');
+
+        rawList.forEach(val => {
+          const k = String(val || '').trim().toLowerCase();
+          if (!k) return;
+          if (k.includes('alpha')) cats.add('alpha');
+          if (k.includes('fish') || k.includes('rod')) cats.add('fishing');
+          if (k.includes('honey')) cats.add('honey');
+          if (k.includes('safari')) cats.add('safari');
+          if (k.includes('fossil')) cats.add('fossil');
+        });
+        return cats;
+      }
+
+      function resolveFossilLogoUrl(mon) {
+        const explicit = String(mon.fossilType || mon.fossilItem || '').trim().toLowerCase();
+        if (explicit) return `${ITEM_SPRITE_BASE}${explicit}.png`;
+        const byDex = FOSSIL_LOGO_BY_DEX[Number(mon.dex)];
+        return `${ITEM_SPRITE_BASE}${byDex || 'dome-fossil'}.png`;
+      }
+
+      function renderTileCategoryBadges(mon) {
+        const cats = getShinyCategories(mon);
+        if (!cats.size) return '';
+        const icons = [];
+        if (cats.has('fishing')) icons.push(`<img class="sc-cat-logo" src="${ITEM_SPRITE_BASE}super-rod.png" alt="Fishing" title="Fishing" />`);
+        if (cats.has('honey')) icons.push(`<img class="sc-cat-logo" src="${ITEM_SPRITE_BASE}honey.png" alt="Honey" title="Honey Tree" />`);
+        if (cats.has('safari')) icons.push(`<img class="sc-cat-logo" src="${SAFARI_GRASS_DATA_URI}" alt="Safari" title="Safari" />`);
+        if (cats.has('fossil')) icons.push(`<img class="sc-cat-logo" src="${resolveFossilLogoUrl(mon)}" alt="Fossil" title="Fossil" />`);
+        return icons.length ? `<span class="sc-cat-badges">${icons.join('')}</span>` : '';
+      }
+
+      const scAttrPills = $('scAttrPills');
+      const scFossilRow = $('scFossilRow');
+      const activeScAttrs = new Set(['monthly']);
+
+      scAttrPills?.addEventListener('click', e => {
+        const pill = e.target.closest('.sc-attr-pill');
+        if (!pill) return;
+        const attr = pill.dataset.attr;
+        if (!attr) return;
+        if (activeScAttrs.has(attr)) {
+          activeScAttrs.delete(attr);
+          pill.classList.remove('active');
+        } else {
+          activeScAttrs.add(attr);
+          pill.classList.add('active');
+        }
+        scFossilRow?.classList.toggle('visible', activeScAttrs.has('fossil'));
+      });
+
+      function renderSingleShowcaseWorkspace() {
+        const list = Array.isArray(DATA.showcases) ? DATA.showcases : [];
+        const rightNamesEl = $('scRightNamesList');
+        const rosterCountEl = $('scRosterCount');
+        const activeTitleEl = $('scActiveMemberTitle');
+        const memberInputEl = $('scMemberNewInput');
+        const grid = $('scSingleMemberGrid');
+        const metaEl = $('scFocusedMemberMeta');
+        if (!grid) return;
+
+        if (rosterCountEl) rosterCountEl.textContent = String(list.length);
+
+        if (rightNamesEl) {
+          if (!list.length) {
+            rightNamesEl.innerHTML = `<div class="ww-shiny-log-empty" style="text-align:center;">Empty</div>`;
+          } else {
+            rightNamesEl.innerHTML = list.map((s, idx) => {
+              const count = Array.isArray(s.shinies) ? s.shinies.length : 0;
+              const isSelected = idx === focusedShowcaseIdx;
+              return `
+                <div class="sc-roster-item${isSelected ? ' active' : ''}" data-select-member="${idx}">
+                  <button type="button" class="sc-roster-name-btn" data-select-member="${idx}">
+                    <span class="sc-roster-name">${escapeAttr(s.member)}</span>
+                    <span class="sc-roster-badge">${count}</span>
+                  </button>
+                  <button type="button" class="sc-roster-del-btn" data-delete-member-full="${idx}" title="Delete ${escapeAttr(s.member)} fully from showcase">&times;</button>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        if (!list.length) {
+          if (activeTitleEl) activeTitleEl.textContent = 'No Members';
+          grid.innerHTML = `<div class="ww-shiny-log-empty" style="text-align:center;grid-column:1/-1;">No showcase members yet</div>`;
+          if (metaEl) metaEl.textContent = '0 Shinies · 0 / 0';
+          return;
+        }
+
+        if (focusedShowcaseIdx < 0) focusedShowcaseIdx = list.length - 1;
+        if (focusedShowcaseIdx >= list.length) focusedShowcaseIdx = 0;
+
+        const current = list[focusedShowcaseIdx];
+        if (activeTitleEl) activeTitleEl.textContent = current.member;
+        if (memberInputEl && document.activeElement !== memberInputEl) {
+          memberInputEl.value = current.member;
+        }
+
+        const shinies = Array.isArray(current.shinies) ? current.shinies : [];
+        if (metaEl) {
+          metaEl.textContent = `${shinies.length} ${shinies.length === 1 ? 'Shiny' : 'Shinies'} · ${focusedShowcaseIdx + 1} / ${list.length}`;
+        }
+
+        if (!shinies.length) {
+          grid.innerHTML = `<div class="ww-shiny-log-empty" style="text-align:center;grid-column:1/-1;">No shinies in ${escapeAttr(current.member)}'s showcase yet</div>`;
+          return;
+        }
+
+        grid.innerHTML = shinies.map((mon, mIdx) => {
+          const cats = getShinyCategories(mon);
+          const isAlpha = cats.has('alpha');
+          return `
+            <div class="sc-mon-tile${isAlpha ? ' is-alpha' : ''}">
+              <div class="sc-mon-actions">
+                <button type="button" class="sc-tile-btn${mon.secret_shiny ? ' is-secret' : ''}" data-toggle-secret="${mIdx}" title="Toggle Secret Shiny">${mon.secret_shiny ? '✦' : '✧'}</button>
+                <button type="button" class="sc-tile-btn del" data-del-mon="${mIdx}" title="Remove">&times;</button>
+              </div>
+              <div class="sc-mon-sprite-box">
+                <img class="sc-mon-img" src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="${escapeAttr(mon.name)}" />
+                ${renderTileCategoryBadges(mon)}
+              </div>
+              <span class="sc-mon-name">${escapeAttr(mon.name)}</span>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('img.sc-mon-img[data-dex]').forEach(upgradeSpriteToAnim);
+      }
+
+      $('scRightNamesList')?.addEventListener('click', e => {
+        const delMemberBtn = e.target.closest('[data-delete-member-full]');
+        if (delMemberBtn) {
+          e.stopPropagation();
+          deleteMemberFullyFromShowcase(Number(delMemberBtn.dataset.deleteMemberFull));
+          return;
+        }
+        const selectEl = e.target.closest('[data-select-member]');
+        if (selectEl) {
+          focusedShowcaseIdx = Number(selectEl.dataset.selectMember);
+          renderSingleShowcaseWorkspace();
+        }
+      });
+
+      $('scPrevMemberBtn')?.addEventListener('click', () => {
+        if (!DATA.showcases.length) return;
+        focusedShowcaseIdx = (focusedShowcaseIdx - 1 + DATA.showcases.length) % DATA.showcases.length;
+        renderSingleShowcaseWorkspace();
+      });
+
+      $('scNextMemberBtn')?.addEventListener('click', () => {
+        if (!DATA.showcases.length) return;
+        focusedShowcaseIdx = (focusedShowcaseIdx + 1) % DATA.showcases.length;
+        renderSingleShowcaseWorkspace();
+      });
 
       $('addShowcaseShinyForm').addEventListener('submit', e => {
         e.preventDefault();
-        const memberName = $('scMemberInput').value.trim();
+        const typedMember = $('scMemberNewInput')?.value.trim() || '';
+        const currentMemberObj = DATA.showcases[focusedShowcaseIdx];
+        const memberName = typedMember || currentMemberObj?.member || '';
         let dex = Number($('scDexInput').value);
         let name = $('scMonNameInput').value.trim();
+
         if (!name && dex > 0 && DEX_TO_NAME.has(dex)) name = DEX_TO_NAME.get(dex);
         else if (!dex && name && NAME_TO_DEX.has(normalizeSpeciesKey(name))) dex = NAME_TO_DEX.get(normalizeSpeciesKey(name));
 
-        const best = $('scBestInput').checked;
-        const alsoMonthly = $('scAlsoMonthlyInput').checked;
-        if (!memberName) {
-          $('memberCustomDd')?.querySelector('.winter-dd-trigger')?.click();
-          return;
-        }
-        if (!dex || !name) return;
+        if (!memberName || !dex || !name) return;
 
-        let memberObj = DATA.showcases.find(s => String(s.member).trim().toLowerCase() === memberName.toLowerCase());
-        if (!memberObj) {
-          memberObj = {
+        let targetIdx = DATA.showcases.findIndex(s => String(s.member).trim().toLowerCase() === memberName.toLowerCase());
+        if (targetIdx === -1) {
+          DATA.showcases.push({
             idx: String(DATA.showcases.length + 1).padStart(2, '0'),
             member: memberName,
             cats: ['all'],
             profile: { rank: 'Member', joined: '2026' },
             shinies: []
-          };
-          DATA.showcases.push(memberObj);
+          });
+          targetIdx = DATA.showcases.length - 1;
         }
-        memberObj.shinies.push({ dex, name, ...(best ? { best: true } : {}) });
+        focusedShowcaseIdx = targetIdx;
 
-        if (alsoMonthly) {
+        const categories = [];
+        if (activeScAttrs.has('fishing')) categories.push('fishing');
+        if (activeScAttrs.has('honey')) categories.push('honey');
+        if (activeScAttrs.has('safari')) categories.push('safari');
+        if (activeScAttrs.has('fossil')) categories.push('fossil');
+
+        const fossilType = activeScAttrs.has('fossil') ? ($('scFossilTypeInput')?.value || '').trim() : '';
+
+        const newShinyEntry = {
+          dex,
+          name,
+          ...(activeScAttrs.has('alpha') ? { alpha: true } : {}),
+          ...(activeScAttrs.has('secret_shiny') ? { secret_shiny: true } : {}),
+          ...(categories.length === 1 ? { category: categories[0] } : {}),
+          ...(categories.length > 1 ? { categories } : {}),
+          ...(fossilType ? { fossilType } : {})
+        };
+
+        DATA.showcases[targetIdx].shinies.push(newShinyEntry);
+
+        if (activeScAttrs.has('monthly')) {
           let mEntry = DATA.monthlyShowcase.find(m => String(m.member).trim().toLowerCase() === memberName.toLowerCase());
           if (!mEntry) {
             mEntry = { member: memberName, shinies: [] };
@@ -2671,96 +3420,35 @@
 
         $('scDexInput').value = '';
         $('scMonNameInput').value = '';
-        $('scBestInput').checked = false;
-        renderAdminShowcases();
+        renderSingleShowcaseWorkspace();
         persistAllChanges({ showcases: DATA.showcases, monthlyShowcase: DATA.monthlyShowcase });
       });
 
-      $('adminShowcasesGrid').addEventListener('click', e => {
-        const btn = e.target.closest('[data-sc-idx]');
-        if (!btn) return;
-        const sIdx = Number(btn.dataset.scIdx);
-        const mIdx = Number(btn.dataset.monIdx);
-        if (DATA.showcases[sIdx]?.shinies) {
-          DATA.showcases[sIdx].shinies.splice(mIdx, 1);
-          renderAdminShowcases();
+      $('scSingleMemberGrid')?.addEventListener('click', e => {
+        const current = DATA.showcases[focusedShowcaseIdx];
+        if (!current || !Array.isArray(current.shinies)) return;
+
+        const secretBtn = e.target.closest('[data-toggle-secret]');
+        if (secretBtn) {
+          const mIdx = Number(secretBtn.dataset.toggleSecret);
+          const mon = current.shinies[mIdx];
+          if (mon) {
+            if (mon.secret_shiny) delete mon.secret_shiny;
+            else mon.secret_shiny = true;
+            renderSingleShowcaseWorkspace();
+            persistAllChanges({ showcases: DATA.showcases });
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-del-mon]');
+        if (delBtn) {
+          const mIdx = Number(delBtn.dataset.delMon);
+          current.shinies.splice(mIdx, 1);
+          renderSingleShowcaseWorkspace();
           persistAllChanges({ showcases: DATA.showcases });
         }
       });
-
-      /* ======================================================================
-         JSON BACKUP, EXPORT & LIVE CROSS-TAB LISTENER
-         ====================================================================== */
-      function updateJsonPreviewBox() {
-        const ta = $('adminJsonTextarea');
-        if (!ta) return;
-        ta.value = JSON.stringify({
-          winterWars: DATA.winterWars,
-          winterWarsShinyLog: DATA.winterWarsShinyLog,
-          bounties: DATA.bounties,
-          monthlyShowcase: DATA.monthlyShowcase,
-          showcases: DATA.showcases
-        }, null, 2);
-      }
-
-      $('adminApplyJsonBtn').addEventListener('click', () => {
-        try {
-          const parsed = JSON.parse($('adminJsonTextarea').value);
-          if (parsed && typeof parsed === 'object') {
-            DATA = { ...DATA, ...parsed };
-            if (parsed.winterWars) {
-              localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(parsed.winterWars));
-              restoreWinterWarsState();
-            }
-            renderWinterWarsAdminBoard();
-            renderAdminBounties();
-            renderAdminShowcases();
-            persistAllChanges(parsed);
-          }
-        } catch (err) {
-          alert('Invalid JSON: ' + err.message);
-        }
-      });
-
-      $('adminCopyJsonBtn').addEventListener('click', () => {
-        navigator.clipboard?.writeText($('adminJsonTextarea').value);
-        setSyncStatus('Copied', true);
-      });
-
-      $('adminDownloadDataJsBtn').addEventListener('click', () => {
-        const blob = new Blob([`window.WINTER_DATA = ${JSON.stringify(DATA, null, 2)};\n`], { type: 'application/javascript' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'data.js';
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      $('adminClearLocalBtn').addEventListener('click', () => {
-        localStorage.removeItem(WW_STORAGE_KEY);
-        localStorage.removeItem('WINTER_DATA_OVERRIDE');
-        localStorage.removeItem('WINTER_BOUNTIES_OVERRIDE');
-        window.location.reload();
-      });
-
-      if (syncChannel) {
-        syncChannel.addEventListener('message', e => {
-          const msg = e.data;
-          if (!msg || msg.source === TAB_INSTANCE_ID) return;
-          if (msg.type === 'WW_STATE_UPDATED' && msg.payload) {
-            localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(msg.payload));
-            restoreWinterWarsState();
-            renderWinterWarsAdminBoard();
-          } else if (msg.type === 'DATA_UPDATED' && msg.payload?.data) {
-            DATA = { ...DATA, ...msg.payload.data };
-            restoreWinterWarsState();
-            renderWinterWarsAdminBoard();
-            renderAdminBounties();
-            renderAdminShowcases();
-          }
-        });
-      }
 
       /* ======================================================================
          THEME SWITCHER, GMT CLOCK, SNOW & TEAM PARTICLE CANVASES
@@ -2825,7 +3513,6 @@
       updateClock();
       setInterval(updateClock, 1000);
 
-      /* Ambient Snow & Team Column Particles (White for Fih, Blue for Soak) */
       const snowCanvas = $('snowCanvas');
       const snowCtx = snowCanvas.getContext('2d', { alpha: true });
       const wwFireCanvas = $('wwFireCanvas');
@@ -2959,8 +3646,7 @@
 
       renderWinterWarsAdminBoard();
       renderAdminBounties();
-      renderAdminShowcases();
-      updateJsonPreviewBox();
+      renderSingleShowcaseWorkspace();
       initSnowAndParticles();
       window.addEventListener('resize', initSnowAndParticles, { passive: true });
       requestAnimationFrame(tick);
