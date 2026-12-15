@@ -1343,68 +1343,216 @@
       }
     }
 
+    /* ==========================================================================
+       BORDERLESS MODERN DRAG-TO-ARRANGE WORKSPACES (Showcase · Bounties · Roaster)
+       ========================================================================== */
     .sc-layout-split {
-      width: min(100%, 960px);
+      width: min(100%, 1180px);
       margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 210px;
-      gap: 32px;
+      grid-template-columns: minmax(0, 1fr) 248px;
+      gap: 44px;
       align-items: start;
+    }
+
+    .sc-workspace {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px 4px 32px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    .sc-workspace .admin-form-strip {
+      width: 100%;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
     }
 
     .sc-active-member-heading {
       font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
       font-weight: 600;
-      font-size: clamp(1.25rem, 2vw, 1.62rem);
-      letter-spacing: 0.08em;
+      font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+      letter-spacing: 0.1em;
       color: var(--ink, #ffffff);
       text-align: center;
+      text-shadow: 0 0 22px rgba(184, 242, 255, 0.24);
+    }
+
+    .sc-single-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 24px 18px;
+      padding-top: 10px;
+      min-height: 260px;
+    }
+
+    .sc-mon-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 10px 14px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--ink, #ffffff) 4.5%, transparent) 0%, transparent 72%);
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.24s ease;
+    }
+
+    .sc-mon-tile:hover {
+      transform: translateY(-4px) scale(1.03);
+      background: radial-gradient(circle at 50% 42%, rgba(139, 224, 255, 0.12) 0%, transparent 74%);
+    }
+
+    .sc-mon-tile.is-alpha {
+      background: radial-gradient(circle at 50% 42%, rgba(255, 75, 95, 0.12) 0%, transparent 74%);
+    }
+
+    .sc-mon-tile.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+      transform: scale(0.95);
+    }
+
+    .sc-mon-tile.drag-over-slot {
+      transform: scale(1.06);
+      background: radial-gradient(circle at 50% 42%, rgba(139, 224, 255, 0.24) 0%, transparent 76%);
+    }
+
+    .sc-mon-sprite-box {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .sc-mon-sprite-box img.sc-mon-img {
+      max-width: 64px;
+      max-height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sc-mon-tile:hover .sc-mon-sprite-box img.sc-mon-img {
+      transform: scale(1.1);
+    }
+
+    .sc-cat-badges {
+      position: absolute;
+      bottom: -4px;
+      right: -8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .sc-cat-logo {
+      width: 17px;
+      height: 17px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    }
+
+    .sc-mon-name {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      color: var(--ink, #ffffff);
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sc-mon-dex-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.63rem;
+      letter-spacing: 0.08em;
+      color: var(--ink, #ffffff);
+      opacity: 0.42;
+      margin-top: 2px;
+    }
+
+    .sc-mon-actions {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .sc-mon-tile:hover .sc-mon-actions {
+      opacity: 1;
+    }
+
+    .sc-tile-btn.is-secret {
+      opacity: 1;
+      color: #ffe885;
+      text-shadow: 0 0 8px rgba(255, 224, 102, 0.6);
     }
 
     .sc-roster-rail {
       position: sticky;
       top: 96px;
-      background: transparent;
-      padding: 4px 0 4px 16px;
-      border-left: 1px dashed color-mix(in srgb, var(--ink, #ffffff) 11%, transparent);
+      padding: 8px 0;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
     }
 
     .sc-roster-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid color-mix(in srgb, var(--ink, #ffffff) 9%, transparent);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: none;
     }
 
     .sc-roster-title {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.64rem;
+      font-size: 0.68rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--ink, #ffffff);
-      opacity: 0.68;
+      opacity: 0.65;
     }
 
     .sc-roster-count {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.64rem;
-      letter-spacing: 0.12em;
-      color: var(--ink, #ffffff);
-      opacity: 0.45;
+      font-size: 0.68rem;
+      color: #8be0ff;
+      opacity: 0.85;
     }
 
     .sc-roster-list {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      max-height: 460px;
+      gap: 4px;
+      max-height: 62vh;
       overflow-y: auto;
-      scrollbar-width: none;
+      padding-right: 2px;
     }
 
     .sc-roster-list::-webkit-scrollbar {
+      width: 0;
       display: none;
     }
 
@@ -1412,73 +1560,74 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      border-radius: 4px;
-      transition: background-color 0.18s ease;
+      gap: 6px;
+      border-radius: 10px;
+      background: transparent;
+      border: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
     }
 
     .sc-roster-item:hover {
-      background: color-mix(in srgb, var(--ink, #ffffff) 4%, transparent);
+      background: color-mix(in srgb, var(--ink, #ffffff) 5%, transparent);
     }
 
     .sc-roster-item.active {
-      background: color-mix(in srgb, var(--ink, #ffffff) 8%, transparent);
+      background: rgba(139, 224, 255, 0.12);
     }
 
     .sc-roster-name-btn {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 6px 6px;
-      border: none;
+      gap: 8px;
+      padding: 8px 10px;
       background: transparent;
+      border: none;
       color: var(--ink, #ffffff);
+      opacity: 0.72;
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 500;
       text-align: left;
       cursor: pointer;
-      opacity: 0.72;
-      transition: opacity 0.18s ease;
+      transition: opacity 0.18s ease, color 0.18s ease;
     }
 
     .sc-roster-item.active .sc-roster-name-btn,
     .sc-roster-name-btn:hover {
       opacity: 1;
+      color: #ffffff;
     }
 
     .sc-roster-name {
-      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .sc-roster-badge {
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.62rem;
-      opacity: 0.5;
+      font-size: 0.65rem;
+      opacity: 0.55;
       flex-shrink: 0;
     }
 
     .sc-roster-del-btn {
-      border: none;
+      padding: 6px 9px;
       background: transparent;
+      border: none;
       color: var(--ink, #ffffff);
-      opacity: 0.28;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.78rem;
+      opacity: 0;
+      font-size: 0.95rem;
       line-height: 1;
-      padding: 4px 5px;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: opacity 0.16s ease, color 0.16s ease;
+      transition: opacity 0.18s ease, color 0.18s ease;
     }
 
     .sc-roster-item:hover .sc-roster-del-btn {
-      opacity: 0.65;
+      opacity: 0.55;
     }
 
     .sc-roster-del-btn:hover {
@@ -1486,57 +1635,282 @@
       color: #fca5a5;
     }
 
-    .sc-mon-tile {
-      background: transparent !important;
-      border: none !important;
+    /* ==========================================================================
+       BORDERLESS BOUNTIES STREAM (Drag-to-Reorder)
+       ========================================================================== */
+    .bounties-aesthetic-grid {
+      width: min(100%, 880px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .sc-mon-tile:hover {
-      background: transparent !important;
-    }
-
-    .sc-tile-btn.is-secret {
-      color: #bceaff;
-      opacity: 1;
-    }
-
-    .admin-clean-row {
+    .bounty-glass-card {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 18px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 38%, transparent) 0%, color-mix(in srgb, var(--bg) 46%, transparent) 100%);
-      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-      transition: transform 0.24s var(--ease), border-color 0.24s ease, background-color 0.24s ease;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: transparent;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.24s ease, opacity 0.22s ease;
     }
 
-    .admin-clean-row:hover {
-      transform: translateY(-2px);
-      border-color: color-mix(in srgb, var(--ink) 20%, rgba(139, 224, 255, 0.35));
-      background: color-mix(in srgb, var(--surface) 56%, transparent);
+    .bounty-glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 11%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 4%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    .bounty-glass-card:hover {
+      transform: translateX(4px);
+    }
+
+    .bounty-glass-card:hover::before {
+      opacity: 1;
+    }
+
+    .bounty-glass-card.is-featured::before {
+      background: linear-gradient(90deg, rgba(255, 215, 110, 0.14) 0%, rgba(255, 215, 110, 0.04) 60%, transparent 100%);
+      opacity: 0.78;
+    }
+
+    .bounty-glass-card.dragging {
+      opacity: 0.4;
+      cursor: grabbing;
+    }
+
+    .bounty-glass-card.drag-over-slot {
+      transform: translateX(8px) scale(1.01);
+      background: color-mix(in srgb, var(--ink, #ffffff) 6%, transparent);
+    }
+
+    .bounty-tier-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink, #ffffff);
+      opacity: 0.56;
+    }
+
+    .bounty-featured-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffe885;
+      background: rgba(255, 215, 110, 0.12);
+      border: none;
+    }
+
+    .bounty-sprite-orb {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent !important;
+      border: none !important;
+      flex-shrink: 0;
+    }
+
+    .bounty-sprite-orb img {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      image-rendering: pixelated;
     }
 
     .admin-bounty-reward-chip {
       font-family: "IM Fell Double Pica", Georgia, serif;
-      font-size: 0.96rem;
+      font-size: 1.06rem;
       letter-spacing: 0.04em;
-      color: var(--ink, #ffffff);
-      text-shadow: 0 0 12px rgba(184, 242, 255, 0.25);
+      color: #e6f7ff;
+      text-shadow: 0 0 14px rgba(139, 224, 255, 0.34);
       white-space: nowrap;
     }
 
-    @media (max-width: 960px) {
+    /* ==========================================================================
+       BORDERLESS ACTIVE ROASTER TIERS (Drag Across Ranks & Reorder Within Ranks)
+       ========================================================================== */
+    .roaster-aesthetic-wrap {
+      width: min(100%, 980px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .roaster-rank-card {
+      padding: 12px 14px 16px;
+      border-radius: 16px;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      transition: background-color 0.26s ease, transform 0.26s ease;
+    }
+
+    .roaster-rank-card.drag-over {
+      background: radial-gradient(ellipse at 50% 50%, rgba(139, 224, 255, 0.08) 0%, transparent 78%) !important;
+    }
+
+    .roaster-rank-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: none !important;
+    }
+
+    .roaster-rank-head::before,
+    .roaster-rank-head::after {
+      content: "";
+      width: 38px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.26), transparent);
+    }
+
+    .roaster-rank-title {
+      font-family: "SackersGothicLocal", "Cinzel", Georgia, serif;
+      font-weight: 500;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(196, 232, 255, 0.76);
+    }
+
+    .roaster-rank-card.rank-chairman .roaster-rank-title {
+      color: #ffea96;
+      text-shadow: 0 0 14px rgba(255, 215, 110, 0.35);
+    }
+
+    .roaster-rank-card.rank-vice .roaster-rank-title {
+      color: #8be0ff;
+      text-shadow: 0 0 14px rgba(92, 200, 255, 0.35);
+    }
+
+    .roaster-members-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px 14px;
+      min-height: 44px;
+    }
+
+    .roaster-member-pill {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4%, transparent);
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background-color 0.22s ease;
+    }
+
+    .roaster-member-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent) 0%,
+        color-mix(in srgb, var(--ink, #f4f9ff) 6%, transparent) 55%,
+        transparent 100%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    .roaster-members-grid:hover .roaster-member-pill {
+      opacity: 0.55;
+    }
+
+    .roaster-members-grid .roaster-member-pill:hover {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .roaster-members-grid .roaster-member-pill:hover::before {
+      opacity: 1;
+    }
+
+    .roaster-member-pill.dragging {
+      opacity: 0.38 !important;
+      cursor: grabbing;
+      transform: scale(0.95);
+    }
+
+    .roaster-member-pill.drag-over-slot {
+      transform: translateY(-2px) scale(1.05);
+      background: rgba(139, 224, 255, 0.16);
+    }
+
+    .roaster-member-name {
+      position: relative;
+      z-index: 1;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 500;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      color: var(--ink, #ffffff);
+      white-space: nowrap;
+    }
+
+    .roaster-drag-grip {
+      position: relative;
+      z-index: 1;
+      font-size: 0.72rem;
+      opacity: 0.32;
+      letter-spacing: -1px;
+    }
+
+    .roaster-member-pill:hover .roaster-drag-grip,
+    .bounty-glass-card:hover .roaster-drag-grip {
+      opacity: 0.72;
+    }
+
+    @media (max-width: 1040px) {
       .sc-layout-split {
         grid-template-columns: 1fr;
       }
       .sc-roster-rail {
         position: static;
-        border-left: none;
-        border-top: 1px dashed color-mix(in srgb, var(--ink, #ffffff) 11%, transparent);
-        padding: 16px 0 0;
+        padding: 18px 16px;
       }
     }
 
@@ -1862,7 +2236,7 @@
         </form>
       </div>
 
-      <div class="admin-clean-list" id="adminBountiesGrid"></div>
+      <div class="bounties-aesthetic-grid" id="adminBountiesGrid"></div>
     </section>
 
     <!-- PANE 4: SHINY SHOWCASE (Single Member Focused Workspace + All Encounter Categories) -->
@@ -2030,7 +2404,7 @@
         <button type="button" class="admin-log-clear-btn" id="clearAllRoasterBtn">Clear All</button>
       </div>
 
-      <div class="admin-clean-list" id="adminRoasterRanksContainer"></div>
+      <div class="roaster-aesthetic-wrap" id="adminRoasterRanksContainer"></div>
     </section>
 
   </main>
@@ -3226,8 +3600,10 @@
       });
 
       /* ======================================================================
-         BOUNTIES MANAGER
+         BOUNTIES MANAGER (Borderless Open Rows + Drag-to-Reorder)
          ====================================================================== */
+      let draggedBountyIdx = null;
+
       function renderAdminBounties() {
         const grid = $('adminBountiesGrid');
         if (!grid) return;
@@ -3237,15 +3613,22 @@
           return;
         }
         grid.innerHTML = list.map((b, idx) => `
-          <div class="admin-clean-row">
-            <div class="admin-clean-row-left">
-              <img class="admin-item-sprite" src="${getPrimarySpriteUrl(b.dex)}" data-dex="${b.dex}" alt="${escapeAttr(b.name)}" />
-              <div>
-                <h3 class="admin-item-title">${escapeAttr(b.name)}</h3>
-                <div class="admin-item-sub">${escapeAttr(b.tier || `Bounty · ${idx + 1}`)} &middot; Hosted by ${escapeAttr(b.host || 'Default')}${b.featured ? ' &middot; Featured' : ''}</div>
+          <div class="bounty-glass-card${b.featured ? ' is-featured' : ''}" draggable="true" data-bounty-idx="${idx}">
+            <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+              <span class="roaster-drag-grip" aria-hidden="true">&#8942;&#8942;</span>
+              <div class="bounty-sprite-orb">
+                <img src="${getPrimarySpriteUrl(b.dex)}" data-dex="${b.dex}" alt="${escapeAttr(b.name)}" />
+              </div>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="bounty-tier-tag">${escapeAttr(b.tier || `Bounty · ${idx + 1}`)}</span>
+                  ${b.featured ? '<span class="bounty-featured-pill">Featured</span>' : ''}
+                </div>
+                <h3 class="admin-item-title" style="margin-top:3px;">${escapeAttr(b.name)}</h3>
+                <div class="admin-item-sub" style="margin-top:2px;">#${String(b.dex || 0).padStart(3, '0')} &middot; Host: ${escapeAttr(b.host || 'Default')}</div>
               </div>
             </div>
-            <div style="display:inline-flex;align-items:center;gap:14px;">
+            <div style="display:inline-flex;align-items:center;gap:14px;flex-shrink:0;">
               <span class="admin-bounty-reward-chip">${escapeAttr(b.reward)}</span>
               <button type="button" class="admin-del-btn" data-del-bounty="${idx}" title="Remove Bounty">&times;</button>
             </div>
@@ -3284,10 +3667,47 @@
         persistAllChanges({ bounties: DATA.bounties });
       });
 
+      $('adminBountiesGrid').addEventListener('dragstart', e => {
+        const row = e.target.closest('[data-bounty-idx]');
+        if (!row) return;
+        draggedBountyIdx = Number(row.dataset.bountyIdx);
+        row.classList.add('dragging');
+      });
+
+      $('adminBountiesGrid').addEventListener('dragend', () => {
+        draggedBountyIdx = null;
+        $('adminBountiesGrid').querySelectorAll('.bounty-glass-card').forEach(el => {
+          el.classList.remove('dragging', 'drag-over-slot');
+        });
+      });
+
+      $('adminBountiesGrid').addEventListener('dragover', e => {
+        e.preventDefault();
+        const targetRow = e.target.closest('[data-bounty-idx]');
+        $('adminBountiesGrid').querySelectorAll('.bounty-glass-card').forEach(el => el.classList.remove('drag-over-slot'));
+        if (targetRow && Number(targetRow.dataset.bountyIdx) !== draggedBountyIdx) {
+          targetRow.classList.add('drag-over-slot');
+        }
+      });
+
+      $('adminBountiesGrid').addEventListener('drop', e => {
+        e.preventDefault();
+        const targetRow = e.target.closest('[data-bounty-idx]');
+        if (!targetRow || draggedBountyIdx === null) return;
+        const toIdx = Number(targetRow.dataset.bountyIdx);
+        if (draggedBountyIdx !== toIdx && Array.isArray(DATA.bounties)) {
+          const [moved] = DATA.bounties.splice(draggedBountyIdx, 1);
+          DATA.bounties.splice(toIdx, 0, moved);
+          renderAdminBounties();
+          persistAllChanges({ bounties: DATA.bounties });
+        }
+      });
+
       /* ======================================================================
-         SINGLE-MEMBER FOCUSED SHINY SHOWCASE WORKSPACE + ALL ENCOUNTER CATEGORIES
+         SINGLE-MEMBER FOCUSED SHINY SHOWCASE WORKSPACE (Borderless + Drag-to-Arrange)
          ====================================================================== */
       let focusedShowcaseIdx = 0;
+      let draggedShowcaseMonIdx = null;
 
       function deleteMemberFullyFromShowcase(memberIdx) {
         const list = Array.isArray(DATA.showcases) ? DATA.showcases : [];
@@ -3432,7 +3852,7 @@
           const cats = getShinyCategories(mon);
           const isAlpha = cats.has('alpha');
           return `
-            <div class="sc-mon-tile${isAlpha ? ' is-alpha' : ''}">
+            <div class="sc-mon-tile${isAlpha ? ' is-alpha' : ''}" draggable="true" data-mon-idx="${mIdx}">
               <div class="sc-mon-actions">
                 <button type="button" class="sc-tile-btn${mon.secret_shiny ? ' is-secret' : ''}" data-toggle-secret="${mIdx}" title="Toggle Secret Shiny">${mon.secret_shiny ? '✦' : '✧'}</button>
                 <button type="button" class="sc-tile-btn del" data-del-mon="${mIdx}" title="Remove">&times;</button>
@@ -3442,6 +3862,7 @@
                 ${renderTileCategoryBadges(mon)}
               </div>
               <span class="sc-mon-name">${escapeAttr(mon.name)}</span>
+              <span class="sc-mon-dex-sub">#${String(mon.dex || 0).padStart(3, '0')}</span>
             </div>
           `;
         }).join('');
@@ -3562,6 +3983,43 @@
         }
       });
 
+      $('scSingleMemberGrid')?.addEventListener('dragstart', e => {
+        const tile = e.target.closest('[data-mon-idx]');
+        if (!tile) return;
+        draggedShowcaseMonIdx = Number(tile.dataset.monIdx);
+        tile.classList.add('dragging');
+      });
+
+      $('scSingleMemberGrid')?.addEventListener('dragend', () => {
+        draggedShowcaseMonIdx = null;
+        $('scSingleMemberGrid')?.querySelectorAll('.sc-mon-tile').forEach(el => {
+          el.classList.remove('dragging', 'drag-over-slot');
+        });
+      });
+
+      $('scSingleMemberGrid')?.addEventListener('dragover', e => {
+        e.preventDefault();
+        const tile = e.target.closest('[data-mon-idx]');
+        $('scSingleMemberGrid')?.querySelectorAll('.sc-mon-tile').forEach(el => el.classList.remove('drag-over-slot'));
+        if (tile && Number(tile.dataset.monIdx) !== draggedShowcaseMonIdx) {
+          tile.classList.add('drag-over-slot');
+        }
+      });
+
+      $('scSingleMemberGrid')?.addEventListener('drop', e => {
+        e.preventDefault();
+        const tile = e.target.closest('[data-mon-idx]');
+        const current = DATA.showcases[focusedShowcaseIdx];
+        if (!tile || !current || !Array.isArray(current.shinies) || draggedShowcaseMonIdx === null) return;
+        const toIdx = Number(tile.dataset.monIdx);
+        if (draggedShowcaseMonIdx !== toIdx) {
+          const [moved] = current.shinies.splice(draggedShowcaseMonIdx, 1);
+          current.shinies.splice(toIdx, 0, moved);
+          renderSingleShowcaseWorkspace();
+          persistAllChanges({ showcases: DATA.showcases });
+        }
+      });
+
       $('clearAllShowcasesBtn')?.addEventListener('click', () => {
         DATA.showcases = [];
         focusedShowcaseIdx = 0;
@@ -3570,7 +4028,7 @@
       });
 
       /* ======================================================================
-         ACTIVE ROASTER MANAGER (Chairman, Vice Chairman, Frost Council, Winter Guard, Winter)
+         ACTIVE ROASTER MANAGER (Borderless Pills + Drag Across Ranks & Reorder)
          ====================================================================== */
       const ROASTER_RANKS = [
         'Chairman',
@@ -3580,6 +4038,7 @@
         'Winter'
       ];
       const roasterRankDdCtrl = setupCustomDropdown($('roasterRankCustomDd'));
+      let draggedRoasterIdx = null;
 
       function normalizeRoasterRank(rankRaw) {
         const low = String(rankRaw || '').trim().toLowerCase();
@@ -3602,31 +4061,32 @@
           totalEl.textContent = `${roster.length} ${roster.length === 1 ? 'Member' : 'Members'}`;
         }
 
+        const rankAccentClass = rank => {
+          if (rank === 'Chairman') return ' rank-chairman';
+          if (rank === 'Vice Chairman') return ' rank-vice';
+          return '';
+        };
+
         container.innerHTML = ROASTER_RANKS.map(rankName => {
           const membersInRank = roster
             .map((m, idx) => ({ ...m, idx, normRank: normalizeRoasterRank(m.rank) }))
             .filter(m => m.normRank === rankName);
 
           return `
-            <div style="margin-bottom: 26px;">
-              <div class="admin-log-col-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <span>${escapeAttr(rankName)}</span>
-                <span class="admin-label">${membersInRank.length}</span>
+            <section class="roaster-rank-card${rankAccentClass(rankName)}" data-drop-rank="${escapeAttr(rankName)}">
+              <div class="roaster-rank-head">
+                <span class="roaster-rank-title">${escapeAttr(rankName)}</span>
               </div>
-              ${membersInRank.length ? membersInRank.map(m => `
-                <div class="admin-clean-row" style="padding:10px 14px;margin-bottom:8px;">
-                  <div class="admin-clean-row-left">
-                    <h3 class="admin-item-title">${escapeAttr(m.name)}</h3>
-                  </div>
-                  <div style="display:inline-flex;align-items:center;gap:12px;">
-                    <select class="admin-input" data-change-roaster-rank="${m.idx}" style="width:auto;padding:3px 6px;font-family:'JetBrains Mono',monospace;font-size:0.72rem;background:var(--bg,#161616);border-radius:4px;">
-                      ${ROASTER_RANKS.map(rOpt => `<option value="${escapeAttr(rOpt)}"${rOpt === rankName ? ' selected' : ''}>${escapeAttr(rOpt)}</option>`).join('')}
-                    </select>
+              <div class="roaster-members-grid" data-drop-rank="${escapeAttr(rankName)}">
+                ${membersInRank.length ? membersInRank.map(m => `
+                  <div class="roaster-member-pill" draggable="true" data-roaster-idx="${m.idx}" data-roaster-rank="${escapeAttr(rankName)}">
+                    <span class="roaster-drag-grip" aria-hidden="true">&#8942;&#8942;</span>
+                    <span class="roaster-member-name">${escapeAttr(m.name)}</span>
                     <button type="button" class="admin-del-btn" data-del-roaster="${m.idx}" title="Remove Member">&times;</button>
                   </div>
-                </div>
-              `).join('') : `<div class="ww-shiny-log-empty" style="padding:8px 2px;">No members in ${escapeAttr(rankName)}</div>`}
-            </div>
+                `).join('') : `<div class="ww-shiny-log-empty" style="padding:6px 12px;">Drag member here for ${escapeAttr(rankName)}</div>`}
+              </div>
+            </section>
           `;
         }).join('');
       }
@@ -3660,20 +4120,57 @@
         persistAllChanges({ activeRoaster: DATA.activeRoaster, showcases: DATA.showcases });
       });
 
-      $('adminRoasterRanksContainer')?.addEventListener('change', e => {
-        const sel = e.target.closest('[data-change-roaster-rank]');
-        if (!sel) return;
-        const idx = Number(sel.dataset.changeRoasterRank);
-        const memberObj = DATA.activeRoaster?.[idx];
-        if (!memberObj) return;
-        const nextRank = normalizeRoasterRank(sel.value);
-        memberObj.rank = nextRank;
+      $('adminRoasterRanksContainer')?.addEventListener('dragstart', e => {
+        const pill = e.target.closest('[data-roaster-idx]');
+        if (!pill) return;
+        draggedRoasterIdx = Number(pill.dataset.roasterIdx);
+        pill.classList.add('dragging');
+      });
+
+      $('adminRoasterRanksContainer')?.addEventListener('dragend', () => {
+        draggedRoasterIdx = null;
+        $('adminRoasterRanksContainer')?.querySelectorAll('.roaster-rank-card, .roaster-member-pill').forEach(el => {
+          el.classList.remove('dragging', 'drag-over', 'drag-over-slot');
+        });
+      });
+
+      $('adminRoasterRanksContainer')?.addEventListener('dragover', e => {
+        e.preventDefault();
+        const rankZone = e.target.closest('[data-drop-rank]');
+        const targetPill = e.target.closest('[data-roaster-idx]');
+        $('adminRoasterRanksContainer')?.querySelectorAll('.roaster-rank-card').forEach(c => c.classList.remove('drag-over'));
+        $('adminRoasterRanksContainer')?.querySelectorAll('.roaster-member-pill').forEach(p => p.classList.remove('drag-over-slot'));
+        if (rankZone) rankZone.closest('.roaster-rank-card')?.classList.add('drag-over');
+        if (targetPill && Number(targetPill.dataset.roasterIdx) !== draggedRoasterIdx) {
+          targetPill.classList.add('drag-over-slot');
+        }
+      });
+
+      $('adminRoasterRanksContainer')?.addEventListener('drop', e => {
+        e.preventDefault();
+        if (draggedRoasterIdx === null || !Array.isArray(DATA.activeRoaster)) return;
+        const targetPill = e.target.closest('[data-roaster-idx]');
+        const rankZone = e.target.closest('[data-drop-rank]');
+        const targetRank = targetPill?.dataset.roasterRank || rankZone?.dataset.dropRank;
+        if (!targetRank) return;
+
+        const [movedMember] = DATA.activeRoaster.splice(draggedRoasterIdx, 1);
+        if (!movedMember) return;
+        movedMember.rank = normalizeRoasterRank(targetRank);
+
+        if (targetPill) {
+          const rawTargetIdx = Number(targetPill.dataset.roasterIdx);
+          const adjustedIdx = rawTargetIdx > draggedRoasterIdx ? rawTargetIdx - 1 : rawTargetIdx;
+          DATA.activeRoaster.splice(Math.max(0, adjustedIdx), 0, movedMember);
+        } else {
+          DATA.activeRoaster.push(movedMember);
+        }
 
         const scMatch = Array.isArray(DATA.showcases)
-          ? DATA.showcases.find(s => String(s.member || '').trim().toLowerCase() === String(memberObj.name || '').trim().toLowerCase())
+          ? DATA.showcases.find(s => String(s.member || '').trim().toLowerCase() === String(movedMember.name || '').trim().toLowerCase())
           : null;
         if (scMatch) {
-          scMatch.profile = { ...(scMatch.profile || {}), rank: nextRank };
+          scMatch.profile = { ...(scMatch.profile || {}), rank: movedMember.rank };
         }
 
         renderAdminActiveRoaster();
