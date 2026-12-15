@@ -1540,6 +1540,42 @@
       }
     }
 
+  
+    /* Shiny Log Section & Animation Styles */
+    .ww-shiny-log-row {
+      animation: adminShinyLogAppear 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes adminShinyLogAppear {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .admin-log-header-bar {
+      width: min(100%, 880px);
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .admin-log-clear-btn {
+      padding: 4px 10px;
+      border: 1px solid color-mix(in srgb, var(--ink, #ffffff) 14%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #ffffff);
+      opacity: 0.55;
+      cursor: pointer;
+      transition: opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .admin-log-clear-btn:hover {
+      opacity: 1;
+      border-color: rgba(252, 165, 165, 0.5);
+      color: #fca5a5;
+    }
   </style>
 </head>
 <body data-theme="dark" class="antialiased selection:bg-white/10">
@@ -1766,6 +1802,11 @@
             <button type="submit" class="admin-primary-btn">Log Catch</button>
           </div>
         </form>
+      </div>
+
+      <div class="admin-log-header-bar">
+        <span class="admin-label" id="adminShinyLogTotalCount">0 Logged Shinies</span>
+        <button type="button" class="admin-log-clear-btn" id="clearAllShinyLogsBtn">Clear All Logs</button>
       </div>
 
       <div class="ww-shiny-log-split">
@@ -2437,6 +2478,7 @@
       }
 
       function buildWinterWarsSnapshot() {
+        const logs = Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [];
         return {
           wwState: {
             fire: [...wwState.fire],
@@ -2445,30 +2487,38 @@
           },
           wwScores: { fire: wwScores.fire, ice: wwScores.ice },
           wwPlayerPoints: Array.from(wwPlayerPoints.entries()),
-          winterWarsShinyLog: Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [],
+          winterWarsShinyLog: logs,
           updatedAt: Date.now()
         };
       }
 
       function persistAllChanges(patchObj = {}) {
-        setSyncStatus('Saving...', true);
+        setSyncStatus('Saving Online...', true);
         const wwSnapshot = buildWinterWarsSnapshot();
         DATA.winterWars = wwSnapshot;
 
         try {
           localStorage.setItem(WW_STORAGE_KEY, JSON.stringify(wwSnapshot));
           localStorage.setItem('WINTER_DATA_OVERRIDE', JSON.stringify(DATA));
+          localStorage.setItem('WINTER_SHINY_LOG_OVERRIDE', JSON.stringify(DATA.winterWarsShinyLog));
           if (Array.isArray(DATA.bounties)) {
             localStorage.setItem('WINTER_BOUNTIES_OVERRIDE', JSON.stringify(DATA.bounties));
           }
         } catch (_) {}
 
         broadcastSyncEvent('WW_STATE_UPDATED', wwSnapshot);
+        broadcastSyncEvent('SHINY_LOG_UPDATED', {
+          winterWarsShinyLog: DATA.winterWarsShinyLog,
+          wwScores: wwSnapshot.wwScores,
+          updatedAt: wwSnapshot.updatedAt
+        });
         broadcastSyncEvent('DATA_UPDATED', { data: DATA });
+
         pushFullDataToServer({
           ...patchObj,
           winterWars: wwSnapshot,
-          winterWarsShinyLog: DATA.winterWarsShinyLog
+          winterWarsShinyLog: DATA.winterWarsShinyLog,
+          updatedAt: wwSnapshot.updatedAt
         });
       }
 
@@ -2489,9 +2539,14 @@
               wwPlayerPoints.clear();
               snap.wwPlayerPoints.forEach(([k, v]) => wwPlayerPoints.set(k, Number(v) || 0));
             }
-            if (Array.isArray(snap.winterWarsShinyLog) && (!Array.isArray(DATA.winterWarsShinyLog) || !DATA.winterWarsShinyLog.length)) {
+            if (Array.isArray(snap.winterWarsShinyLog)) {
               DATA.winterWarsShinyLog = [...snap.winterWarsShinyLog];
             }
+          }
+          const dedicatedLog = localStorage.getItem('WINTER_SHINY_LOG_OVERRIDE');
+          if (dedicatedLog) {
+            const parsedLog = JSON.parse(dedicatedLog);
+            if (Array.isArray(parsedLog)) DATA.winterWarsShinyLog = parsedLog;
           }
         } catch (_) {}
       }
@@ -2859,7 +2914,25 @@
           if (fromTeam === 'fire' || fromTeam === 'ice') animateWinterWarScore(fromTeam, -pts, false);
           if (toTeam === 'fire' || toTeam === 'ice') animateWinterWarScore(toTeam, pts, false);
         }
-        renderWinterWarsAdminBoard();
+  
+      if (syncChannel) {
+        syncChannel.addEventListener('message', ev => {
+          const msg = ev.data;
+          if (!msg || msg.source === TAB_INSTANCE_ID) return;
+          if (msg.type === 'WW_STATE_UPDATED' && msg.payload) {
+            restoreWinterWarsState();
+            renderWinterWarsAdminBoard();
+          }
+        });
+      }
+      window.addEventListener('storage', ev => {
+        if (ev.key === WW_STORAGE_KEY || ev.key === 'WINTER_SHINY_LOG_OVERRIDE') {
+          restoreWinterWarsState();
+          renderWinterWarsAdminBoard();
+        }
+      });
+
+      renderWinterWarsAdminBoard();
         persistAllChanges();
       }
 
@@ -2951,6 +3024,10 @@
         if (!fireEl || !iceEl) return;
 
         const logs = Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [];
+        const totalCounterEl = $('adminShinyLogTotalCount');
+        if (totalCounterEl) {
+          totalCounterEl.textContent = `${logs.length} ${logs.length === 1 ? 'Logged Shiny' : 'Logged Shinies'}`;
+        }
         const fireLogs = [];
         const iceLogs = [];
 
@@ -3010,7 +3087,17 @@
         }
         if (!dex || !pokemon) return;
 
-        DATA.winterWarsShinyLog.unshift({ player, dex, pokemon, points });
+        const entryId = `log_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const entryTeam = getPlayerTeamKey(player);
+        DATA.winterWarsShinyLog.unshift({
+          id: entryId,
+          player,
+          team: entryTeam,
+          dex,
+          pokemon,
+          points,
+          loggedAt: Date.now()
+        });
 
         if (autoAdd) {
           setPlayerPts(player, getPlayerPts(player) + points);
@@ -3024,6 +3111,13 @@
         $('logDexInput').value = '';
         renderWinterWarsAdminBoard();
         persistAllChanges({ winterWarsShinyLog: DATA.winterWarsShinyLog });
+      });
+
+      $('clearAllShinyLogsBtn')?.addEventListener('click', () => {
+        if (!Array.isArray(DATA.winterWarsShinyLog) || !DATA.winterWarsShinyLog.length) return;
+        DATA.winterWarsShinyLog = [];
+        renderWinterWarsAdminBoard();
+        persistAllChanges({ winterWarsShinyLog: [] });
       });
 
       $('adminPaneShinyLog').addEventListener('click', e => {
