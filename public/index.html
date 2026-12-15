@@ -3007,6 +3007,34 @@
         text-align: center;
       }
     }
+  
+    /* Winter Snowflake Logo replacing IM marks on dials & drawer handle */
+    .im-mark .winter-snowflake-logo,
+    .im-drawer-bulge-handle .winter-snowflake-logo {
+      width: 32px;
+      height: 32px;
+      display: block;
+      color: var(--ink, #f4f9ff);
+      filter: drop-shadow(0 0 10px rgba(175, 228, 255, 0.45));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+
+    .im-mark:hover .winter-snowflake-logo,
+    .im-drawer-bulge-handle:hover .winter-snowflake-logo {
+      transform: rotate(30deg) scale(1.08);
+      filter: drop-shadow(0 0 14px rgba(195, 238, 255, 0.78));
+    }
+
+    .im-drawer-kicker .winter-snowflake-logo {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: middle;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.85;
+      filter: drop-shadow(0 0 8px rgba(175, 228, 255, 0.4));
+    }
+
   </style>
 </head>
 <body data-theme="dark" class="antialiased selection:bg-white/10">
@@ -3101,19 +3129,49 @@
 
   <!-- Primary Radial Dial (Shinies Mode) -->
   <nav class="radial-nav" id="radialNav" aria-label="Category Wheel">
-    <div class="im-mark font-display" id="imMark">I<span class="rot-m">M</span></div>
+    <div class="im-mark font-display" id="imMark" aria-label="Winter Menu"><svg class="winter-snowflake-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <line x1="12" y1="2" x2="12" y2="22" />
+  <line x1="3.34" y1="7" x2="20.66" y2="17" />
+  <line x1="3.34" y1="17" x2="20.66" y2="7" />
+  <polyline points="9.2 4.8 12 7.6 14.8 4.8" />
+  <polyline points="9.2 19.2 12 16.4 14.8 19.2" />
+  <polyline points="4.4 9.7 8.2 10.7 7.2 6.9" />
+  <polyline points="16.8 17.1 15.8 13.3 19.6 14.3" />
+  <polyline points="7.2 17.1 8.2 13.3 4.4 14.3" />
+  <polyline points="19.6 9.7 15.8 10.7 16.8 6.9" />
+</svg></div>
     <div class="wheel" id="wheel"></div>
   </nav>
 
   <!-- Secondary Radial Dial (Winter Mode — 1:1 Theme Match) -->
   <nav class="radial-nav winter-radial-nav" id="winterRadialNav" aria-label="Winter Category Wheel">
-    <div class="im-mark font-display" id="winterImMark">I<span class="rot-m">M</span></div>
+    <div class="im-mark font-display" id="winterImMark" aria-label="Winter Menu"><svg class="winter-snowflake-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <line x1="12" y1="2" x2="12" y2="22" />
+  <line x1="3.34" y1="7" x2="20.66" y2="17" />
+  <line x1="3.34" y1="17" x2="20.66" y2="7" />
+  <polyline points="9.2 4.8 12 7.6 14.8 4.8" />
+  <polyline points="9.2 19.2 12 16.4 14.8 19.2" />
+  <polyline points="4.4 9.7 8.2 10.7 7.2 6.9" />
+  <polyline points="16.8 17.1 15.8 13.3 19.6 14.3" />
+  <polyline points="7.2 17.1 8.2 13.3 4.4 14.3" />
+  <polyline points="19.6 9.7 15.8 10.7 16.8 6.9" />
+</svg></div>
     <div class="wheel" id="winterWheel"></div>
   </nav>
 
   <!-- Events Radial Dial (Team Events Mode — Archive, Upcoming, Winter Wars) -->
   <nav class="radial-nav events-radial-nav" id="eventsRadialNav" aria-label="Team Events Category Wheel">
-    <div class="im-mark font-display" id="eventsImMark">I<span class="rot-m">M</span></div>
+    <div class="im-mark font-display" id="eventsImMark" aria-label="Winter Menu"><svg class="winter-snowflake-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <line x1="12" y1="2" x2="12" y2="22" />
+  <line x1="3.34" y1="7" x2="20.66" y2="17" />
+  <line x1="3.34" y1="17" x2="20.66" y2="7" />
+  <polyline points="9.2 4.8 12 7.6 14.8 4.8" />
+  <polyline points="9.2 19.2 12 16.4 14.8 19.2" />
+  <polyline points="4.4 9.7 8.2 10.7 7.2 6.9" />
+  <polyline points="16.8 17.1 15.8 13.3 19.6 14.3" />
+  <polyline points="7.2 17.1 8.2 13.3 4.4 14.3" />
+  <polyline points="19.6 9.7 15.8 10.7 16.8 6.9" />
+</svg></div>
     <div class="wheel" id="eventsWheel"></div>
   </nav>
 
@@ -3131,12 +3189,22 @@
       />
     </svg>
 
-    <button type="button" class="im-drawer-bulge-handle" id="imDrawerClose" aria-label="Close IM Menu">
-      I<span class="rot-m">M</span>
+    <button type="button" class="im-drawer-bulge-handle" id="imDrawerClose" aria-label="Close Winter Menu">
+      <svg class="winter-snowflake-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <line x1="12" y1="2" x2="12" y2="22" />
+  <line x1="3.34" y1="7" x2="20.66" y2="17" />
+  <line x1="3.34" y1="17" x2="20.66" y2="7" />
+  <polyline points="9.2 4.8 12 7.6 14.8 4.8" />
+  <polyline points="9.2 19.2 12 16.4 14.8 19.2" />
+  <polyline points="4.4 9.7 8.2 10.7 7.2 6.9" />
+  <polyline points="16.8 17.1 15.8 13.3 19.6 14.3" />
+  <polyline points="7.2 17.1 8.2 13.3 4.4 14.3" />
+  <polyline points="19.6 9.7 15.8 10.7 16.8 6.9" />
+</svg>
     </button>
 
     <div class="im-drawer-inner">
-      <span class="im-drawer-kicker">IM</span>
+      <span class="im-drawer-kicker">I M</span>
       <div class="im-drawer-list" id="imDrawerList"></div>
     </div>
   </aside>
