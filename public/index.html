@@ -3868,6 +3868,103 @@
         }
       } catch (_) {}
 
+      // ShinyBoard is the source of truth for the live team roster and catches.
+      // The API key remains server-side in the Cloudflare Worker.
+      let SHINYBOARD_CONNECTED = false;
+      let SHINYBOARD_SUMMARY = null;
+      try {
+        const sbRes = await fetch(`/api/shinyboard/sync?_=${Date.now()}`, { cache: 'no-store' });
+        if (!sbRes.ok) throw new Error(`ShinyBoard sync failed (${sbRes.status})`);
+        const sb = await sbRes.json();
+        const unwrapRows = value => {
+          if (Array.isArray(value)) return value;
+          if (Array.isArray(value?.data)) return value.data;
+          if (Array.isArray(value?.data?.data)) return value.data.data;
+          if (Array.isArray(value?.members)) return value.members;
+          if (Array.isArray(value?.shinies)) return value.shinies;
+          return [];
+        };
+        const sbMembers = unwrapRows(sb.members);
+        const sbShinies = unwrapRows(sb.shinies);
+        SHINYBOARD_SUMMARY = sb.summary?.data || sb.summary || null;
+
+        if (sb.summary || sbMembers.length || sbShinies.length) {
+          const memberName = m => String(
+            m.username ?? m.name ?? m.trainer_name ?? m.player_name ?? m.user?.username ?? ''
+          ).trim();
+          const roleName = m => {
+            const raw = String(m.role?.name ?? m.role ?? m.team_role ?? m.rank ?? 'Winter').trim();
+            const role = raw.toLowerCase();
+            if (role.includes('co-leader') || role.includes('coleader') || role.includes('vice')) return 'Vice Chairman';
+            if (role.includes('owner') || role === 'leader' || role.includes('founder') || role.includes('chair')) return 'Chairman';
+            if (role.includes('admin') || role.includes('officer') || role.includes('moderator') || role.includes('council')) return 'Frost Council';
+            if (role.includes('veteran') || role.includes('elite') || role.includes('guard')) return 'Winter Guard';
+            return 'Winter';
+          };
+          const byName = new Map();
+          sbMembers.forEach((m, i) => {
+            const name = memberName(m);
+            if (!name) return;
+            byName.set(name.toLowerCase(), {
+              idx: String(m.id ?? m.user_id ?? `sb_${i}`),
+              member: name,
+              profile: { rank: roleName(m) || 'Winter' },
+              shinies: []
+            });
+          });
+
+          const getDex = mon => Number(
+            mon.pokemon_id ?? mon.dex ?? mon.pokemon?.pokedex_number ??
+            mon.pokemon?.national_dex_number ?? mon.pokemon?.dex ?? mon.pokemon?.id ?? 0
+          );
+          sbShinies.forEach((catchRecord, i) => {
+            const trainer = String(
+              catchRecord.username ?? catchRecord.trainer_name ?? catchRecord.player_name ??
+              catchRecord.member?.username ?? catchRecord.user?.username ?? ''
+            ).trim();
+            if (!trainer) return;
+            const key = trainer.toLowerCase();
+            if (!byName.has(key)) {
+              byName.set(key, {
+                idx: String(catchRecord.user_id ?? `sb_catcher_${i}`),
+                member: trainer,
+                profile: { rank: 'Winter' },
+                shinies: []
+              });
+            }
+            const pokemon = catchRecord.pokemon || {};
+            const dex = getDex(catchRecord);
+            if (!dex) return;
+            const rawName = catchRecord.pokemon_name ?? pokemon.name ?? catchRecord.name ?? `Pokémon #${dex}`;
+            const categories = [];
+            const isAlpha = catchRecord.alpha === true || catchRecord.is_alpha === true ||
+              String(catchRecord.character ?? catchRecord.type ?? '').toLowerCase().includes('alpha');
+            if (isAlpha) categories.push('alpha');
+            if (catchRecord.secret_shiny === true || catchRecord.is_secret_shiny === true) categories.push('secret');
+            if (catchRecord.egg_shiny === true || catchRecord.is_egg === true ||
+                String(catchRecord.encounter_method ?? '').toLowerCase().includes('egg')) categories.push('egg');
+            byName.get(key).shinies.push({
+              dex,
+              name: String(rawName).replace(/^shiny\s+/i, ''),
+              ...(isAlpha ? { alpha: true } : {}),
+              ...(categories.length ? { categories } : {}),
+              ...(catchRecord.form ? { form: catchRecord.form } : {}),
+              ...(catchRecord.catch_date || catchRecord.caught_at ? { catchDate: catchRecord.catch_date || catchRecord.caught_at } : {}),
+              ...(catchRecord.location ? { location: catchRecord.location } : {}),
+              ...(catchRecord.nature ? { nature: catchRecord.nature } : {}),
+              ...(catchRecord.ivs ? { ivs: catchRecord.ivs } : {})
+            });
+          });
+
+          const liveMembers = Array.from(byName.values());
+          DATA.activeRoaster = liveMembers.map(m => ({ name: m.member, rank: m.profile.rank }));
+          DATA.showcases = liveMembers;
+          SHINYBOARD_CONNECTED = true;
+        }
+      } catch (sbError) {
+        console.warn('[ShinyBoard] Live sync unavailable; using website data.', sbError);
+      }
+
       const SHOWCASES = Array.isArray(DATA.showcases) ? [...DATA.showcases] : [];
       const THEMES = Array.isArray(DATA.themes) ? DATA.themes : [];
 
@@ -6866,6 +6963,8 @@
         const shinyEl = $('roasterShinyCount');
         if (hunterEl) hunterEl.textContent = `${SHOWCASES.length} Members`;
         if (shinyEl) shinyEl.textContent = `${totalShiniesAll} Shinies`;
+        const roasterMeta = $('roasterHunterCount');
+        if (roasterMeta && SHINYBOARD_CONNECTED) roasterMeta.title = 'Live roster synced from ShinyBoard';
 
         const sourceMembers = Array.isArray(DATA.activeRoaster) && DATA.activeRoaster.length
           ? DATA.activeRoaster.map((m, idx) => {
@@ -9209,6 +9308,5 @@
       requestAnimationFrame(tick);
     })();
   </script>
-  <script src="shinyboard-sync.js"></script>
 </body>
 </html>
