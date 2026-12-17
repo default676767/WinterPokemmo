@@ -1,53 +1,8 @@
-const SHINYBOARD_BASE = 'https://shinyboard.net/api/v1';
-const TEAM_TAG = 'IM';
-const CACHE_TTL_SECONDS = 300; // 5 minutes
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (request.method === 'GET' && url.pathname === '/api/shinyboard/summary') {
-      return handleCachedEndpoint(
-        env,
-        `sb:summary:${TEAM_TAG}`,
-        `${SHINYBOARD_BASE}/manage/teams/${TEAM_TAG}/summary`
-      );
-    }
-
-    if (request.method === 'GET' && url.pathname === '/api/shinyboard/shinies') {
-      const page = Math.max(1, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1);
-      const perPage = Math.min(200, Math.max(1, Number.parseInt(url.searchParams.get('per_page') || '50', 10) || 50));
-      const updatedSince = url.searchParams.get('updated_since');
-
-      const upstreamUrl = new URL(`${SHINYBOARD_BASE}/manage/teams/${TEAM_TAG}/shinies`);
-      upstreamUrl.searchParams.set('page', String(page));
-      upstreamUrl.searchParams.set('per_page', String(perPage));
-      if (updatedSince) {
-        upstreamUrl.searchParams.set('updated_since', updatedSince);
-      }
-
-      return handleCachedEndpoint(
-        env,
-        `sb:shinies:${TEAM_TAG}:p${page}:pp${perPage}:${updatedSince || 'all'}`,
-        upstreamUrl.toString()
-      );
-    }
-
-    if (request.method === 'GET' && url.pathname === '/api/shinyboard/members') {
-      const page = Math.max(1, Number.parseInt(url.searchParams.get('page') || '1', 10) || 1);
-      const perPage = Math.min(200, Math.max(1, Number.parseInt(url.searchParams.get('per_page') || '50', 10) || 50));
-
-      const upstreamUrl = new URL(`${SHINYBOARD_BASE}/manage/teams/${TEAM_TAG}/members`);
-      upstreamUrl.searchParams.set('page', String(page));
-      upstreamUrl.searchParams.set('per_page', String(perPage));
-
-      return handleCachedEndpoint(
-        env,
-        `sb:members:${TEAM_TAG}:p${page}:pp${perPage}`,
-        upstreamUrl.toString()
-      );
-    }
-
+    // 1. Existing /api/data endpoint backed by WINTER_KV ('WINTER_DATA_JSON')
     if (url.pathname === '/api/data') {
       if (request.method === 'GET') {
         const stored = await env.WINTER_KV.get('WINTER_DATA_JSON', { type: 'json' });
@@ -85,65 +40,114 @@ export default {
       return new Response('Method Not Allowed', { status: 405 });
     }
 
+    // 2. ShinyBoard proxy routes for Team Winter [Im]
+    if (url.pathname.startsWith('/api/shinyboard/')) {
+      const apiKey = (env.SHINYBOARD_API_KEY || '').trim();
+      if (!apiKey) {
+        return Response.json(
+          { error: 'Missing SHINYBOARD_API_KEY secret in Worker Settings -> Variables and Secrets.' },
+          500
+        );
+      }
+
+      const base = 'https://shinyboard.net/api/v1/manage/teams/IM';
+      const ttl = 60;
+
+      async function fetchSb(endpoint) {
+        const res = await fetch(`${base}/${endpoint}`, {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            Accept: 'application/json'
+          }
+        });
+        if (!res.ok) {
+          const body = await res.text().catch(() => '');
+          throw new Error(`ShinyBoard ${endpoint} failed (${res.status}): ${body}`);
+        }
+        return res.json();
+      }
+
+      async function fetchAllPages(endpoint, perPage = 200) {
+        let page = 1;
+        let all = [];
+        while (page <= 25) {
+          const json = await fetchSb(`${endpoint}?page=${page}&per_page=${perPage}`);
+          const batch = Array.isArray(json?.data)
+            ? json.data
+            : Array.isArray(json)
+              ? json
+              : [];
+          all = all.concat(batch);
+          const lastPage = Number(json?.meta?.last_page ?? json?.last_page ?? 1);
+          if (!batch.length || page >= lastPage) break;
+          page += 1;
+        }
+        return all;
+      }
+
+      async function cached(key, fn) {
+        if (env.WINTER_KV) {
+          const hit = await env.WINTER_KV.get(key, { type: 'json' });
+          if (hit) return hit;
+        }
+        const val = await fn();
+        if (env.WINTER_KV) {
+          await env.WINTER_KV.put(key, JSON.stringify(val), { expirationTtl: ttl });
+        }
+        return val;
+      }
+
+      try {
+        if (url.pathname === '/api/shinyboard/summary') {
+          const data = await cached('SB_SUMMARY_IM', () => fetchSb('summary'));
+          return Response.json(data, { headers: { 'Cache-Control': `public, max-age=${ttl}` } });
+        }
+
+        if (url.pathname === '/api/shinyboard/shinies') {
+          const shinies = await cached('SB_SHINIES_IM', () => fetchAllPages('shinies', 200));
+          return Response.json({ shinies, count: shinies.length }, {
+            headers: { 'Cache-Control': `public, max-age=${ttl}` }
+          });
+        }
+
+        if (url.pathname === '/api/shinyboard/members') {
+          const members = await cached('SB_MEMBERS_IM', () => fetchAllPages('members', 200));
+          return Response.json({ members, count: members.length }, {
+            headers: { 'Cache-Control': `public, max-age=${ttl}` }
+          });
+        }
+
+        if (url.pathname === '/api/shinyboard/sync') {
+          const data = await cached('SB_SYNC_IM', async () => {
+            const [summary, members, shinies] = await Promise.all([
+              fetchSb('summary').catch(() => null),
+              fetchAllPages('members', 200),
+              fetchAllPages('shinies', 200)
+            ]);
+            return { summary, members, shinies, syncedAt: new Date().toISOString() };
+          });
+          return Response.json(data, { headers: { 'Cache-Control': `public, max-age=${ttl}` } });
+        }
+
+        if (url.pathname === '/api/shinyboard/refresh' && request.method === 'POST') {
+          if (env.WINTER_KV) {
+            await Promise.all([
+              env.WINTER_KV.delete('SB_SUMMARY_IM'),
+              env.WINTER_KV.delete('SB_MEMBERS_IM'),
+              env.WINTER_KV.delete('SB_SHINIES_IM'),
+              env.WINTER_KV.delete('SB_SYNC_IM')
+            ]);
+          }
+          return Response.json({ ok: true, cleared: true });
+        }
+
+        return Response.json({ error: 'Unknown ShinyBoard route.' }, 404);
+      } catch (err) {
+        return Response.json({ error: err.message || 'ShinyBoard proxy error.' }, { status: 502 });
+      }
+    }
+
+    // 3. Static assets fallback
     return env.ASSETS.fetch(request);
   }
 };
-
-async function handleCachedEndpoint(env, cacheKey, upstreamUrl) {
-  const apiKey = (env.SHINYBOARD_API_KEY || '').trim();
-  if (!apiKey) {
-    return jsonResponse({ error: 'Missing SHINYBOARD_API_KEY secret' }, 500);
-  }
-
-  if (env.WINTER_KV) {
-    const cached = await env.WINTER_KV.get(cacheKey, { type: 'json' });
-    if (cached && cached.expiresAt > Date.now()) {
-      return jsonResponse({ ...cached.payload, _cached: true }, 200);
-    }
-  }
-
-  const res = await fetch(upstreamUrl, {
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      Accept: 'application/json',
-    },
-  });
-
-  const text = await res.text();
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    data = { raw: text };
-  }
-
-  if (!res.ok) {
-    return jsonResponse(
-      { error: 'ShinyBoard upstream error', status: res.status, details: data },
-      res.status
-    );
-  }
-
-  if (env.WINTER_KV) {
-    await env.WINTER_KV.put(
-      cacheKey,
-      JSON.stringify({
-        expiresAt: Date.now() + CACHE_TTL_SECONDS * 1000,
-        payload: data,
-      }),
-      { expirationTtl: CACHE_TTL_SECONDS + 60 }
-    );
-  }
-
-  return jsonResponse({ ...data, _cached: false }, 200);
-}
-
-function jsonResponse(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=60',
-    },
-  });
-}
