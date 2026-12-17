@@ -3843,8 +3843,10 @@
         probe.src = animUrl;
       }
 
+      // Keep the bundled data.js content as the local fallback. The API may be
+      // temporarily empty/unavailable, but that must never erase the showcase.
       let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
-      DATA.showcases = [];
+      DATA.showcases = Array.isArray(DATA.showcases) ? DATA.showcases : [];
       DATA.winterWarsShinyLog = [];
       DATA.winterWars = null;
       try {
@@ -3855,7 +3857,9 @@
             DATA = {
               ...DATA,
               ...apiData,
-              showcases: Array.isArray(apiData.showcases) ? apiData.showcases : [],
+              showcases: Array.isArray(apiData.showcases) && apiData.showcases.length
+                ? apiData.showcases
+                : (Array.isArray(DATA.showcases) ? DATA.showcases : []),
               themes: Array.isArray(apiData.themes) && apiData.themes.length ? apiData.themes : (DATA.themes || []),
               categories: Array.isArray(apiData.categories) && apiData.categories.length ? apiData.categories : (DATA.categories || []),
               bounties: Array.isArray(apiData.bounties) ? apiData.bounties : (DATA.bounties || []),
@@ -3884,11 +3888,15 @@
           if (Array.isArray(value?.shinies)) return value.shinies;
           return [];
         };
-        const sbMembers = unwrapRows(sb.members);
-        const sbShinies = unwrapRows(sb.shinies);
+        // Support both direct { members, shinies } and wrapped { data: {...} } responses.
+        const sbPayload = sb?.data && typeof sb.data === 'object' ? sb.data : sb;
+        const sbMembers = unwrapRows(sbPayload?.members);
+        const sbShinies = unwrapRows(sbPayload?.shinies);
         SHINYBOARD_SUMMARY = sb.summary?.data || sb.summary || null;
 
-        if (sb.summary || sbMembers.length || sbShinies.length) {
+        // A summary-only response is not enough to replace website data.
+        // Only switch to live ShinyBoard records when actual rows are present.
+        if (sbMembers.length || sbShinies.length) {
           const memberName = m => String(
             m.username ?? m.name ?? m.trainer_name ?? m.player_name ?? m.user?.username ?? ''
           ).trim();
@@ -3961,9 +3969,11 @@
           });
 
           const liveMembers = Array.from(byName.values());
-          DATA.activeRoaster = liveMembers.map(m => ({ name: m.member, rank: m.profile.rank }));
-          DATA.showcases = liveMembers;
-          SHINYBOARD_CONNECTED = true;
+          if (liveMembers.length) {
+            DATA.activeRoaster = liveMembers.map(m => ({ name: m.member, rank: m.profile.rank }));
+            DATA.showcases = liveMembers;
+            SHINYBOARD_CONNECTED = true;
+          }
         }
       } catch (sbError) {
         console.warn('[ShinyBoard] Live sync unavailable; using website data.', sbError);
