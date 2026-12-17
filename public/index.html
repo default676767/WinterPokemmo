@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
   <style>
-    /* Ambient snow container (GPU-friendly: no full-viewport drop-shadow filter) */
+    /* Pure CSS 200-flake ambient snow container (with soft white drop-shadow glow) */
     #cssSnowWrap {
       position: fixed;
       inset: 0;
@@ -36,16 +36,15 @@
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
-      contain: strict;
+      filter: drop-shadow(0 0 10px white);
     }
 
     #cssSnowWrap .snow {
       position: absolute;
-      width: 6px;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.92);
+      width: 10px;
+      height: 10px;
+      background: white;
       border-radius: 50%;
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.72);
       will-change: transform;
     }
 
@@ -659,6 +658,21 @@
     body.bounties-mode .bounties-stage, body.monthly-mode .monthly-stage, body.events-mode .events-stage { flex: 1 0 auto !important; }
     body.bounties-mode .bounty-follower-wrap, body.monthly-mode .monthly-follower-wrap, body.events-mode.ww-rules-visible .wars-follower-wrap { margin-top: auto !important; flex-shrink: 0 !important; }
     /* Smoothness hint for scrolling containers & showcase cards */
+    /* Horizontal (Reel) Showcase View centering fix */
+    body:not(.grid-mode):not(.dex-mode):not(.hunt-mode):not(.bounties-mode):not(.monthly-mode):not(.winter-mode):not(.events-mode):not(.extra-mode) .stage {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      box-sizing: border-box !important;
+    }
+    body:not(.grid-mode):not(.dex-mode):not(.hunt-mode):not(.bounties-mode):not(.monthly-mode):not(.winter-mode):not(.events-mode):not(.extra-mode) .track {
+      display: flex !important;
+      align-items: center !important;
+      margin-top: auto !important;
+      margin-bottom: auto !important;
+    }
     .track { will-change: transform; }
     .card { contain: layout style; }
     .trophy-cell img { content-visibility: auto; }
@@ -999,7 +1013,7 @@
       const w = document.getElementById('cssSnowWrap');
       if (!w) return;
       let h = '', r = 1337, rnd = () => ((r = (r * 16807) % 2147483647) - 1) / 2147483646;
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < 200; i++) {
         const x0 = rnd() * 100, dx = rnd() * 20 - 10, x1 = x0 + dx, x2 = x0 + dx * 0.5;
         const y1 = 30 + rnd() * 50, s = rnd(), o = rnd(), dur = 10 + ((rnd() * 21) | 0), del = -((rnd() * 30) | 0) - 1;
         h += `<div class="snow" style="opacity:${o.toFixed(4)};--x0:${x0.toFixed(4)}vw;--x1:${x1.toFixed(4)}vw;--x2:${x2.toFixed(4)}vw;--y1:${y1.toFixed(3)}vh;--s:${s.toFixed(4)};animation:snowFall ${dur}s ${del}s linear infinite"></div>`;
@@ -1463,31 +1477,18 @@
       function updateActiveShowcaseCard(force = false) {
         if (isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) return;
         const now = performance.now();
-        if (!force && now - lastActiveShowcaseCheck < 120) return;
+        if (!force && now - lastActiveShowcaseCheck < 100) return;
         lastActiveShowcaseCheck = now;
 
         const vw = window.innerWidth || 1280;
         const vh = window.innerHeight || 720;
-        let bestCard = null;
-        let bestArea = 0;
 
         for (let i = 0; i < cardEntries.length; i++) {
           const entry = cardEntries[i];
           if (!entry.visible || !entry.el.isConnected) continue;
           const r = entry.el.getBoundingClientRect();
-          const ix = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
-          const iy = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-          const area = ix * iy;
-          if (area > bestArea) {
-            bestArea = area;
-            bestCard = entry.el;
-          }
-        }
-
-        if (bestCard !== activeShowcaseCardEl) {
-          if (activeShowcaseCardEl) setCardSpritesActive(activeShowcaseCardEl, false);
-          activeShowcaseCardEl = bestCard;
-          if (activeShowcaseCardEl) setCardSpritesActive(activeShowcaseCardEl, true);
+          const isVisibleOnScreen = r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh;
+          setCardSpritesActive(entry.el, isVisibleOnScreen);
         }
       }
 
