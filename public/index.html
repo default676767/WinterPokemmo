@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="data.js"></script>
   <style>
-    /* GPU-friendly CSS ambient snow (radial glow avoids full-screen drop-shadow filter pass) */
+    /* Pure CSS 200-flake ambient snow container (with soft white drop-shadow glow) */
     #cssSnowWrap {
       position: fixed;
       inset: 0;
@@ -36,22 +36,22 @@
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
-      contain: strict;
+      filter: drop-shadow(0 0 10px white);
     }
 
     #cssSnowWrap .snow {
       position: absolute;
-      width: 14px;
-      height: 14px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.52) 45%, rgba(255, 255, 255, 0) 75%);
+      width: 10px;
+      height: 10px;
+      background: white;
       border-radius: 50%;
       will-change: transform;
     }
 
     @keyframes snowFall {
-      0% { transform: translate3d(var(--x0), -14px, 0) scale(var(--s)); }
-      50% { transform: translate3d(var(--x1), var(--y1), 0) scale(var(--s)); }
-      100% { transform: translate3d(var(--x2), 100vh, 0) scale(var(--s)); }
+      0% { transform: translate(var(--x0), -10px) scale(var(--s)); }
+      50% { transform: translate(var(--x1), var(--y1)) scale(var(--s)); }
+      100% { transform: translate(var(--x2), 100vh) scale(var(--s)); }
     }
 
     #snowCanvas {
@@ -64,20 +64,11 @@
       display: block !important;
     }
 
-    /* Elevate snow layer above modal backdrop (z:40) and below modal card content (z:42) */
-    body.tc-modal-open #cssSnowWrap,
-    body.tc-modal-open #snowCanvas {
-      z-index: 41 !important;
-    }
-
     .stage, .dex-stage, .bounties-stage, .monthly-stage,
     .hunt-stage, .winter-stage, .events-stage, .extra-stage {
       position: relative;
       z-index: 2;
     }
-
-    .card { contain: layout style; }
-    .dex-sprite-card { contain: layout style paint; }
 
     @font-face {
       font-family: "NewYorkLocal";
@@ -130,7 +121,12 @@
       align-items: center;
     }
 
-    #winterPaneWinter .winter-title-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 0; }
+    #winterPaneWinter .winter-title-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 0;
+    }
 
     #winterPaneWinter .winter-main-heading {
       margin: 0;
@@ -220,6 +216,7 @@
       display: inline;
       animation: winterCharGlow 6.8s ease-in-out infinite;
       animation-delay: calc(var(--ci, 0) * 0.022s);
+      will-change: color, text-shadow;
     }
 
     @keyframes winterCharGlow {
@@ -272,8 +269,23 @@
       mask-image: radial-gradient(ellipse 94% 92% at 50% 50%, #000 68%, rgba(0, 0, 0, 0.35) 88%, transparent 100%);
     }
 
-    #winterPaneWinter .winter-art-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-    #winterPaneWinter .winter-offer-section { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+    #winterPaneWinter .winter-art-snow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #winterPaneWinter .winter-offer-section {
+      margin: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
 
     #winterPaneWinter .winter-sub-heading {
       position: relative;
@@ -299,73 +311,267 @@
       background: linear-gradient(90deg, rgba(214, 240, 255, 0.45), rgba(214, 240, 255, 0.15), transparent);
     }
 
-    #winterPaneWinter .winter-offer-body { margin: 28px 0 0; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; text-align: left; }
+    #winterPaneWinter .winter-offer-body {
+      margin: 28px 0 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 22px;
+      text-align: left;
+    }
+
     #winterPaneWinter .winter-offer-body p { margin: 0; text-align: left; text-wrap: pretty; }
-    #winterPaneWinter .winter-offer-body p + p::before { left: 0; transform: none; background: linear-gradient(90deg, rgba(196, 232, 255, 0.32), rgba(196, 232, 255, 0.1), transparent); }
+    #winterPaneWinter .winter-offer-body p + p::before {
+      left: 0;
+      transform: none;
+      background: linear-gradient(90deg, rgba(196, 232, 255, 0.32), rgba(196, 232, 255, 0.1), transparent);
+    }
 
     /* ACTIVE ROASTER */
-    #winterPaneRoaster { max-width: 1180px; margin: 0 auto; padding: 0 20px 96px; text-align: center; }
-    #winterPaneRoaster .roaster-meta-strip { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin: 22px auto 44px; font-family: "JetBrains Mono", monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(214, 238, 255, 0.56); }
+    #winterPaneRoaster {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px 96px;
+      text-align: center;
+    }
+
+    #winterPaneRoaster .roaster-meta-strip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 22px auto 44px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(214, 238, 255, 0.56);
+    }
+
     #winterPaneRoaster .roaster-meta-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(196, 232, 255, 0.45); }
-    #winterPaneRoaster .winter-roaster-grid { display: flex !important; flex-direction: column !important; align-items: center; gap: 48px !important; width: 100%; background: transparent !important; border: none !important; box-shadow: none !important; }
+
+    #winterPaneRoaster .winter-roaster-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center;
+      gap: 48px !important;
+      width: 100%;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
     #winterPaneRoaster .roaster-rank-group { width: 100%; display: flex; flex-direction: column; align-items: center; }
     #winterPaneRoaster .roaster-rank-head { display: inline-flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 22px; }
     #winterPaneRoaster .roaster-rank-line { width: 38px; height: 1px; background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.28), transparent); }
-    #winterPaneRoaster .roaster-rank-label { font-family: "SackersGothicLocal", "Sackers Gothic", "Sackers Gothic Medium", "Sackers Gothic Light", "Plus Jakarta Sans", sans-serif; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(196, 232, 255, 0.62); }
+    #winterPaneRoaster .roaster-rank-label {
+      font-family: "SackersGothicLocal", "Sackers Gothic", "Sackers Gothic Medium", "Sackers Gothic Light", "Plus Jakarta Sans", sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(196, 232, 255, 0.62);
+    }
+
     #winterPaneRoaster .roaster-rows { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
     #winterPaneRoaster .roaster-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; width: 100%; }
 
     #winterPaneRoaster .roaster-item {
-      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 10px 20px; border-radius: 12px; background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent) !important;
-      border: none !important; outline: none !important; box-shadow: none !important;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer; white-space: nowrap;
-      will-change: transform, opacity; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent) !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      cursor: pointer;
+      white-space: nowrap;
+      will-change: transform, opacity;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
     }
+
     #winterPaneRoaster .roaster-rank-group:hover .roaster-item { opacity: 0.44; }
     #winterPaneRoaster .roaster-rank-group .roaster-item:hover,
     #winterPaneRoaster .roaster-rank-group .roaster-item:focus-visible { opacity: 1; transform: translateY(-2px) scale(1.022); outline: none; }
     #winterPaneRoaster .roaster-item:hover::before,
     #winterPaneRoaster .roaster-item:focus-visible::before { opacity: 1; }
-    #winterPaneRoaster .roaster-name { position: relative; z-index: 1; margin: 0; font-family: "Cinzel", "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: clamp(1.04rem, 1.35vw, 1.24rem); letter-spacing: 0.07em; color: var(--ink, #f4f9ff); opacity: 0.92; transition: opacity 0.25s ease, text-shadow 0.25s ease; }
+
+    #winterPaneRoaster .roaster-name {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(1.04rem, 1.35vw, 1.24rem);
+      letter-spacing: 0.07em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.92;
+      transition: opacity 0.25s ease, text-shadow 0.25s ease;
+    }
+
     #winterPaneRoaster .roaster-item:hover .roaster-name { opacity: 1; text-shadow: 0 0 18px color-mix(in srgb, var(--ink, #f4f9ff) 42%, transparent); }
-    #winterPaneRoaster .roaster-count { position: relative; z-index: 1; font-family: "JetBrains Mono", monospace; font-size: 0.68rem; letter-spacing: 0.06em; color: var(--ink, #f4f9ff); opacity: 0.48; transition: opacity 0.25s ease; }
+    #winterPaneRoaster .roaster-count {
+      position: relative;
+      z-index: 1;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.48;
+      transition: opacity 0.25s ease;
+    }
     #winterPaneRoaster .roaster-item:hover .roaster-count { opacity: 0.88; }
     #winterPaneRoaster .roaster-item::after { content: none; }
 
     /* HOW TO JOIN */
     #winterPaneJoin { max-width: 940px; margin: 0 auto; padding: 0 24px 104px; text-align: center; }
-    #winterPaneJoin .winter-join-shell, #winterPaneJoin .winter-join-subhead, #winterPaneJoin .winter-join-intro, #winterPaneJoin .winter-join-req-wrap {
-      background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important;
-      backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important;
+
+    #winterPaneJoin .winter-join-shell,
+    #winterPaneJoin .winter-join-subhead,
+    #winterPaneJoin .winter-join-intro,
+    #winterPaneJoin .winter-join-req-wrap {
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 0 !important;
     }
-    #winterPaneJoin .winter-join-shell { margin: 34px auto 0; max-width: 720px; display: flex; flex-direction: column; align-items: center; }
-    #winterPaneJoin .winter-join-subhead { margin: 0; font-family: "SackersGothicLocal", "Sackers Gothic", "Sackers Gothic Medium", "Sackers Gothic Light", "Plus Jakarta Sans", sans-serif; font-weight: 400; font-size: clamp(1.12rem, 1.8vw, 1.44rem); line-height: 1.45; letter-spacing: 0.06em; color: var(--ink, #f4f9ff); text-shadow: 0 0 18px rgba(175, 224, 255, 0.22); }
-    #winterPaneJoin .winter-join-intro { margin: 14px auto 0; max-width: 640px; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 0.96rem; line-height: 1.65; letter-spacing: 0.015em; color: var(--ink, #f4f9ff); opacity: 0.72; }
-    #winterPaneJoin .winter-join-req-wrap { margin-top: 38px; width: 100%; max-width: 640px; display: flex; flex-direction: column; align-items: center; }
-    #winterPaneJoin .winter-join-heading { position: relative; margin: 0 0 20px; padding-bottom: 12px; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 600; font-size: 0.84rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink, #f4f9ff); opacity: 0.92; }
-    #winterPaneJoin .winter-join-heading::after { content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 110px; height: 1px; background: linear-gradient(90deg, transparent, currentColor, transparent); opacity: 0.35; }
-    #winterPaneJoin .winter-join-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+
+    #winterPaneJoin .winter-join-shell {
+      margin: 34px auto 0;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #winterPaneJoin .winter-join-subhead {
+      margin: 0;
+      font-family: "SackersGothicLocal", "Sackers Gothic", "Sackers Gothic Medium", "Sackers Gothic Light", "Plus Jakarta Sans", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.12rem, 1.8vw, 1.44rem);
+      line-height: 1.45;
+      letter-spacing: 0.06em;
+      color: var(--ink, #f4f9ff);
+      text-shadow: 0 0 18px rgba(175, 224, 255, 0.22);
+    }
+
+    #winterPaneJoin .winter-join-intro {
+      margin: 14px auto 0;
+      max-width: 640px;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      letter-spacing: 0.015em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.72;
+    }
+
+    #winterPaneJoin .winter-join-req-wrap {
+      margin-top: 38px;
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #winterPaneJoin .winter-join-heading {
+      position: relative;
+      margin: 0 0 20px;
+      padding-bottom: 12px;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      font-size: 0.84rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.92;
+    }
+
+    #winterPaneJoin .winter-join-heading::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, currentColor, transparent);
+      opacity: 0.35;
+    }
+
+    #winterPaneJoin .winter-join-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
     #winterPaneJoin .winter-join-list li {
-      position: relative; overflow: hidden; margin: 0; padding: 11px 24px; width: min(100%, 540px); border-radius: 12px;
-      background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent) !important; border: none !important; outline: none !important; box-shadow: none !important;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.94rem; line-height: 1.5; letter-spacing: 0.012em; text-align: center; color: var(--ink, #f4f9ff); opacity: 0.82; cursor: default;
-      will-change: transform, opacity; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, text-shadow 0.26s ease;
+      position: relative;
+      overflow: hidden;
+      margin: 0;
+      padding: 11px 24px;
+      width: min(100%, 540px);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent) !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      letter-spacing: 0.012em;
+      text-align: center;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.82;
+      cursor: default;
+      will-change: transform, opacity;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, text-shadow 0.26s ease;
     }
+
     #winterPaneJoin .winter-join-list:hover li { opacity: 0.54; }
-    #winterPaneJoin .winter-join-list li:hover { transform: translateY(-2px) scale(1.022); opacity: 1; text-shadow: 0 0 14px color-mix(in srgb, var(--ink, #f4f9ff) 26%, transparent); }
+    #winterPaneJoin .winter-join-list li:hover {
+      transform: translateY(-2px) scale(1.022);
+      opacity: 1;
+      text-shadow: 0 0 14px color-mix(in srgb, var(--ink, #f4f9ff) 26%, transparent);
+    }
     #winterPaneJoin .winter-join-list li:hover::before { opacity: 1; }
     #winterPaneJoin .winter-join-actions { margin-top: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 
     @media (max-width: 960px) {
       #winterPaneWinter .winter-offer-row { grid-template-columns: 1fr; }
-      #winterPaneWinter .winter-offer-section, #winterPaneWinter .winter-offer-body { align-items: center; text-align: center; }
-      #winterPaneWinter .winter-sub-heading, #winterPaneWinter .winter-offer-body p { text-align: center; }
+      #winterPaneWinter .winter-offer-section,
+      #winterPaneWinter .winter-offer-body { align-items: center; text-align: center; }
+      #winterPaneWinter .winter-sub-heading,
+      #winterPaneWinter .winter-offer-body p { text-align: center; }
       #winterPaneWinter .winter-offer-body p { margin: 0 auto; }
-      #winterPaneWinter .winter-sub-heading::after { left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.38), transparent); }
-      #winterPaneWinter .winter-offer-body p + p::before { left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, transparent, rgba(196, 232, 255, 0.26), transparent); }
+      #winterPaneWinter .winter-sub-heading::after {
+        left: 50%; transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.38), transparent);
+      }
+      #winterPaneWinter .winter-offer-body p + p::before {
+        left: 50%; transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent, rgba(196, 232, 255, 0.26), transparent);
+      }
     }
+
     @media (max-width: 768px) {
       #winterPaneWinter .winter-lead-sub { white-space: normal; line-height: 1.65; }
       #winterPaneWinter .winter-intro-italic, #winterPaneWinter .winter-offer-row { padding: 0 6px; }
@@ -377,6 +583,7 @@
       filter: drop-shadow(0 0 2px rgba(255, 65, 85, 0.95)) drop-shadow(0 0 7px rgba(255, 35, 60, 0.85)) drop-shadow(0 0 14px rgba(220, 20, 45, 0.65)) !important;
       animation: alphaRedPulse 2.4s ease-in-out infinite;
     }
+
     @keyframes alphaRedPulse {
       0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 65, 85, 0.92)) drop-shadow(0 0 6px rgba(255, 35, 60, 0.78)) drop-shadow(0 0 12px rgba(220, 20, 45, 0.55)); }
       50% { filter: drop-shadow(0 0 3px rgba(255, 95, 110, 1)) drop-shadow(0 0 9px rgba(255, 40, 65, 0.95)) drop-shadow(0 0 18px rgba(235, 20, 50, 0.8)); }
@@ -396,21 +603,9 @@
       display: none !important; width: 0 !important; height: 0 !important;
     }
 
-    /* TRAINER CARD MODAL + SNOW + SNOW FLOOR + PMD SPRITES */
-    .modal.trainer-card-modal {
-      display: block !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      padding: 0 !important;
-      z-index: 40 !important;
-      background: color-mix(in srgb, var(--bg, #070d14) 84%, transparent) !important;
-      backdrop-filter: blur(16px) !important;
-      -webkit-backdrop-filter: blur(16px) !important;
-    }
-
+    /* TRAINER CARD MODAL */
+    .modal.trainer-card-modal { display: block !important; overflow-y: auto !important; overflow-x: hidden !important; padding: 0 !important; }
     .modal-card.trainer-card-shell {
-      position: relative !important;
-      z-index: 42 !important;
       display: flex !important;
       flex-direction: column !important;
       width: 100% !important;
@@ -422,12 +617,9 @@
       overflow: visible !important;
       overflow-x: hidden !important;
       margin: 0 !important;
-      padding: 0 !important;
-      background: transparent !important;
-      border: none !important;
-      outline: none !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      padding-bottom: 0 !important;
       box-sizing: border-box !important;
     }
 
@@ -443,130 +635,23 @@
     }
 
     .modal-card.trainer-card-shell .tc-showcase-section { flex: 1 0 auto !important; }
+    .modal-card.trainer-card-shell .tc-follower-wrap { margin: auto 0 0 !important; padding: 44px 0 0 !important; width: 100% !important; max-width: 100% !important; flex-shrink: 0; position: relative; z-index: 2; }
+    .modal-card.trainer-card-shell .tc-follower-stage, .bounty-follower-stage { position: relative; width: 100% !important; min-height: 92px; height: 92px; overflow: hidden; }
+    .modal-card.trainer-card-shell .tc-follower-stage .snowground-terrain,
+    .bounty-follower-stage .snowground-terrain,
+    .modal-follower-stage .snowground-terrain { position: absolute; inset: 0; width: 100% !important; height: 100%; display: block; pointer-events: none; }
 
-    .modal-card.trainer-card-shell .tc-follower-wrap {
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      margin: auto 0 0 !important;
-      padding: 44px 0 0 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      flex-shrink: 0 !important;
-      position: relative !important;
-      z-index: 3 !important;
-    }
+    body.monthly-mode, body.events-mode { min-height: 100vh !important; min-height: 100dvh !important; display: flex !important; flex-direction: column !important; }
+    body.monthly-mode .monthly-stage, body.events-mode .events-stage { flex: 1 0 auto !important; min-height: 0 !important; padding-bottom: 36px !important; }
 
-    .modal-card.trainer-card-shell .tc-follower-stage,
-    .bounty-follower-stage,
-    .modal-follower-stage {
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      position: relative !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-height: 92px !important;
-      height: 92px !important;
-      overflow: hidden !important;
-    }
+    .bounty-follower-wrap, .monthly-follower-wrap, .wars-follower-wrap { display: none; width: 100%; max-width: 100%; margin: 0; padding: 0; position: relative; z-index: 5; }
+    body.monthly-mode .monthly-follower-wrap, body.events-mode.ww-rules-visible .wars-follower-wrap { margin-top: auto !important; flex-shrink: 0 !important; padding-top: 24px !important; }
+    body.bounties-mode .bounty-follower-wrap, body.monthly-mode .monthly-follower-wrap, body.events-mode.ww-rules-visible .wars-follower-wrap { display: block !important; }
 
-    .snowground-terrain {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      pointer-events: none !important;
-      z-index: 1 !important;
-    }
-
-    /* Pin snow floor cleanly to the end/bottom of Bounties, Monthly, and Wars pages */
-    body.bounties-mode,
-    body.monthly-mode,
-    body.events-mode {
-      min-height: 100vh !important;
-      min-height: 100dvh !important;
-      display: flex !important;
-      flex-direction: column !important;
-    }
-
-    body.bounties-mode .bounties-stage,
-    body.monthly-mode .monthly-stage,
-    body.events-mode .events-stage {
-      flex: 1 0 auto !important;
-      min-height: 0 !important;
-      padding-bottom: 36px !important;
-    }
-
-    .bounty-follower-wrap,
-    .monthly-follower-wrap,
-    .wars-follower-wrap {
-      display: none;
-      width: 100%;
-      max-width: 100%;
-      margin: 0;
-      padding: 0;
-      position: relative;
-      z-index: 5;
-    }
-
-    body.bounties-mode .bounty-follower-wrap,
-    body.monthly-mode .monthly-follower-wrap,
-    body.events-mode.ww-rules-visible .wars-follower-wrap {
-      display: block !important;
-      margin-top: auto !important;
-      flex-shrink: 0 !important;
-      padding-top: 24px !important;
-    }
-
-    .follower-actors-layer {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      pointer-events: none;
-      z-index: 2 !important;
-    }
-
-    .follower-walker {
-      position: absolute !important;
-      left: 0 !important;
-      bottom: 18px !important;
-      width: 56px !important;
-      height: 56px !important;
-      display: flex !important;
-      align-items: flex-end !important;
-      justify-content: center !important;
-      pointer-events: auto;
-      cursor: pointer;
-      will-change: transform;
-      visibility: visible !important;
-      opacity: 1 !important;
-    }
-
-    .follower-sprite {
-      display: block !important;
-      width: 56px !important;
-      height: 56px !important;
-      background-repeat: no-repeat !important;
-      background-size: 400% 400% !important;
-      background-position: 0% 0%;
-      image-rendering: pixelated;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
-    }
-
-    .follower-walker.is-fallback img,
-    .follower-walker img.follower-fallback-img {
-      display: block !important;
-      width: 48px !important;
-      height: 48px !important;
-      object-fit: contain !important;
-      image-rendering: pixelated;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
-    }
+    .follower-actors-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .follower-walker { position: absolute; left: 0; bottom: 18px; width: 56px; height: 56px; display: flex; align-items: flex-end; justify-content: center; pointer-events: auto; cursor: pointer; will-change: transform; }
+    .follower-sprite { display: block; width: 56px; height: 56px; background-repeat: no-repeat; background-size: 400% 400%; background-position: 0% 0%; image-rendering: pixelated; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35)); }
+    .follower-walker.is-fallback img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35)); }
 
     /* WINTER WARS — Top Live Scoreboard */
     .ww-top-scoreboard { display: none; align-items: center; justify-content: center; gap: clamp(14px, 2.4vw, 28px); pointer-events: auto; user-select: none; }
@@ -598,9 +683,18 @@
     .ww-arena.players-collapsed { --ww-players-w: 0px; gap: 0px; }
 
     .ww-col {
-      position: relative; overflow: hidden; border-radius: 18px; padding: 24px 20px 26px; min-height: 440px;
-      display: flex; flex-direction: column; border: none !important; outline: none !important; box-shadow: none !important;
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 24px 20px 26px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, opacity 0.44s ease;
     }
 
@@ -611,9 +705,14 @@
     .ww-col-ice.drag-over { background: linear-gradient(180deg, rgba(48, 165, 255, 0.25) 0%, rgba(22, 118, 235, 0.13) 100%); transform: translateY(-2px); }
 
     .ww-col-players {
-      flex: 0 0 var(--ww-players-w); width: var(--ww-players-w); min-width: 0; padding-left: 16px; padding-right: 16px;
+      flex: 0 0 var(--ww-players-w);
+      width: var(--ww-players-w);
+      min-width: 0;
+      padding-left: 16px;
+      padding-right: 16px;
       background: linear-gradient(180deg, color-mix(in srgb, var(--ink, #f4f9ff) 2.4%, transparent) 0%, color-mix(in srgb, var(--ink, #f4f9ff) 0.9%, transparent) 100%);
-      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
       transition: flex-basis 0.52s cubic-bezier(0.22, 1, 0.36, 1), width 0.52s cubic-bezier(0.22, 1, 0.36, 1), padding 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease;
     }
 
@@ -633,12 +732,27 @@
     .ww-drop-list { position: relative; z-index: 2; flex: 1 1 auto; display: flex; flex-direction: column; gap: 9px; min-height: 280px; }
 
     .ww-player-pill {
-      position: relative; overflow: visible; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 4px;
-      background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important;
-      font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 1.04rem;
-      letter-spacing: 0.03em; color: var(--ink, #f4f9ff); cursor: default; user-select: none;
+      position: relative;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 4px;
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: 1.04rem;
+      letter-spacing: 0.03em;
+      color: var(--ink, #f4f9ff);
+      cursor: default;
+      user-select: none;
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, text-shadow 0.26s ease;
     }
+
     .ww-drop-list:hover .ww-player-pill { opacity: 0.56; }
     .ww-drop-list .ww-player-pill:hover { opacity: 1; transform: translateY(-1px) scale(1.022); text-shadow: 0 0 14px color-mix(in srgb, var(--ink, #f4f9ff) 28%, transparent); }
     .ww-player-name { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 auto; min-width: 0; text-align: center; white-space: nowrap; transition: justify-content 0.35s ease; }
@@ -681,10 +795,18 @@
     .ww-shiny-log-wrap { margin: 0 auto 56px; width: min(100%, 940px); display: flex; flex-direction: column; align-items: center; }
     .ww-shiny-log-hero { margin-bottom: 26px !important; width: 100%; display: flex; flex-direction: column; align-items: center; }
     .ww-shiny-log-subhead {
-      position: relative; margin: 0 auto; padding-bottom: 14px; text-align: center;
+      position: relative;
+      margin: 0 auto;
+      padding-bottom: 14px;
+      text-align: center;
       font-family: "SackersGothicLocal", "Sackers Gothic", "Sackers Gothic Medium", "Sackers Gothic Light", "Plus Jakarta Sans", sans-serif;
-      font-weight: 400; font-size: clamp(1.08rem, 1.65vw, 1.32rem); line-height: 1.42; letter-spacing: 0.14em; text-transform: uppercase;
-      color: rgba(232, 246, 255, 0.94); text-shadow: 0 0 18px rgba(185, 228, 255, 0.28), 0 0 34px rgba(130, 198, 255, 0.14);
+      font-weight: 400;
+      font-size: clamp(1.08rem, 1.65vw, 1.32rem);
+      line-height: 1.42;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(232, 246, 255, 0.94);
+      text-shadow: 0 0 18px rgba(185, 228, 255, 0.28), 0 0 34px rgba(130, 198, 255, 0.14);
     }
     .ww-shiny-log-subhead::after { content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 140px; height: 1px; background: linear-gradient(90deg, transparent, rgba(214, 240, 255, 0.45), transparent); }
     .ww-shiny-log-split { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); align-items: start; }
@@ -745,8 +867,8 @@
     body.events-mode.ww-rules-visible #openInfo { display: inline-flex !important; align-items: center; justify-content: center; }
 
     /* Winter Wars Rules Modal */
-    .modal.ww-rules-page-modal { display: block !important; overflow-y: auto !important; overflow-x: hidden !important; padding: 0 !important; z-index: 40 !important; background: color-mix(in srgb, var(--bg, #070d14) 84%, transparent) !important; backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important; }
-    .modal-card.ww-rules-modal { position: relative !important; z-index: 42 !important; display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important; max-width: 100% !important; min-height: 100vh !important; min-height: 100dvh !important; height: auto !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 84px clamp(24px, 6vw, 88px) 120px !important; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; border-radius: 0 !important; box-sizing: border-box !important; text-align: center; }
+    .modal.ww-rules-page-modal { display: block !important; overflow-y: auto !important; overflow-x: hidden !important; padding: 0 !important; background: color-mix(in srgb, var(--bg, #070d14) 84%, transparent) !important; backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important; }
+    .modal-card.ww-rules-modal { display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important; max-width: 100% !important; min-height: 100vh !important; min-height: 100dvh !important; height: auto !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 84px clamp(24px, 6vw, 88px) 120px !important; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; border-radius: 0 !important; box-sizing: border-box !important; text-align: center; }
     .ww-rules-header { width: min(100%, 1120px); text-align: center; padding-bottom: 34px; margin-bottom: 48px; border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent); }
     .ww-rules-kicker { display: block; font-family: "JetBrains Mono", monospace; font-size: 0.74rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.62; margin-bottom: 12px; color: var(--ink, #f4f9ff); }
     .ww-rules-title { margin: 0; font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: clamp(2.1rem, 3.8vw, 3.2rem); letter-spacing: 0.03em; color: var(--ink, #f4f9ff); text-shadow: 0 0 18px rgba(139, 224, 255, 0.55), 0 0 36px rgba(110, 200, 255, 0.32), 0 4px 20px rgba(139, 224, 255, 0.22); }
@@ -855,9 +977,9 @@
       const w = document.getElementById('cssSnowWrap');
       if (!w) return;
       let h = '', r = 1337, rnd = () => ((r = (r * 16807) % 2147483647) - 1) / 2147483646;
-      for (let i = 0; i < 155; i++) {
+      for (let i = 0; i < 200; i++) {
         const x0 = rnd() * 100, dx = rnd() * 20 - 10, x1 = x0 + dx, x2 = x0 + dx * 0.5;
-        const y1 = 30 + rnd() * 50, s = 0.25 + rnd() * 0.85, o = 0.15 + rnd() * 0.78, dur = 11 + ((rnd() * 19) | 0), del = -((rnd() * 28) | 0) - 1;
+        const y1 = 30 + rnd() * 50, s = rnd(), o = rnd(), dur = 10 + ((rnd() * 21) | 0), del = -((rnd() * 30) | 0) - 1;
         h += `<div class="snow" style="opacity:${o.toFixed(4)};--x0:${x0.toFixed(4)}vw;--x1:${x1.toFixed(4)}vw;--x2:${x2.toFixed(4)}vw;--y1:${y1.toFixed(3)}vh;--s:${s.toFixed(4)};animation:snowFall ${dur}s ${del}s linear infinite"></div>`;
       }
       w.innerHTML = h;
@@ -1213,13 +1335,13 @@
       const FALLBACK_SPRITE = `${POKEAPI_SPRITES}pokemon/shiny/`;
       const HOME_SPRITE = `${POKEAPI_SPRITES}pokemon/other/home/shiny/`;
       const ITEM_SPRITE_BASE = `${POKEAPI_SPRITES}items/`;
-      const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
       const FOLLOWER_SPRITES_DIRS = ['./followersprites/', './followersprites2/'];
       const TOTAL_DEX = 649;
       const CACHE_PREFIX = 'winter_pokeapi_v1_';
       const LIVE_CACHE_KEY = 'winter_live_data_cache_v1';
       const FAV_HUNTS_KEY = 'winter_hunt_favs_v1';
       const FAV_BOUNTIES_KEY = 'winter_bounty_favs_v1';
+      const MISSING_SHEETS_CACHE_KEY = 'winter_missing_sheets_v2';
       const HUNTS_PER_PAGE = 10;
       const TWO_PI = Math.PI * 2;
       const getPrimarySpriteUrl = dex => `${GEN5_STATIC}${dex}.png`;
@@ -1257,71 +1379,16 @@
         });
       }
 
-      // Deduplicated sprite animation & static URL caching
-      const animSupportByDex = new Map();
-      const animProbeInflight = new Map();
-      const resolvedStaticUrlByDex = new Map();
-
-      function ensureImgStaticLoaded(img) {
-        if (!img) return;
-        const dex = img.dataset.dex;
-        const pendingSrc = img.dataset.src;
-        if (pendingSrc) {
-          img.removeAttribute('data-src');
-          img.src = (dex && resolvedStaticUrlByDex.get(dex)) || pendingSrc;
-        }
-      }
-
-      function revertSpriteToStatic(img) {
-        if (!img || !img.dataset.dex) return;
-        ensureImgStaticLoaded(img);
-        const dex = img.dataset.dex;
-        const staticUrl = resolvedStaticUrlByDex.get(dex) || getPrimarySpriteUrl(dex);
-        if (img.dataset.isAnim === '1' || img.src !== staticUrl) {
-          img.dataset.isAnim = '0';
-          if (img.src !== staticUrl) img.src = staticUrl;
-        }
-      }
-
       function upgradeSpriteToAnim(img) {
-        if (!img || !img.dataset.dex) return;
-        ensureImgStaticLoaded(img);
-        const dex = img.dataset.dex;
-        const animUrl = `${GEN5_ANIM}${dex}.gif`;
-        const cached = animSupportByDex.get(dex);
-        if (cached === true) {
-          img.dataset.isAnim = '1';
-          if (img.src !== animUrl) img.src = animUrl;
-          return;
-        }
-        if (cached === false) return;
-
-        let waiters = animProbeInflight.get(dex);
-        if (waiters) { waiters.push(img); return; }
-        waiters = [img];
-        animProbeInflight.set(dex, waiters);
-
+        if (!img || !img.dataset.dex || img.dataset.animChecked === '1') return;
         const probe = new Image();
-        probe.onload = () => {
-          animSupportByDex.set(dex, true);
-          animProbeInflight.delete(dex);
-          for (const target of waiters) {
-            if (!target.isConnected) continue;
-            // For showcase cards, only swap to GIF if still in the active showcase card
-            const card = target.closest('#track .card');
-            if (card && !card.classList.contains('is-active-showcase')) continue;
-            target.dataset.isAnim = '1';
-            target.src = animUrl;
-          }
-        };
-        probe.onerror = () => {
-          animSupportByDex.set(dex, false);
-          animProbeInflight.delete(dex);
-        };
+        const animUrl = `${GEN5_ANIM}${img.dataset.dex}.gif`;
+        probe.onload = () => { img.dataset.animChecked = '1'; if (img.isConnected) img.src = animUrl; };
+        probe.onerror = () => { img.dataset.animChecked = '1'; };
         probe.src = animUrl;
       }
 
-      // Instant boot from window.WINTER_DATA + cached live snapshot
+      // Instant boot from window.WINTER_DATA + cached live snapshot (no blocking fetch waterfall)
       const cachedSnap = readJsonLS(LIVE_CACHE_KEY, null);
       const baseData = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
       let DATA = {
@@ -1338,7 +1405,7 @@
       };
 
       let SHINYBOARD_CONNECTED = false;
-      const SHOWCASES = [];
+      const SHOWCASES = Array.isArray(DATA.showcases) ? [...DATA.showcases] : [];
       const THEMES = Array.isArray(DATA.themes) ? DATA.themes : [];
 
       const DIAL_ITEMS = [
@@ -1417,14 +1484,10 @@
         return icons.length ? `<span class="shiny-cat-badges">${icons.join('')}</span>` : '';
       }
 
-      const renderSpriteImg = (mon, deferred = false) => {
-        const url = getPrimarySpriteUrl(mon.dex);
-        const srcAttr = deferred ? `src="${BLANK_IMG}" data-src="${url}"` : `src="${url}"`;
-        return `${mon.best ? BEST_STAR_BADGE : ''}<img ${srcAttr} data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />${renderShinyCategoryBadges(mon)}`;
-      };
+      const renderSpriteImg = mon => `${mon.best ? BEST_STAR_BADGE : ''}<img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />${renderShinyCategoryBadges(mon)}`;
 
       const createSnowgroundSvg = prefix => `
-        <svg class="snowground-terrain" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1;">
+        <svg class="snowground-terrain" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="${prefix}SnowFarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8bb8db" stop-opacity="0.34"/><stop offset="100%" stop-color="#487196" stop-opacity="0.16"/></linearGradient>
             <linearGradient id="${prefix}SnowMidGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8f0ff" stop-opacity="0.88"/><stop offset="48%" stop-color="#a8cde8" stop-opacity="0.84"/><stop offset="100%" stop-color="#6c96bd" stop-opacity="0.88"/></linearGradient>
@@ -1484,11 +1547,7 @@
 
       function rebuildDerivedShowcaseData() {
         SHOWCASES.length = 0;
-        if (Array.isArray(DATA.showcases)) {
-          DATA.showcases.forEach((s, i) => {
-            SHOWCASES.push({ ...s, idx: String(s.idx || String(i + 1).padStart(2, '0')) });
-          });
-        }
+        if (Array.isArray(DATA.showcases)) DATA.showcases.forEach(s => SHOWCASES.push(s));
         OWNED_BY_DEX.clear();
         DEX_KNOWN_NAME.clear();
         for (const s of SHOWCASES) {
@@ -1546,18 +1605,11 @@
               img.dataset.dex = String(item.dex);
               img.src = getPrimarySpriteUrl(item.dex);
               img.alt = item.label;
-              upgradeSpriteToAnim(img);
               img.classList.remove('bounty-cycle-fade');
             }, 180);
           });
         }, 5000);
       }
-
-      const cards = [], cardEntries = [];
-      let currentX = 0, isGrid = false, isDexMode = false, isHuntMode = false, isBountiesMode = false;
-      let isMonthlyMode = false, isWinterMode = false, isEventsMode = false, isExtraMode = false;
-      let activeCat = 'all', query = '', filterTimer = null, lastTime = performance.now();
-      let activeShowcaseEntry = null;
 
       function renderBountiesPoster() {
         if (!bountyCardsGrid) return;
@@ -1578,7 +1630,7 @@
               <span class="bounty-reward-val">${escapeAttr(b.reward)}</span>
             </article>`;
         }).join('');
-        if (isBountiesMode) bountyCardsGrid.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
+        bountyCardsGrid.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
         startBountySpriteLoops();
       }
 
@@ -1618,93 +1670,19 @@
               </div>
             </div>`;
         }).join('');
-        if (isMonthlyMode) monthlyGridBody.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
+        monthlyGridBody.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
         if (monthlyTotalSub) monthlyTotalSub.textContent = `Total Shinies : ${total}`;
       }
       renderMonthlyShowcase();
 
       themeMenu.innerHTML = THEMES.map((t, i) => `<button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}"><span class="opt-swatch" style="background:${escapeAttr(t.swatch)}"></span>${escapeAttr(t.label)}</button>`).join('');
 
-
-      function setCardSpritesState(entry, animate) {
-        if (!entry) return;
-        const imgs = entry.imgs || (entry.imgs = Array.from(entry.el.querySelectorAll('img[data-dex]')));
-        entry.el.classList.toggle('is-active-showcase', animate);
-        if (animate) {
-          entry.hydrated = true;
-          for (const img of imgs) upgradeSpriteToAnim(img);
-        } else {
-          for (const img of imgs) revertSpriteToStatic(img);
-        }
-      }
-
-      function hydrateCardPngs(entry) {
-        if (!entry || entry.hydrated) return;
-        entry.hydrated = true;
-        const imgs = entry.imgs || (entry.imgs = Array.from(entry.el.querySelectorAll('img[data-dex]')));
-        for (const img of imgs) ensureImgStaticLoaded(img);
-      }
-
-      let showcaseVisPending = false;
-      function scheduleShowcaseVisibilityUpdate() {
-        if (showcaseVisPending) return;
-        showcaseVisPending = true;
-        requestAnimationFrame(() => {
-          showcaseVisPending = false;
-          updateActiveShowcaseVisibility();
-        });
-      }
-
-      function updateActiveShowcaseVisibility() {
-        if (isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) {
-          if (activeShowcaseEntry) {
-            setCardSpritesState(activeShowcaseEntry, false);
-            activeShowcaseEntry = null;
-          }
-          return;
-        }
-        const vw = window.innerWidth || 1280, vh = window.innerHeight || 720;
-        let bestEntry = null, bestArea = 0, bestCenterDist = Infinity;
-
-        for (const entry of cardEntries) {
-          if (!entry.visible) continue;
-          let left, right, top, bottom;
-          if (!isGrid && entry.width > 0) {
-            left = entry.offsetLeft - currentX;
-            right = left + entry.width;
-            top = 0;
-            bottom = vh;
-          } else {
-            const r = entry.el.getBoundingClientRect();
-            left = r.left; right = r.right; top = r.top; bottom = r.bottom;
-          }
-
-          // Pre-hydrate static PNGs for cards within ~1.4 viewports of screen
-          const nearScreen = !isGrid ? (right > -vw * 0.45 && left < vw * 1.45) : (bottom > -vh * 0.45 && top < vh * 1.45);
-          if (nearScreen) hydrateCardPngs(entry);
-
-          const visW = Math.max(0, Math.min(vw, right) - Math.max(0, left));
-          const visH = Math.max(0, Math.min(vh, bottom) - Math.max(0, top));
-          const area = visW * visH;
-          if (area <= 0) continue;
-
-          const centerDist = Math.abs((left + right) * 0.5 - vw * 0.5) + Math.abs((top + bottom) * 0.5 - vh * 0.5);
-          if (area > bestArea + 4 || (Math.abs(area - bestArea) <= 4 && centerDist < bestCenterDist)) {
-            bestArea = area;
-            bestCenterDist = centerDist;
-            bestEntry = entry;
-          }
-        }
-
-        if (bestEntry !== activeShowcaseEntry) {
-          if (activeShowcaseEntry) setCardSpritesState(activeShowcaseEntry, false);
-          activeShowcaseEntry = bestEntry;
-          if (activeShowcaseEntry) setCardSpritesState(activeShowcaseEntry, true);
-        }
-      }
+      const cards = [], cardEntries = [];
+      let currentX = 0, isGrid = false, isDexMode = false, isHuntMode = false, isBountiesMode = false;
+      let isMonthlyMode = false, isWinterMode = false, isEventsMode = false, isExtraMode = false;
+      let activeCat = 'all', query = '', filterTimer = null, lastTime = performance.now();
 
       function renderShowcaseTrack() {
-        activeShowcaseEntry = null;
         track.innerHTML = SHOWCASES.map((s, idx) => `
           <article class="card group" data-idx="${escapeAttr(s.idx || String(idx + 1).padStart(2, '0'))}">
             <header class="showcase-head">
@@ -1714,20 +1692,20 @@
             <div class="trophy-grid">
               ${(s.shinies || []).map(mon => `
                 <div class="trophy-cell${getShinyCategories(mon).has('alpha') ? ' is-alpha' : ''}" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
-                  ${renderSpriteImg(mon, true)}
+                  ${renderSpriteImg(mon)}
                   <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
                 </div>`).join('')}
             </div>
           </article>`).join('') + '<p class="empty-msg font-sans tracking-[0.02em]" id="emptyMsg">No matching shiny showcases found.</p>';
 
+        track.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
         cards.length = 0;
         cardEntries.length = 0;
         track.querySelectorAll('.card').forEach((el, idx) => {
           const s = SHOWCASES[idx];
           cards.push(el);
           cardEntries.push({
-            data: s, el, head: el.querySelector('.showcase-head'), visible: true,
-            offsetLeft: 0, width: 0, baseMidX: 0, hydrated: false, imgs: null,
+            data: s, el, head: el.querySelector('.showcase-head'), visible: true, baseMidX: 0,
             searchText: `${s.member} ${s.profile?.rank || ''} ${(s.shinies || []).map(m => m.name).join(' ')}`.toLowerCase()
           });
         });
@@ -1739,17 +1717,7 @@
         if (!img || img.tagName !== 'IMG' || !img.dataset.dex) return;
         const dex = img.dataset.dex, step = Number(img.dataset.fallback || 0);
         const fallbacks = [`${FALLBACK_SPRITE}${dex}.png`, `${HOME_SPRITE}${dex}.png`, `${POKEAPI_SPRITES}pokemon/${dex}.png`];
-        if (step < fallbacks.length) {
-          img.dataset.fallback = String(step + 1);
-          img.src = fallbacks[step];
-        }
-      }, true);
-
-      document.addEventListener('load', e => {
-        const img = e.target;
-        if (img && img.tagName === 'IMG' && img.dataset.dex && img.dataset.isAnim !== '1' && !img.src.startsWith('data:')) {
-          if (!resolvedStaticUrlByDex.has(img.dataset.dex)) resolvedStaticUrlByDex.set(img.dataset.dex, img.src);
-        }
+        if (step < fallbacks.length) { img.dataset.fallback = String(step + 1); img.src = fallbacks[step]; }
       }, true);
 
       // PokeMMO Live Season/Time & Hunt Locations
@@ -1847,6 +1815,7 @@
 
         huntDataPromise = (async () => {
           try {
+            // Fast path: 24h IndexedDB cache avoids re-downloading & re-indexing monsters.json
             const cached = await idbOp('readonly', st => st.get('hunt_rows_v1'));
             if (cached?.rows?.length && (Date.now() - (cached.ts || 0) < 86400000)) {
               allHuntRows = cached.rows;
@@ -2027,7 +1996,8 @@
       }
 
       const bindHuntToggleGroup = (id, key, setObj) => $(id).addEventListener('click', e => {
-        const pill = e.target.closest('.hunt-pill'), val = pill?.dataset[key];
+        const pill = e.target.closest('.hunt-pill');
+        const val = pill?.dataset[key];
         if (!val) return;
         setObj.has(val) ? setObj.delete(val) : setObj.add(val);
         pill.classList.toggle('active', setObj.has(val));
@@ -2060,15 +2030,13 @@
         if (!sprite?.dataset.dex || (e.relatedTarget && sprite.contains(e.relatedTarget))) return;
         const dex = sprite.dataset.dex, animSrc = `${GEN5_ANIM}${dex}.gif`;
         sprite.classList.add('is-hovering');
-        if (animSupportByDex.get(dex) === true) { sprite.src = animSrc; return; }
-        if (animSupportByDex.get(dex) === false) return;
         if (sprite.dataset.gifPreloaded !== '1') {
           sprite.dataset.gifPreloaded = '1';
           const pre = new Image();
-          pre.onload = () => { animSupportByDex.set(dex, true); if (sprite.classList.contains('is-hovering') && sprite.isConnected) sprite.src = animSrc; };
-          pre.onerror = () => { animSupportByDex.set(dex, false); sprite.src = `${GEN5_STATIC}${dex}.png`; };
+          pre.onload = () => { if (sprite.classList.contains('is-hovering') && sprite.isConnected) sprite.src = animSrc; };
+          pre.onerror = () => { sprite.src = `${GEN5_STATIC}${dex}.png`; };
           pre.src = animSrc;
-        }
+        } else sprite.src = animSrc;
       });
       huntRoutesList.addEventListener('pointerout', e => {
         const sprite = e.target.closest('.hunt-mon-sprite');
@@ -2162,9 +2130,9 @@
         return results;
       }
 
-      // Shiny Dex with Viewport IntersectionObserver (prevents loading/animating all 649 GIFs at once)
+      // Shiny Dex
       const DEX_TYPES = [{ id: 'species', label: 'Species Dex' }, { id: 'line', label: 'Line Dex' }];
-      let dexEntries = [], dexBuilt = false, dexNamesLoaded = false, lineDataLoaded = false, dexObserver = null;
+      let dexEntries = [], dexBuilt = false, dexNamesLoaded = false, lineDataLoaded = false;
       let activeDexFilter = 'species', speciesCaughtCount = 0, lineCaughtCount = 0, returnAnimTimer = null;
       const LINE_OWNERS_BY_DEX = new Map(), speciesCache = new Map(), chainCache = new Map();
 
@@ -2262,23 +2230,10 @@
         if (activeDexFilter === 'line') updateDexProgressUI();
       }
 
-      function setupDexObserver() {
-        if (dexObserver || typeof IntersectionObserver === 'undefined') return;
-        dexObserver = new IntersectionObserver(entries => {
-          for (const io of entries) {
-            const img = io.target.firstElementChild;
-            if (!img) continue;
-            if (io.isIntersecting) upgradeSpriteToAnim(img);
-            else revertSpriteToStatic(img);
-          }
-        }, { rootMargin: '220px 0px' });
-      }
-
       function buildDexSprites() {
         if (dexBuilt) { applyDexModeView(); return; }
         dexBuilt = true;
         recomputeLineOwners();
-        setupDexObserver();
         const frag = document.createDocumentFragment();
         dexEntries = new Array(TOTAL_DEX);
         speciesCaughtCount = 0;
@@ -2290,15 +2245,8 @@
           card.className = `dex-sprite-card ${isCaught ? 'caught' : 'uncaught'}${!isCaught && ACTIVE_BOUNTY_BY_DEX.has(dex) ? ' has-bounty' : ''}`;
           card.dataset.dex = String(dex);
           const img = document.createElement('img');
-          img.src = BLANK_IMG;
-          img.dataset.src = getPrimarySpriteUrl(dex);
-          img.dataset.dex = String(dex);
-          img.alt = `Shiny #${dex}`;
-          img.loading = 'lazy';
-          img.decoding = 'async';
-          card.appendChild(img);
-          frag.appendChild(card);
-          dexObserver?.observe(card);
+          img.src = getPrimarySpriteUrl(dex); img.dataset.dex = String(dex); img.alt = `Shiny #${dex}`; img.loading = 'lazy'; img.decoding = 'async';
+          upgradeSpriteToAnim(img); card.appendChild(img); frag.appendChild(card);
           dexEntries[dex - 1] = { dex, name: initialName, owners, el: card, searchText: `${initialName.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}` };
         }
         lineCaughtCount = speciesCaughtCount;
@@ -2388,13 +2336,14 @@
       });
       window.addEventListener('scroll', hideOwnerTooltip, { passive: true });
 
-      // Roaming PMD Follower Actors (fast parallel probing + instant visible fallback while probing)
+      // Roaming Follower Actors
       const SHEET_STEPS = ['0%', '33.3333%', '66.6667%', '100%'];
       const DIR_ROW_Y = { down: '0%', left: '33.3333%', right: '66.6667%', up: '100%' };
       const FOLLOWER_GRAVITY = 360;
       let followerActors = [], followerResizeObserver = null;
-      try { localStorage.removeItem('winter_missing_sheets_v1'); localStorage.removeItem('winter_missing_sheets_v2'); } catch {}
-      const missingSheetDexSet = new Set();
+      try { localStorage.removeItem('winter_missing_sheets_v1'); } catch {}
+      const missingSheetDexSet = new Set(readJsonLS(MISSING_SHEETS_CACHE_KEY, []) || []);
+      const persistMissingSheets = () => writeJsonLS(MISSING_SHEETS_CACHE_KEY, Array.from(missingSheetDexSet));
       const resolvedSheetUrlByDex = new Map(), inflightProbeByDex = new Map();
 
       function stopFollowerRoam() {
@@ -2403,7 +2352,7 @@
       }
       function syncFollowerBounds(stageEl) {
         if (!stageEl || !followerActors.length) return;
-        const stageW = stageEl.clientWidth || window.innerWidth || 720, pad = 14;
+        const stageW = stageEl.clientWidth || 720, pad = 14;
         for (const a of followerActors) {
           a.minX = pad; a.maxX = Math.max(pad, stageW - a.width - pad);
           a.x = Math.max(a.minX, Math.min(a.maxX, a.x));
@@ -2414,10 +2363,8 @@
           a.fallbackImg.style.transform = `scaleX(${a.dir === 'left' ? -1 : 1}) translateY(${a.hovered ? -2 : 0}px)`;
           return;
         }
-        if (a.spriteEl) {
-          a.spriteEl.style.backgroundPosition = `${SHEET_STEPS[a.frame & 3]} ${DIR_ROW_Y[a.dir] || DIR_ROW_Y.down}`;
-          a.spriteEl.style.transform = a.hovered ? 'translateY(-2px)' : 'translateY(0px)';
-        }
+        a.spriteEl.style.backgroundPosition = `${SHEET_STEPS[a.frame & 3]} ${DIR_ROW_Y[a.dir] || DIR_ROW_Y.down}`;
+        a.spriteEl.style.transform = a.hovered ? 'translateY(-2px)' : 'translateY(0px)';
       }
       function pickNextFollowerState(a) {
         const roll = Math.random();
@@ -2465,116 +2412,53 @@
         }
       }
 
-      function setActorSheetUrl(actor, url) {
-        if (!actor || !actor.el.isConnected) return;
-        actor.isFallback = false;
-        actor.el.classList.remove('is-fallback');
-        if (actor.fallbackImg) { actor.fallbackImg.remove(); actor.fallbackImg = null; }
-        if (!actor.spriteEl) {
-          const sp = document.createElement('span');
-          sp.className = 'follower-sprite';
-          sp.setAttribute('role', 'img');
-          actor.el.appendChild(sp);
-          actor.spriteEl = sp;
-        }
-        actor.spriteEl.style.backgroundImage = `url('${url}')`;
-        applyActorSheetFrame(actor);
-      }
-
+      const setActorSheetUrl = (actor, url) => { if (actor && !actor.isFallback && actor.spriteEl) actor.spriteEl.style.backgroundImage = `url('${url}')`; };
       function switchActorToFallback(actor, mon) {
-        if (!actor || !actor.el.isConnected || actor.isFallback) return;
-        actor.isFallback = true;
-        actor.el.classList.add('is-fallback');
-        if (actor.spriteEl) { actor.spriteEl.remove(); actor.spriteEl = null; }
+        if (!actor.el.isConnected || actor.isFallback) return;
+        actor.isFallback = true; actor.el.classList.add('is-fallback'); actor.spriteEl?.remove();
         const img = document.createElement('img');
-        img.className = 'follower-fallback-img';
-        img.src = getPrimarySpriteUrl(mon.dex);
-        img.dataset.dex = String(mon.dex);
-        img.alt = `Shiny ${mon.name} follower`;
-        actor.el.appendChild(img);
-        actor.fallbackImg = img;
-        applyActorSheetFrame(actor);
+        img.src = getPrimarySpriteUrl(mon.dex); img.dataset.dex = String(mon.dex); img.alt = `Shiny ${mon.name} follower`;
+        actor.el.appendChild(img); actor.fallbackImg = img; applyActorSheetFrame(actor);
       }
-
       function resolveFollowerSheetCandidates(dex) {
         const d = String(Number(dex) || dex), ids = Array.from(new Set([d, d.padStart(3, '0'), d.padStart(4, '0')]));
-        const suffixes = ['-b-s.png', '-s.png', '.png', '_1-b-s.png', '-m-s.png', '-f-s.png', '-b-n.png', '-m-n.png', '-f-n.png', '_2-b-s.png', '_1-b-n.png', '_2-b-n.png'];
+        const suffixes = ['-b-s.png', '_1-b-s.png', '_2-b-s.png', '-m-s.png', '-f-s.png', '-b-n.png', '_1-b-n.png', '_2-b-n.png', '-m-n.png', '-f-n.png', '-s.png', '.png'];
         const urls = [];
         for (const sfx of suffixes) for (const dir of FOLLOWER_SPRITES_DIRS) for (const id of ids) urls.push(`${dir}${id}${sfx}`);
         return urls;
       }
-
       function probeFollowerSheetChain(dexKey, entries) {
-        if (resolvedSheetUrlByDex.has(dexKey)) {
-          const cachedUrl = resolvedSheetUrlByDex.get(dexKey);
-          entries.forEach(e => setActorSheetUrl(e.actor, cachedUrl));
-          return;
-        }
-        if (missingSheetDexSet.has(dexKey)) {
-          entries.forEach(e => switchActorToFallback(e.actor, e.mon));
-          return;
-        }
+        if (resolvedSheetUrlByDex.has(dexKey)) { entries.forEach(e => setActorSheetUrl(e.actor, resolvedSheetUrlByDex.get(dexKey))); return; }
+        if (missingSheetDexSet.has(dexKey)) { entries.forEach(e => switchActorToFallback(e.actor, e.mon)); return; }
         let waiters = inflightProbeByDex.get(dexKey);
         if (waiters) { waiters.push(...entries); return; }
-        waiters = [...entries];
-        inflightProbeByDex.set(dexKey, waiters);
-
-        const candidates = resolveFollowerSheetCandidates(dexKey);
-        let cursor = 0, done = false;
-
-        // Show static sprite immediately if sheet probe takes >250ms so walkers are never invisible
-        const quickFallbackTimer = setTimeout(() => {
-          if (!done) waiters.forEach(w => { if (!w.actor.isFallback && !resolvedSheetUrlByDex.has(dexKey)) switchActorToFallback(w.actor, w.mon); });
-        }, 250);
-
+        waiters = [...entries]; inflightProbeByDex.set(dexKey, waiters);
+        const candidates = resolveFollowerSheetCandidates(dexKey); let attempt = 0;
         const finish = url => {
-          if (done) return;
-          done = true;
-          clearTimeout(quickFallbackTimer);
           inflightProbeByDex.delete(dexKey);
-          if (url) {
-            resolvedSheetUrlByDex.set(dexKey, url);
-            waiters.forEach(w => setActorSheetUrl(w.actor, url));
-          } else {
-            missingSheetDexSet.add(dexKey);
-            waiters.forEach(w => switchActorToFallback(w.actor, w.mon));
-          }
+          if (url) { resolvedSheetUrlByDex.set(dexKey, url); waiters.forEach(w => setActorSheetUrl(w.actor, url)); }
+          else { missingSheetDexSet.add(dexKey); persistMissingSheets(); waiters.forEach(w => switchActorToFallback(w.actor, w.mon)); }
         };
-
-        const testBatch = () => {
-          if (done) return;
-          if (cursor >= candidates.length) return finish(null);
-          const batch = candidates.slice(cursor, cursor + 6);
-          cursor += batch.length;
-          let remaining = batch.length;
-          batch.forEach(url => {
-            const p = new Image();
-            p.onload = () => finish(url);
-            p.onerror = () => { remaining--; if (remaining === 0 && !done) testBatch(); };
-            p.src = url;
-          });
+        const tryNext = () => {
+          if (attempt >= candidates.length) return finish(null);
+          const url = candidates[attempt++], p = new Image();
+          p.onload = () => finish(url); p.onerror = tryNext; p.src = url;
         };
-        testBatch();
+        tryNext();
       }
 
       function initFollowerRoam(shinies, stageId = 'modalFollowerStage') {
         stopFollowerRoam();
         const stageEl = $(stageId);
-        if (!stageEl) return;
-        const list = Array.isArray(shinies) ? shinies.filter(m => Number(m?.dex) > 0) : [];
-        if (!list.length) {
-          stageEl.innerHTML = createSnowgroundSvg(stageId);
-          return;
-        }
-
-        stageEl.innerHTML = `${createSnowgroundSvg(stageId)}<div class="follower-actors-layer">${list.map((mon, idx) => {
+        if (!stageEl || !Array.isArray(shinies) || !shinies.length) return;
+        stageEl.innerHTML = `${createSnowgroundSvg(stageId)}<div class="follower-actors-layer">${shinies.map((mon, idx) => {
           const url = resolvedSheetUrlByDex.get(String(mon.dex)) || `${FOLLOWER_SPRITES_DIRS[0]}${mon.dex}-b-s.png`;
           return `<div class="follower-walker" data-walker-idx="${idx}">${mon.best ? BEST_STAR_BADGE : ''}<span class="follower-sprite" style="background-image:url('${url}');" role="img" aria-label="Shiny ${escapeAttr(mon.name)} follower"></span></div>`;
         }).join('')}</div>`;
 
         const stageW = stageEl.clientWidth || window.innerWidth || 720, actorsByDex = new Map();
         followerActors = Array.from(stageEl.querySelectorAll('.follower-walker')).map((el, idx) => {
-          const mon = list[idx], dexKey = String(mon.dex), minX = 14, maxX = Math.max(minX, stageW - 70);
+          const mon = shinies[idx], dexKey = String(mon.dex), minX = 14, maxX = Math.max(minX, stageW - 70);
           const actor = {
             el, spriteEl: el.querySelector('.follower-sprite'), fallbackImg: null, isFallback: false,
             x: minX + ((idx * 89 + Math.random() * 56) % Math.max(1, maxX - minX)), minX, maxX, width: 56,
@@ -2584,7 +2468,7 @@
           };
           if (resolvedSheetUrlByDex.has(dexKey)) setActorSheetUrl(actor, resolvedSheetUrlByDex.get(dexKey));
           else if (missingSheetDexSet.has(dexKey)) switchActorToFallback(actor, mon);
-          else { let arr = actorsByDex.get(dexKey); if (!arr) actorsByDex.set(dexKey, (arr = [])); arr.push({ actor, mon }); }
+          else { let list = actorsByDex.get(dexKey); if (!list) actorsByDex.set(dexKey, (list = [])); list.push({ actor, mon }); }
 
           el.addEventListener('pointerenter', () => { actor.hovered = true; applyActorSheetFrame(actor); });
           el.addEventListener('pointerleave', () => { actor.hovered = false; actor.dir = Math.random() < 0.5 ? 'right' : 'left'; actor.stateTimer = 0.7 + Math.random() * 1.4; });
@@ -2592,10 +2476,8 @@
           applyActorSheetFrame(actor);
           return actor;
         });
-
         actorsByDex.forEach((entries, dexKey) => probeFollowerSheetChain(dexKey, entries));
         requestAnimationFrame(() => syncFollowerBounds(stageEl));
-        setTimeout(() => syncFollowerBounds(stageEl), 80);
         if (typeof ResizeObserver !== 'undefined') {
           followerResizeObserver = new ResizeObserver(() => syncFollowerBounds(stageEl));
           followerResizeObserver.observe(stageEl);
@@ -2637,12 +2519,7 @@
         const r = (activeSparkleCell.querySelector('img') || activeSparkleCell).getBoundingClientRect();
         sparkleFx.style.transform = `translate3d(${(r.left + r.width * 0.5).toFixed(1)}px, ${(r.top + r.height * 0.5).toFixed(1)}px, 0)`;
       }
-      window.addEventListener('scroll', () => {
-        if (activeSparkleCell) sparkleAnchorDirty = true;
-        if (isGrid && !isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode && !isWinterMode && !isEventsMode && !isExtraMode) {
-          scheduleShowcaseVisibilityUpdate();
-        }
-      }, { passive: true });
+      window.addEventListener('scroll', () => { if (activeSparkleCell) sparkleAnchorDirty = true; }, { passive: true });
       window.addEventListener('resize', () => { if (activeSparkleCell) sparkleAnchorDirty = true; }, { passive: true });
 
       const isSparkleEligibleDexCard = card => card?.classList.contains('dex-sprite-card') && (card.classList.contains('caught') || (dexGrid.classList.contains('line-mode') && card.classList.contains('line-only')));
@@ -2688,17 +2565,12 @@
 
       function cacheCardHorizontalPositions() {
         if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) return;
-        for (const entry of cardEntries) {
-          if (!entry.visible) continue;
-          entry.offsetLeft = entry.el.offsetLeft;
-          entry.width = entry.el.offsetWidth;
-          entry.baseMidX = entry.offsetLeft + entry.width * 0.5;
-        }
+        for (const entry of cardEntries) if (entry.visible) entry.baseMidX = entry.el.offsetLeft + entry.el.offsetWidth * 0.5;
       }
 
       // Snow Canvas (bursts + title drips)
       const snowCanvas = $('snowCanvas'), snowCtx = snowCanvas?.getContext('2d', { alpha: true });
-      let snowW = 0, snowH = 0, snowDpr = 1, snowBursts = [], titleSnowFlakes = [], titleDripAccum = 0, snowCanvasDirty = false;
+      let snowW = 0, snowH = 0, snowDpr = 1, snowBursts = [], titleSnowFlakes = [], titleDripAccum = 0;
 
       function getViewportSize() {
         const doc = document.documentElement;
@@ -2771,17 +2643,13 @@
         if (!snowCanvas || !snowCtx) return;
         const vp = getViewportSize();
         if (vp.w !== snowW || vp.h !== snowH || !snowCanvas.width || !snowCanvas.height) initSnow();
+        snowCtx.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
 
         if ((isDexMode || isHuntMode || isBountiesMode || isMonthlyMode) && !prefersReducedMotion) {
           titleDripAccum += dt;
           if (titleDripAccum >= 0.34) { titleDripAccum = 0; if (Math.random() < 0.72) spawnTitleSnowParticle(); }
         }
-        if (!snowBursts.length && !titleSnowFlakes.length) {
-          if (snowCanvasDirty) { snowCtx.clearRect(0, 0, snowW, snowH); snowCanvasDirty = false; }
-          return;
-        }
-        snowCanvasDirty = true;
-        snowCtx.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
+        if (!snowBursts.length && !titleSnowFlakes.length) return;
         snowCtx.clearRect(0, 0, snowW, snowH);
 
         for (let i = titleSnowFlakes.length - 1; i >= 0; i--) {
@@ -2848,12 +2716,10 @@
           if (isBountiesMode) syncFollowerBounds($('bountyFollowerStage'));
           if (isMonthlyMode) syncFollowerBounds($('monthlyFollowerStage'));
           if (isEventsMode && activeEventsTab === 'winter-wars') syncFollowerBounds($('warsFollowerStage'));
-          if (!isDexMode && !isHuntMode && !isBountiesMode && !isMonthlyMode && !isWinterMode && !isEventsMode && !isExtraMode) scheduleShowcaseVisibilityUpdate();
           return;
         }
         cacheCardHorizontalPositions();
         document.body.style.height = `${Math.max(0, track.scrollWidth - window.innerWidth) + window.innerHeight}px`;
-        scheduleShowcaseVisibilityUpdate();
       }
 
       function tick(now) {
@@ -2873,7 +2739,6 @@
                 if (!entry.visible) continue;
                 entry.head.style.transform = `translate3d(${Math.max(-14, Math.min(14, (mid - (entry.baseMidX - currentX)) * 0.02)).toFixed(1)}px, 0, 0)`;
               }
-              updateActiveShowcaseVisibility();
             }
           }
           if (activeSparkleCell) updateSparkleAnchor();
@@ -2909,8 +2774,8 @@
 
         const run = () => {
           setActiveModeFlags(mode);
-          if (!isBountiesMode && $('bountyFollowerStage')) $('bountyFollowerStage').innerHTML = '';
-          if (!isMonthlyMode && $('monthlyFollowerStage')) $('monthlyFollowerStage').innerHTML = '';
+          if (!isBountiesMode) $('bountyFollowerStage') && ($('bountyFollowerStage').innerHTML = '');
+          if (!isMonthlyMode) $('monthlyFollowerStage') && ($('monthlyFollowerStage').innerHTML = '');
           if (!isBountiesMode && !isMonthlyMode && !modal.classList.contains('open')) stopFollowerRoam();
 
           if (isDexMode) { buildDexSprites(); applyDexModeView(); }
@@ -2929,7 +2794,6 @@
 
           window.scrollTo({ top: 0, behavior: 'instant' });
           currentX = 0; track.style.transform = 'translate3d(0, 0, 0)'; resize();
-          updateActiveShowcaseVisibility();
           if (smooth) requestAnimationFrame(() => [track, dexStage, huntStage, bountiesStage, monthlyStage].forEach(el => el.classList.remove('fading')));
         };
 
@@ -3067,7 +2931,7 @@
             <div class="roaster-rank-group">
               <div class="roaster-rank-head"><span class="roaster-rank-line" aria-hidden="true"></span><span class="roaster-rank-label">${escapeAttr(grp.label)}</span><span class="roaster-rank-line" aria-hidden="true"></span></div>
               <div class="roaster-rows">${rows.map(rowItems => `<div class="roaster-row">${rowItems.map(s => `
-                <div class="roaster-item" data-member-idx="${escapeAttr(s.idx)}" data-member-name="${escapeAttr(s.member)}" role="button" tabindex="0" aria-label="View ${escapeAttr(s.member)} trainer profile">
+                <div class="roaster-item" data-member-idx="${escapeAttr(s.idx)}" role="button" tabindex="0" aria-label="View ${escapeAttr(s.member)} trainer profile">
                   <span class="roaster-name">${escapeAttr(s.member)}</span>
                   <span class="roaster-count">${(s.shinies || []).length} shinies</span>
                 </div>`).join('')}</div>`).join('')}</div>
@@ -3078,11 +2942,8 @@
 
       if (winterRoasterGrid) {
         const triggerRoasterMember = el => {
-          const item = el.closest('[data-member-idx]');
-          if (!item) return;
-          const card = cards.find(c => c.dataset.idx === item.dataset.memberIdx);
-          if (card) card.click();
-          else openTrainerCardByMemberName(item.dataset.memberName);
+          const idx = el.closest('[data-member-idx]')?.dataset.memberIdx;
+          if (idx) cards.find(c => c.dataset.idx === idx)?.click();
         };
         winterRoasterGrid.addEventListener('click', e => triggerRoasterMember(e.target));
         winterRoasterGrid.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerRoasterMember(e.target); } });
@@ -3170,7 +3031,6 @@
         setTimeout(() => {
           animCards.forEach(({ c }) => { c.style.transition = c.style.transform = c.style.transformOrigin = c.style.opacity = ''; });
           viewSwitching = false;
-          updateActiveShowcaseVisibility();
         }, 820);
       }
       viewReel.addEventListener('click', () => switchViewMode(false));
@@ -3214,7 +3074,7 @@
 
       async function openBestHuntLocationWindow(dex, monName) {
         const headHtml = label => `<div class="modal-head"><div class="best-hunt-title-group"><h2 class="best-hunt-title">Best Spot</h2><div class="best-hunt-title-line"></div></div><span class="best-hunt-mon-header">${escapeAttr(label)}</span></div>`;
-        const followerWrap = '<div class="modal-follower-wrap"><div class="modal-follower-stage bounty-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Follower"></div></div>';
+        const followerWrap = '<div class="modal-follower-wrap"><div class="modal-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Follower"></div></div>';
         openModal(`${headHtml(monName)}<p class="modal-copy font-sans leading-relaxed">Finding optimal encounter route for Shiny ${escapeAttr(monName)}...</p>${followerWrap}`, { bestSpotPage: true });
         attachBestSpotSideClose();
         initFollowerRoam([{ dex: Number(dex), name: monName, best: false }], 'modalFollowerStage');
@@ -3269,7 +3129,6 @@
         modalCard.classList.toggle('best-hunt-modal', isBest);
         modalCard.classList.toggle('trainer-card-shell', isTc);
         modalCard.classList.toggle('ww-rules-modal', isRules);
-        document.body.classList.toggle('tc-modal-open', isTc || isRules);
         modalCard.innerHTML = ((isTc || isBest || isRules) ? '' : '<button class="modal-close" id="closeModal" aria-label="Close">&times;</button>') + html;
         modal.classList.add('open');
         modalCard.querySelectorAll('img[data-dex]').forEach(upgradeSpriteToAnim);
@@ -3278,7 +3137,6 @@
 
       function closeModal() {
         clearGen5Sparkles(); stopFollowerRoam();
-        document.body.classList.remove('tc-modal-open');
         modal.classList.remove('open', 'trainer-card-modal', 'best-spot-page-modal', 'ww-rules-page-modal');
         modalCard.classList.remove('trainer-card-shell', 'best-hunt-modal', 'ww-rules-modal');
         if (isBountiesMode) initBountyFollowerRoam();
@@ -3309,9 +3167,9 @@
                 : '<p class="modal-copy font-sans" style="grid-column:1/-1;text-align:center;opacity:0.65;">No showcased shinies linked yet.</p>'}
             </div>
           </section>
-          <div class="tc-follower-wrap"><div class="tc-follower-stage bounty-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Followers"></div></div>
+          <div class="tc-follower-wrap"><div class="tc-follower-stage" id="modalFollowerStage" aria-label="Roaming Shiny Followers"></div></div>
         `, { trainerCard: true });
-        initFollowerRoam(shinies, 'modalFollowerStage');
+        if (shinies.length) initFollowerRoam(shinies, 'modalFollowerStage');
         if (!withInteractions) return;
 
         const tcGrid = modalCard.querySelector('.tc-showcase-grid');
@@ -3587,7 +3445,7 @@
         const clean = String(memberName || '').trim(), lower = clean.toLowerCase();
         if (!clean) return;
         const matchShowcase = SHOWCASES.find(item => String(item.member || '').trim().toLowerCase() === lower);
-        if (matchShowcase) { openTrainerProfileModal(matchShowcase, true); return; }
+        if (matchShowcase) { cards.find(c => c.dataset.idx === matchShowcase.idx)?.click(); return; }
         const monthlyEntry = MONTHLY_LOG.find(entry => String(entry.member || '').trim().toLowerCase() === lower);
         openTrainerProfileModal({ member: clean, shinies: Array.isArray(monthlyEntry?.shinies) ? monthlyEntry.shinies : [], profile: { discord: clean } }, false);
       }
@@ -3651,6 +3509,8 @@
         };
         wwScoreAnimFrames[team] = requestAnimationFrame(step);
       }
+      renderWinterWarsBoard();
+
       const wwFireCanvas = $('wwFireCanvas'), wwIceCanvas = $('wwIceCanvas'), wwFireCtx = wwFireCanvas?.getContext('2d', { alpha: true }), wwIceCtx = wwIceCanvas?.getContext('2d', { alpha: true });
       let wwFireW = 0, wwFireH = 0, wwFireParticles = [], wwIceW = 0, wwIceH = 0, wwIceParticles = [];
 
@@ -3670,7 +3530,6 @@
         if (isFire) { wwFireW = w; wwFireH = h; wwFireParticles = list; } else { wwIceW = w; wwIceH = h; wwIceParticles = list; }
       }
       function initWinterWarsParticles() { initCanvasSide(wwFireCanvas, wwFireCtx, true); initCanvasSide(wwIceCanvas, wwIceCtx, false); }
-      renderWinterWarsBoard();
 
       function updateAndDrawWinterWarsParticles(dt, nowSec) {
         if (!isEventsMode || activeEventsTab !== 'winter-wars') return;
@@ -3734,7 +3593,6 @@
         extraFilterTimer = setTimeout(() => {
           setActiveModeFlags(targetMode);
           clearSecondaryFollowers(); stopFollowerRoam();
-          if (activeShowcaseEntry) { setCardSpritesState(activeShowcaseEntry, false); activeShowcaseEntry = null; }
           afterSwitch();
           window.scrollTo({ top: 0, behavior: 'instant' });
           document.body.style.height = 'auto';
@@ -3914,7 +3772,6 @@
           }
           $('emptyMsg')?.classList.toggle('show', shown === 0);
           resize();
-          updateActiveShowcaseVisibility();
         }
         refreshDexDomInPlace();
         renderBountiesPoster();
