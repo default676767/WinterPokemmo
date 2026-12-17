@@ -1553,6 +1553,12 @@
         }, 5000);
       }
 
+      const cards = [], cardEntries = [];
+      let currentX = 0, isGrid = false, isDexMode = false, isHuntMode = false, isBountiesMode = false;
+      let isMonthlyMode = false, isWinterMode = false, isEventsMode = false, isExtraMode = false;
+      let activeCat = 'all', query = '', filterTimer = null, lastTime = performance.now();
+      let activeShowcaseEntry = null;
+
       function renderBountiesPoster() {
         if (!bountyCardsGrid) return;
         bountyCardsGrid.innerHTML = BOUNTY_TARGETS.map((b, idx) => {
@@ -1619,11 +1625,6 @@
 
       themeMenu.innerHTML = THEMES.map((t, i) => `<button class="theme-opt${i === 0 ? ' active' : ''}" data-t="${escapeAttr(t.id)}"><span class="opt-swatch" style="background:${escapeAttr(t.swatch)}"></span>${escapeAttr(t.label)}</button>`).join('');
 
-      const cards = [], cardEntries = [];
-      let currentX = 0, isGrid = false, isDexMode = false, isHuntMode = false, isBountiesMode = false;
-      let isMonthlyMode = false, isWinterMode = false, isEventsMode = false, isExtraMode = false;
-      let activeCat = 'all', query = '', filterTimer = null, lastTime = performance.now();
-      let activeShowcaseEntry = null;
 
       function setCardSpritesState(entry, animate) {
         if (!entry) return;
@@ -3650,8 +3651,6 @@
         };
         wwScoreAnimFrames[team] = requestAnimationFrame(step);
       }
-      renderWinterWarsBoard();
-
       const wwFireCanvas = $('wwFireCanvas'), wwIceCanvas = $('wwIceCanvas'), wwFireCtx = wwFireCanvas?.getContext('2d', { alpha: true }), wwIceCtx = wwIceCanvas?.getContext('2d', { alpha: true });
       let wwFireW = 0, wwFireH = 0, wwFireParticles = [], wwIceW = 0, wwIceH = 0, wwIceParticles = [];
 
@@ -3671,6 +3670,7 @@
         if (isFire) { wwFireW = w; wwFireH = h; wwFireParticles = list; } else { wwIceW = w; wwIceH = h; wwIceParticles = list; }
       }
       function initWinterWarsParticles() { initCanvasSide(wwFireCanvas, wwFireCtx, true); initCanvasSide(wwIceCanvas, wwIceCtx, false); }
+      renderWinterWarsBoard();
 
       function updateAndDrawWinterWarsParticles(dt, nowSec) {
         if (!isEventsMode || activeEventsTab !== 'winter-wars') return;
