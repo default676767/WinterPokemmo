@@ -3935,7 +3935,9 @@
             const pokemon = catchRecord.pokemon || {};
             const dex = getDex(catchRecord);
             if (!dex) return;
-            const rawName = catchRecord.pokemon_name ?? pokemon.name ?? catchRecord.name ?? `Pokémon #${dex}`;
+            const rawName = catchRecord.pokemon_name ??
+              (typeof catchRecord.pokemon === 'string' ? catchRecord.pokemon : pokemon.name) ??
+              catchRecord.name ?? `Pokémon #${dex}`;
             const categories = [];
             const isAlpha = catchRecord.alpha === true || catchRecord.is_alpha === true ||
               String(catchRecord.character ?? catchRecord.type ?? '').toLowerCase().includes('alpha');
@@ -3949,7 +3951,9 @@
               ...(isAlpha ? { alpha: true } : {}),
               ...(categories.length ? { categories } : {}),
               ...(catchRecord.form ? { form: catchRecord.form } : {}),
-              ...(catchRecord.catch_date || catchRecord.caught_at ? { catchDate: catchRecord.catch_date || catchRecord.caught_at } : {}),
+              ...(catchRecord.date_caught || catchRecord.catch_date || catchRecord.caught_at
+                ? { catchDate: catchRecord.date_caught || catchRecord.catch_date || catchRecord.caught_at }
+                : {}),
               ...(catchRecord.location ? { location: catchRecord.location } : {}),
               ...(catchRecord.nature ? { nature: catchRecord.nature } : {}),
               ...(catchRecord.ivs ? { ivs: catchRecord.ivs } : {})
