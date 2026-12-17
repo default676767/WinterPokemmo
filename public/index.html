@@ -677,11 +677,14 @@
     /* Smoothness hint for scrolling containers & showcase cards */
     /* Horizontal (Reel) Showcase View centering fix */
     body:not(.grid-mode):not(.dex-mode):not(.hunt-mode):not(.bounties-mode):not(.monthly-mode):not(.winter-mode):not(.events-mode):not(.extra-mode) .stage {
+      position: fixed !important;
+      inset: 0 !important;
+      overflow: hidden !important;
       display: flex !important;
       align-items: center !important;
       justify-content: flex-start !important;
-      min-height: 100vh !important;
-      min-height: 100dvh !important;
+      height: 100vh !important;
+      height: 100dvh !important;
       box-sizing: border-box !important;
     }
     body:not(.grid-mode):not(.dex-mode):not(.hunt-mode):not(.bounties-mode):not(.monthly-mode):not(.winter-mode):not(.events-mode):not(.extra-mode) .track {
@@ -1542,9 +1545,9 @@
       function downgradeSpriteToPng(img) {
         if (!img || !img.dataset.dex) return;
         img.dataset.wantAnim = '0';
-        if (img.dataset.isAnim === '1') {
+        const pngUrl = getPrimarySpriteUrl(img.dataset.dex);
+        if (img.dataset.isAnim === '1' || (img.src && img.src.includes('.gif'))) {
           img.dataset.isAnim = '0';
-          const pngUrl = getPrimarySpriteUrl(img.dataset.dex);
           if (img.src !== pngUrl) img.src = pngUrl;
         }
       }
@@ -1569,7 +1572,7 @@
       function updateActiveShowcaseCard(force = false) {
         if (isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) return;
         const now = performance.now();
-        if (!force && now - lastActiveShowcaseCheck < 100) return;
+        if (!force && now - lastActiveShowcaseCheck < 80) return;
         lastActiveShowcaseCheck = now;
 
         const vw = window.innerWidth || 1280;
@@ -1578,9 +1581,24 @@
         for (let i = 0; i < cardEntries.length; i++) {
           const entry = cardEntries[i];
           if (!entry.visible || !entry.el.isConnected) continue;
-          const r = entry.el.getBoundingClientRect();
-          const isVisibleOnScreen = r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh;
-          setCardSpritesActive(entry.el, isVisibleOnScreen);
+          const cr = entry.el.getBoundingClientRect();
+          const cardOnScreen = cr.right > 0 && cr.left < vw && cr.bottom > 0 && cr.top < vh;
+          if (!cardOnScreen) {
+            setCardSpritesActive(entry.el, false);
+            continue;
+          }
+          const imgs = entry.el.querySelectorAll('img[data-dex]');
+          for (let j = 0; j < imgs.length; j++) {
+            const img = imgs[j];
+            const ir = img.getBoundingClientRect();
+            const spriteOnScreen = ir.right > 0 && ir.left < vw && ir.bottom > 0 && ir.top < vh;
+            if (spriteOnScreen) {
+              img.dataset.wantAnim = '1';
+              upgradeSpriteToAnim(img);
+            } else {
+              downgradeSpriteToPng(img);
+            }
+          }
         }
       }
 
@@ -4140,18 +4158,18 @@
       eventsDial.layout(eventsDial.getIndexByCat('winter-wars'), false);
       setEventsSubTab('winter-wars');
 
-      // Horizontal showcase wheel mapping: scroll down -> right, scroll up -> left
+      // Horizontal showcase wheel mapping: strictly left/right only (no vertical scroll)
       window.addEventListener('wheel', e => {
         if (isGrid || isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) return;
         if (modal.classList.contains('open') || imDrawer.classList.contains('open')) return;
         if (e.target instanceof Element && e.target.closest('#radialNav, #winterRadialNav, #eventsRadialNav, #themeMenu, #dexMenu')) return;
+        e.preventDefault();
         if (Math.abs(e.deltaY) < 1 && Math.abs(e.deltaX) < 1) return;
         const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
         const maxScroll = Math.max(0, track.scrollWidth - window.innerWidth);
         if (maxScroll <= 0) return;
-        e.preventDefault();
         const nextScroll = Math.max(0, Math.min(maxScroll, window.scrollY + delta));
-        window.scrollTo({ top: nextScroll, behavior: 'instant' });
+        window.scrollTo({ top: nextScroll, left: 0, behavior: 'instant' });
       }, { passive: false });
 
       window.addEventListener('resize', resize, { passive: true });
