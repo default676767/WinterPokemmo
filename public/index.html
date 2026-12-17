@@ -695,6 +695,18 @@
     }
     .track { will-change: transform; }
     .card { contain: layout style; }
+    /* 7-Slot Virtual Void Window: keep layout box width intact, turn everything outside [center-3 .. center+3] into empty void */
+    .card.in-void {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      content-visibility: hidden !important;
+      contain: strict !important;
+    }
+    .card.in-void * {
+      animation: none !important;
+      transition: none !important;
+    }
     .trophy-cell img { content-visibility: auto; }
 
     body.monthly-mode, body.events-mode { min-height: 100vh !important; min-height: 100dvh !important; display: flex !important; flex-direction: column !important; }
@@ -1569,18 +1581,64 @@
         }
       }
 
+      let currentVoidCenterIdx = -1;
+
       function updateActiveShowcaseCard(force = false) {
         if (isDexMode || isHuntMode || isBountiesMode || isMonthlyMode || isWinterMode || isEventsMode || isExtraMode) return;
         const now = performance.now();
-        if (!force && now - lastActiveShowcaseCheck < 80) return;
+        if (!force && now - lastActiveShowcaseCheck < 45) return;
         lastActiveShowcaseCheck = now;
+
+        const visibleEntries = [];
+        for (let i = 0; i < cardEntries.length; i++) {
+          const entry = cardEntries[i];
+          if (entry.visible && entry.el.isConnected) visibleEntries.push(entry);
+        }
+        if (!visibleEntries.length) return;
 
         const vw = window.innerWidth || 1280;
         const vh = window.innerHeight || 720;
+        const centerX = vw * 0.5;
+        const centerY = vh * 0.5;
 
-        for (let i = 0; i < cardEntries.length; i++) {
-          const entry = cardEntries[i];
-          if (!entry.visible || !entry.el.isConnected) continue;
+        // Find the single center card closest to viewport center
+        let centerPos = 0;
+        let bestDist = Infinity;
+        for (let p = 0; p < visibleEntries.length; p++) {
+          const r = visibleEntries[p].el.getBoundingClientRect();
+          const dist = isGrid
+            ? Math.abs((r.top + r.height * 0.5) - centerY)
+            : Math.abs((r.left + r.width * 0.5) - centerX);
+          if (dist < bestDist) {
+            bestDist = dist;
+            centerPos = p;
+          }
+        }
+
+        // Strict 7-card window: 3 on left, 1 center, 3 on right
+        const minActive = Math.max(0, centerPos - 3);
+        const maxActive = Math.min(visibleEntries.length - 1, centerPos + 3);
+        activeShowcaseCardEl = visibleEntries[centerPos].el;
+
+        for (let p = 0; p < visibleEntries.length; p++) {
+          const entry = visibleEntries[p];
+          const inWindow = (p >= minActive && p <= maxActive);
+
+          if (!inWindow) {
+            // Outside the 7-card window -> drop into void & downgrade GIFs to PNG
+            if (!entry.el.classList.contains('in-void')) {
+              entry.el.classList.add('in-void');
+              setCardSpritesActive(entry.el, false);
+            }
+            continue;
+          }
+
+          // Inside the 7-card window -> active & visible
+          if (entry.el.classList.contains('in-void')) {
+            entry.el.classList.remove('in-void');
+          }
+
+          // Keep GIFs animated when on-screen; downgrade to static PNG when off-screen
           const cr = entry.el.getBoundingClientRect();
           const cardOnScreen = cr.right > 0 && cr.left < vw && cr.bottom > 0 && cr.top < vh;
           if (!cardOnScreen) {
@@ -1600,6 +1658,7 @@
             }
           }
         }
+        currentVoidCenterIdx = centerPos;
       }
 
       // Instant boot from window.WINTER_DATA + cached live snapshot (no blocking fetch waterfall)
@@ -2988,7 +3047,7 @@
               if (activeSparkleCell) sparkleAnchorDirty = true;
               const mid = snowW * 0.52;
               for (const entry of cardEntries) {
-                if (!entry.visible) continue;
+                if (!entry.visible || entry.el.classList.contains('in-void')) continue;
                 entry.head.style.transform = `translate3d(${Math.max(-14, Math.min(14, (mid - (entry.baseMidX - currentX)) * 0.02)).toFixed(1)}px, 0, 0)`;
               }
               updateActiveShowcaseCard(false);
