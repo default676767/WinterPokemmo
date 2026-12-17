@@ -3843,12 +3843,14 @@
         probe.src = animUrl;
       }
 
-      // Keep the bundled data.js content as the local fallback. The API may be
-      // temporarily empty/unavailable, but that must never erase the showcase.
-      let DATA = window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] };
+      // Keep an untouched snapshot of the bundled data.js file. If live
+      // ShinyBoard sync is unavailable or returns no usable rows, the website
+      // falls back to this exact local dataset instead of an empty API response.
+      const LOCAL_DATA = JSON.parse(JSON.stringify(
+        window.WINTER_DATA || { showcases: [], themes: [], categories: [], bounties: [] }
+      ));
+      let DATA = JSON.parse(JSON.stringify(LOCAL_DATA));
       DATA.showcases = Array.isArray(DATA.showcases) ? DATA.showcases : [];
-      DATA.winterWarsShinyLog = [];
-      DATA.winterWars = null;
       try {
         const res = await fetch(`/api/data?_=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
@@ -3872,31 +3874,56 @@
         }
       } catch (_) {}
 
-      // ShinyBoard is the source of truth for the live team roster and catches.
-      // The API key remains server-side in the Cloudflare Worker.
+      // ShinyBoard is preferred. If its live API is unavailable or has no usable
+      // records, load the local info.json export from the same folder as index.html.
       let SHINYBOARD_CONNECTED = false;
       let SHINYBOARD_SUMMARY = null;
-      try {
-        const sbRes = await fetch(`/api/shinyboard/sync?_=${Date.now()}`, { cache: 'no-store' });
-        if (!sbRes.ok) throw new Error(`ShinyBoard sync failed (${sbRes.status})`);
-        const sb = await sbRes.json();
-        const unwrapRows = value => {
-          if (Array.isArray(value)) return value;
-          if (Array.isArray(value?.data)) return value.data;
-          if (Array.isArray(value?.data?.data)) return value.data.data;
-          if (Array.isArray(value?.members)) return value.members;
-          if (Array.isArray(value?.shinies)) return value.shinies;
-          return [];
-        };
-        // Support both direct { members, shinies } and wrapped { data: {...} } responses.
-        const sbPayload = sb?.data && typeof sb.data === 'object' ? sb.data : sb;
-        const sbMembers = unwrapRows(sbPayload?.members);
-        const sbShinies = unwrapRows(sbPayload?.shinies);
-        SHINYBOARD_SUMMARY = sb.summary?.data || sb.summary || null;
+      let DATA_SOURCE = 'bundled data.js';
+      let sourcePayload = null;
+      let sourceIsLive = false;
 
-        // A summary-only response is not enough to replace website data.
-        // Only switch to live ShinyBoard records when actual rows are present.
-        if (sbMembers.length || sbShinies.length) {
+      try {
+        const liveRes = await fetch(`/api/shinyboard/sync?_=${Date.now()}`, { cache: 'no-store' });
+        if (!liveRes.ok) throw new Error(`ShinyBoard sync failed (${liveRes.status})`);
+        const liveJson = await liveRes.json();
+        const livePayload = liveJson?.data && typeof liveJson.data === 'object' ? liveJson.data : liveJson;
+        const rows = value => Array.isArray(value) ? value
+          : Array.isArray(value?.data) ? value.data
+          : Array.isArray(value?.data?.data) ? value.data.data : [];
+        if (rows(livePayload?.members).length || rows(livePayload?.shinies).length) {
+          sourcePayload = liveJson;
+          sourceIsLive = true;
+        }
+      } catch (sbError) {
+        console.warn('[ShinyBoard] Live sync unavailable; trying local info.json.', sbError);
+      }
+
+      if (!sourcePayload) {
+        try {
+          const localRes = await fetch(`./info.json?_=${Date.now()}`, { cache: 'no-store' });
+          if (!localRes.ok) throw new Error(`info.json could not be loaded (${localRes.status})`);
+          sourcePayload = await localRes.json();
+          DATA_SOURCE = 'local info.json';
+        } catch (localError) {
+          console.warn('[Local data] info.json unavailable or invalid; using bundled data.js.', localError);
+        }
+      }
+
+      if (sourcePayload) {
+        try {
+          const unwrapRows = value => {
+            if (Array.isArray(value)) return value;
+            if (Array.isArray(value?.data)) return value.data;
+            if (Array.isArray(value?.data?.data)) return value.data.data;
+            if (Array.isArray(value?.members)) return value.members;
+            if (Array.isArray(value?.shinies)) return value.shinies;
+            return [];
+          };
+          const sbPayload = sourcePayload?.data && typeof sourcePayload.data === 'object'
+            ? sourcePayload.data : sourcePayload;
+          const sbMembers = unwrapRows(sbPayload?.members);
+          const sbShinies = unwrapRows(sbPayload?.shinies);
+          SHINYBOARD_SUMMARY = sourcePayload.summary?.data || sourcePayload.summary || null;
           const memberName = m => String(
             m.username ?? m.name ?? m.trainer_name ?? m.player_name ?? m.user?.username ?? ''
           ).trim();
@@ -3914,13 +3941,10 @@
             const name = memberName(m);
             if (!name) return;
             byName.set(name.toLowerCase(), {
-              idx: String(m.id ?? m.user_id ?? `sb_${i}`),
-              member: name,
-              profile: { rank: roleName(m) || 'Winter' },
-              shinies: []
+              idx: String(m.id ?? m.user_id ?? `sb_${i}`), member: name,
+              profile: { rank: roleName(m) || 'Winter' }, shinies: []
             });
           });
-
           const getDex = mon => Number(
             mon.pokemon_id ?? mon.dex ?? mon.pokemon?.pokedex_number ??
             mon.pokemon?.national_dex_number ?? mon.pokemon?.dex ?? mon.pokemon?.id ?? 0
@@ -3932,14 +3956,10 @@
             ).trim();
             if (!trainer) return;
             const key = trainer.toLowerCase();
-            if (!byName.has(key)) {
-              byName.set(key, {
-                idx: String(catchRecord.user_id ?? `sb_catcher_${i}`),
-                member: trainer,
-                profile: { rank: 'Winter' },
-                shinies: []
-              });
-            }
+            if (!byName.has(key)) byName.set(key, {
+              idx: String(catchRecord.user_id ?? `sb_catcher_${i}`), member: trainer,
+              profile: { rank: 'Winter' }, shinies: []
+            });
             const pokemon = catchRecord.pokemon || {};
             const dex = getDex(catchRecord);
             if (!dex) return;
@@ -3954,30 +3974,32 @@
             if (catchRecord.egg_shiny === true || catchRecord.is_egg === true ||
                 String(catchRecord.encounter_method ?? '').toLowerCase().includes('egg')) categories.push('egg');
             byName.get(key).shinies.push({
-              dex,
-              name: String(rawName).replace(/^shiny\s+/i, ''),
+              dex, name: String(rawName).replace(/^shiny\s+/i, ''),
               ...(isAlpha ? { alpha: true } : {}),
               ...(categories.length ? { categories } : {}),
-              ...(catchRecord.form ? { form: catchRecord.form } : {}),
+              ...(catchRecord.form || catchRecord.variant ? { form: catchRecord.form || catchRecord.variant } : {}),
               ...(catchRecord.date_caught || catchRecord.catch_date || catchRecord.caught_at
-                ? { catchDate: catchRecord.date_caught || catchRecord.catch_date || catchRecord.caught_at }
-                : {}),
+                ? { catchDate: catchRecord.date_caught || catchRecord.catch_date || catchRecord.caught_at } : {}),
               ...(catchRecord.location ? { location: catchRecord.location } : {}),
               ...(catchRecord.nature ? { nature: catchRecord.nature } : {}),
               ...(catchRecord.ivs ? { ivs: catchRecord.ivs } : {})
             });
           });
-
-          const liveMembers = Array.from(byName.values());
-          if (liveMembers.length) {
-            DATA.activeRoaster = liveMembers.map(m => ({ name: m.member, rank: m.profile.rank }));
-            DATA.showcases = liveMembers;
-            SHINYBOARD_CONNECTED = true;
+          const loadedMembers = Array.from(byName.values());
+          if (loadedMembers.length) {
+            DATA.activeRoaster = loadedMembers.map(m => ({ name: m.member, rank: m.profile.rank }));
+            DATA.showcases = loadedMembers;
+            DATA_SOURCE = sourceIsLive ? 'ShinyBoard live' : 'local info.json';
+            SHINYBOARD_CONNECTED = sourceIsLive;
           }
+        } catch (mappingError) {
+          console.warn('[Showcase] Could not map ShinyBoard/info.json data; retaining bundled data.js.', mappingError);
+          DATA = JSON.parse(JSON.stringify(LOCAL_DATA));
         }
-      } catch (sbError) {
-        console.warn('[ShinyBoard] Live sync unavailable; using website data.', sbError);
       }
+
+      // If neither live nor local JSON provides usable records, preserve data.js.
+      if (!DATA.showcases?.length) DATA = JSON.parse(JSON.stringify(LOCAL_DATA));
 
       const SHOWCASES = Array.isArray(DATA.showcases) ? [...DATA.showcases] : [];
       const THEMES = Array.isArray(DATA.themes) ? DATA.themes : [];
