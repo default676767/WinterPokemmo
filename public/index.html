@@ -1002,9 +1002,84 @@
       transform: rotate(30deg) scale(1.08);
       filter: drop-shadow(0 0 14px rgba(195, 238, 255, 0.78));
     }
+
+    /* 5-Second Preloader Splash */
+    #winterPreloader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: var(--bg, #070d14);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #winterPreloader.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-flake {
+      width: 52px;
+      height: 52px;
+      color: var(--ink, #f4f9ff);
+      filter: drop-shadow(0 0 18px rgba(175, 228, 255, 0.72));
+      animation: preloaderSpin 6s linear infinite;
+    }
+
+    @keyframes preloaderSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .preloader-title {
+      margin: 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.9;
+    }
+
+    .preloader-bar-wrap {
+      width: min(260px, 68vw);
+      height: 2px;
+      background: rgba(214, 240, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .preloader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(165, 230, 255, 0.6), #ffffff);
+      box-shadow: 0 0 12px rgba(195, 238, 255, 0.85);
+      transition: width 0.25s ease;
+    }
+
+    .preloader-status {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(214, 238, 255, 0.56);
+    }
   </style>
 </head>
 <body data-theme="dark" class="antialiased selection:bg-white/10">
+
+  <div id="winterPreloader" aria-live="polite" aria-label="Loading Team Winter">
+    <svg class="preloader-flake" aria-hidden="true"><use href="#snowflake-icon"/></svg>
+    <p class="preloader-title">[Im] Winter</p>
+    <div class="preloader-bar-wrap">
+      <div class="preloader-bar-fill" id="preloaderFill"></div>
+    </div>
+    <span class="preloader-status" id="preloaderStatus">Initializing resources...</span>
+  </div>
 
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="snowflake-icon" viewBox="0 0 24 24">
@@ -4084,6 +4159,53 @@
       window.visualViewport?.addEventListener('resize', resize, { passive: true });
       resize();
       requestAnimationFrame(tick);
+
+      // 5-second resource warm-up preloader
+      (function runWinterPreloader() {
+        const preloader = $('winterPreloader');
+        const fill = $('preloaderFill');
+        const status = $('preloaderStatus');
+        if (!preloader || !fill || !status) return;
+
+        const MIN_DURATION = 5000;
+        const start = performance.now();
+
+        const warmupPromises = [
+          document.fonts?.ready || Promise.resolve(),
+          typeof ensureHuntDataLoaded === 'function' ? ensureHuntDataLoaded().catch(() => {}) : Promise.resolve()
+        ];
+
+        let assetsDone = false;
+        Promise.allSettled(warmupPromises).then(() => { assetsDone = true; });
+
+        const steps = [
+          { at: 0.0, text: 'Loading fonts & assets...' },
+          { at: 0.35, text: 'Syncing live roster & scores...' },
+          { at: 0.7, text: 'Preparing hunt tables & sprites...' },
+          { at: 0.95, text: 'Ready' }
+        ];
+
+        const tickLoader = now => {
+          const elapsed = now - start;
+          const timePct = Math.min(1, elapsed / MIN_DURATION);
+          fill.style.width = `${(timePct * 100).toFixed(1)}%`;
+
+          for (let i = steps.length - 1; i >= 0; i--) {
+            if (timePct >= steps[i].at) { status.textContent = steps[i].text; break; }
+          }
+
+          if (elapsed < MIN_DURATION || (!assetsDone && elapsed < 7500)) {
+            requestAnimationFrame(tickLoader);
+          } else {
+            fill.style.width = '100%';
+            status.textContent = 'Ready';
+            preloader.classList.add('is-done');
+            setTimeout(() => preloader.remove(), 700);
+          }
+        };
+
+        requestAnimationFrame(tickLoader);
+      })();
     })();
   </script>
 </body>
