@@ -653,22 +653,18 @@
     }
 
     
-    /* Shiny Showcase Data Attribution (matches monthly-placeholder-note) */
+    /* Shiny Showcase Data Attribution (inline in bottom-bar with time) */
     .showcase-attribution-note {
       display: none;
-      position: fixed;
-      bottom: 54px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 4;
-      margin: 0;
-      padding: 0 16px;
+      margin: 0 auto;
+      padding: 0 12px;
       text-align: center;
       font-family: "IM Fell Double Pica", Georgia, serif;
-      font-style: normal;
+      font-style: italic;
       font-weight: 400;
       font-size: clamp(0.84rem, 1.05vw, 0.96rem);
       letter-spacing: 0.03em;
+      line-height: 1;
       color: rgba(218, 236, 252, 0.62);
       pointer-events: auto;
       white-space: nowrap;
@@ -1234,7 +1230,7 @@
       <a href="#" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">[Im] Winter</a>
 
       <div class="showcase-dex-progress" id="showcaseDexProgress" aria-label="Shiny Dex Completion">
-        <span class="dex-horiz-label" id="showcaseDexCount">0 / 601 LINE DEX</span>
+        <span class="dex-horiz-label" id="showcaseDexCount">0 / 601</span>
         <div class="dex-horiz-track"><div class="dex-horiz-fill" id="showcaseDexFill"></div></div>
         <span class="dex-horiz-label" id="showcaseDexPct">0.0% DONE</span>
       </div>
@@ -1274,6 +1270,8 @@
         <button class="lang-btn active" data-lang="en">En</button>
       </div>
 
+      <p class="showcase-attribution-note">Data taken from <a href="https://shinyboard.net/teams/IM" target="_blank" rel="noopener noreferrer">Shinyboard</a></p>
+
       <div class="right-hud flex items-center gap-4">
         <div class="theme-wrap" id="themeWrap">
           <div class="theme-menu backdrop-blur-md" id="themeMenu" role="menu"></div>
@@ -1295,7 +1293,7 @@
           <button class="dex-trigger" id="dexBtn"><span class="dex-dot"></span><span id="dexName">Species Dex</span></button>
         </div>
 
-        <div class="clock tabular-nums"><span id="gmtClock">GMT 00:00:00</span><span class="live-dot"></span></div>
+        <div class="clock tabular-nums"><span id="gmtClock">EST 00:00:00</span><span class="live-dot"></span></div>
       </div>
     </footer>
   </div>
@@ -1471,7 +1469,6 @@
   </aside>
 
   <main class="stage"><div class="track" id="track"></div></main>
-  <p class="showcase-attribution-note">Data taken from <a href="https://shinyboard.net/teams/IM" target="_blank" rel="noopener noreferrer">Shinyboard</a></p>
 
   <section class="dex-stage" id="dexStage" aria-label="Shiny Dex">
     <header class="dex-hero-head" id="dexHeroHead"><h1 class="dex-hero-title">Shiny Dex</h1><div class="dex-hero-line"></div></header>
@@ -2587,6 +2584,16 @@
         LINE_OWNERS_BY_DEX.clear();
         OWNED_BY_DEX.forEach((owners, dex) => LINE_OWNERS_BY_DEX.set(dex, new Set(owners)));
       }
+      function applyLineClassesToDexEntries() {
+        for (const entry of dexEntries) {
+          if (!entry || LEGENDARY_MYTHICAL_DEX.has(entry.dex)) continue;
+          if (LINE_OWNERS_BY_DEX.get(entry.dex)?.size > 0) {
+            if (!entry.el.classList.contains('caught')) entry.el.classList.add('line-only');
+          } else {
+            entry.el.classList.remove('line-only');
+          }
+        }
+      }
       function updateDexProgressUI() {
         const count = activeDexFilter === 'line' ? lineCaughtCount : speciesCaughtCount;
         const pct = ((count / VALID_DEX_TOTAL) * 100).toFixed(1);
@@ -2597,7 +2604,7 @@
         // Showcase horizontal bar ALWAYS shows Line Dex only
         const linePct = ((lineCaughtCount / VALID_DEX_TOTAL) * 100).toFixed(1);
         const clampedLinePct = `${Math.min(100, Number(linePct))}%`;
-        if (showcaseDexCount) showcaseDexCount.textContent = `${lineCaughtCount} / ${VALID_DEX_TOTAL} LINE DEX`;
+        if (showcaseDexCount) showcaseDexCount.textContent = `${lineCaughtCount} / ${VALID_DEX_TOTAL}`;
         if (showcaseDexPct) showcaseDexPct.textContent = `${linePct}% DONE`;
         if (showcaseDexFill) showcaseDexFill.style.width = clampedLinePct;
       }
@@ -2668,14 +2675,12 @@
         }
 
         let newLineCount = 0;
-        for (const entry of dexEntries) {
-          if (!entry || LEGENDARY_MYTHICAL_DEX.has(entry.dex)) continue;
-          if (LINE_OWNERS_BY_DEX.get(entry.dex)?.size > 0) {
-            newLineCount++;
-            if (!entry.el.classList.contains('caught')) entry.el.classList.add('line-only');
-          }
+        for (let dex = 1; dex <= TOTAL_DEX; dex++) {
+          if (LEGENDARY_MYTHICAL_DEX.has(dex)) continue;
+          if (LINE_OWNERS_BY_DEX.get(dex)?.size > 0) newLineCount++;
         }
         lineCaughtCount = newLineCount;
+        applyLineClassesToDexEntries();
         updateDexProgressUI();
       }
 
@@ -2699,7 +2704,8 @@
           card.appendChild(img); frag.appendChild(card);
           dexEntries.push({ dex, name: initialName, owners, el: card, searchText: `${initialName.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}` });
         }
-        lineCaughtCount = speciesCaughtCount;
+        if (lineDataLoaded) applyLineClassesToDexEntries();
+        else lineCaughtCount = speciesCaughtCount;
         dexGrid.appendChild(frag);
         if (typeof IntersectionObserver !== 'undefined') {
           const dexObs = new IntersectionObserver(entries => {
@@ -3830,7 +3836,8 @@
       const gmtClock = $('gmtClock');
       const updateClock = () => {
         const d = new Date();
-        gmtClock.textContent = `GMT ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}:${String(d.getUTCSeconds()).padStart(2, '0')}`;
+        const est = new Date(d.getTime() - 5 * 3600000);
+        gmtClock.textContent = `EST ${String(est.getUTCHours()).padStart(2, '0')}:${String(est.getUTCMinutes()).padStart(2, '0')}:${String(est.getUTCSeconds()).padStart(2, '0')}`;
       };
       updateClock();
       setInterval(updateClock, 1000);
@@ -4203,8 +4210,7 @@
           if (isCaught) entry.el.classList.remove('line-only');
         }
         lineDataLoaded = false;
-        if (activeDexFilter === 'line') loadEvolutionLineMap();
-        else { lineCaughtCount = speciesCaughtCount; updateDexProgressUI(); }
+        loadEvolutionLineMap();
       }
 
       function applyWinterWarsPayload(payload, animateChanges = true) {
