@@ -617,7 +617,7 @@
     .secret-star-badge { position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; z-index: 5; pointer-events: none; filter: drop-shadow(0 0 4px rgba(139, 224, 255, 0.95)); }
     .secret-star-badge svg { width: 100%; height: 100%; display: block; }
     .shiny-cat-badges { position: absolute; right: 1px; bottom: 1px; display: inline-flex; align-items: center; gap: 2px; z-index: 4; pointer-events: none; }
-    .shiny-cat-logo { width: 16px; height: 16px; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
+    .shiny-cat-logo { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
     .shiny-cat-logo.is-safari-grass { width: 16px; height: 16px; border-radius: 3px; }
     .trophy-grid, .tc-showcase-grid { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-content: flex-start !important; }
 
@@ -1484,6 +1484,7 @@
       const FALLBACK_SPRITE = `${POKEAPI_SPRITES}pokemon/shiny/`;
       const HOME_SPRITE = `${POKEAPI_SPRITES}pokemon/other/home/shiny/`;
       const ITEM_SPRITE_BASE = `${POKEAPI_SPRITES}items/`;
+      const BREEDING_EGG_SPRITE = `${POKEAPI_SPRITES}pokemon/egg.png`;
       const FOLLOWER_SPRITES_DIRS = ['./followersprites/', './followersprites2/'];
       const TOTAL_DEX = 649;
       const CACHE_PREFIX = 'winter_pokeapi_v1_';
@@ -1732,15 +1733,21 @@
       function getShinyCategories(mon) {
         const cats = new Set();
         if (!mon || typeof mon !== 'object') return cats;
-        if (mon.alpha || mon.isAlpha) cats.add('alpha');
+        if (mon.alpha || mon.isAlpha || mon.is_alpha === true) cats.add('alpha');
+        if (mon.secret || mon.isSecret || mon.secret_shiny === true || mon.is_secret_shiny === true) cats.add('secret');
         if (mon.fishing || mon.superRod) cats.add('fishing');
         if (mon.honey || mon.honeyTree) cats.add('honey');
         if (mon.safari) cats.add('safari');
-        if (mon.egg || mon.isEgg) cats.add('egg');
+        if (mon.egg || mon.isEgg || mon.egg_shiny === true) cats.add('egg');
         if (mon.fossil) cats.add('fossil');
         if (mon.rocksmash || mon.rockSmash) cats.add('rocksmash');
-        if (mon.secret || mon.isSecret) cats.add('secret');
-        [].concat(mon.categories || [], mon.tags || [], mon.category || [], mon.method || [], mon.status || []).forEach(v => {
+        [].concat(
+          mon.encounter_method || [],
+          mon.categories || [],
+          mon.tags || [],
+          mon.category || [],
+          mon.method || []
+        ).forEach(v => {
           const k = String(v || '').trim().toLowerCase();
           if (!k) return;
           if (k.includes('alpha')) cats.add('alpha');
@@ -1758,11 +1765,10 @@
       function isDeadShiny(mon) {
         if (!mon || typeof mon !== 'object') return false;
         if (mon.dead || mon.fled || mon.bred || mon.died || mon.failed) return true;
-        const fields = [].concat(mon.status || [], mon.categories || [], mon.tags || [], mon.category || [], mon.method || []);
-        return fields.some(v => {
-          const k = String(v || '').trim().toLowerCase();
-          return k.includes('fled') || k.includes('bred') || k.includes('died') || k.includes('dead') || k.includes('failed');
-        });
+        if (mon.status != null && String(mon.status).trim() !== '') {
+          return String(mon.status).trim().toLowerCase() !== 'owned';
+        }
+        return false;
       }
 
       function sortShiniesOldestFirst(list) {
@@ -1781,7 +1787,7 @@
         if (cats.has('honey')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}honey.png" alt="Honey Tree" title="Honey Tree" />`);
         if (cats.has('fishing')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}super-rod.png" alt="Fishing" title="Fishing" />`);
         if (cats.has('safari')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}safari-ball.png" alt="Safari" title="Safari" />`);
-        if (cats.has('egg')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}lucky-egg.png" alt="Egg" title="Egg" />`);
+        if (cats.has('egg')) icons.push(`<img class="shiny-cat-logo" src="${BREEDING_EGG_SPRITE}" alt="Egg" title="Egg" />`);
         if (cats.has('fossil')) {
           const exp = String(mon.fossilType || mon.fossilItem || '').trim().toLowerCase();
           const slug = FOSSIL_SLUGS.has(exp) ? exp : (FOSSIL_SHORT[exp] || FOSSIL_LOGO_BY_DEX[Number(mon.dex)] || 'dome-fossil');
@@ -4168,9 +4174,13 @@
           if (c.egg_shiny === true || c.is_egg === true || String(c.encounter_method ?? '').toLowerCase().includes('egg')) cats.push('egg');
           byName.get(key).shinies.push({
             dex, name: String(rawName).replace(/^shiny\s+/i, ''),
-            ...(isAlpha ? { alpha: true } : {}), ...(cats.length ? { categories: cats } : {}),
+            ...(isAlpha ? { alpha: true, is_alpha: true } : {}),
+            ...(c.secret_shiny === true || c.is_secret_shiny === true ? { secret: true, secret_shiny: true } : {}),
+            ...(c.encounter_method ? { encounter_method: c.encounter_method } : {}),
+            ...(c.status != null ? { status: c.status } : {}),
+            ...(cats.length ? { categories: cats } : {}),
             ...(c.form ? { form: c.form } : {}),
-            ...(c.date_caught || c.catch_date || c.caught_at ? { catchDate: c.date_caught || c.catch_date || c.caught_at } : {}),
+            ...(c.date_caught || c.catch_date || c.caught_at ? { catchDate: c.date_caught || c.catch_date || c.caught_at, date_caught: c.date_caught || c.catch_date || c.caught_at } : {}),
             ...(c.location ? { location: c.location } : {}), ...(c.nature ? { nature: c.nature } : {}), ...(c.ivs ? { ivs: c.ivs } : {})
           });
         });
