@@ -1101,6 +1101,327 @@
       filter: drop-shadow(0 0 14px rgba(195, 238, 255, 0.78));
     }
 
+
+    /* RULES & CHANGELOGS SECTION (Minimalistic Editorial — Wide Timeline) */
+    #extraStage.is-rules-view {
+      width: min(94vw, 1380px);
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 96px clamp(20px, 3.5vw, 48px) 120px;
+    }
+    #extraStage.is-rules-view .extra-shell {
+      display: none !important;
+    }
+    .rc-container {
+      display: none;
+      width: 100%;
+      margin: 0 auto;
+      flex-direction: column;
+      gap: 40px;
+      text-align: left;
+      animation: eventsPaneFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #extraStage.is-rules-view .rc-container {
+      display: flex;
+    }
+    .rc-meta-strip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      margin: -20px auto 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.52;
+    }
+    .rc-meta-dot {
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.55;
+    }
+    .rc-tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: 0 auto 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 10%, transparent);
+      width: 100%;
+    }
+    .rc-tab-btn {
+      position: relative;
+      padding: 4px 0 8px;
+      border: none;
+      background: transparent;
+      font-family: "SackersGothicLocal", "Sackers Gothic", "Plus Jakarta Sans", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.46;
+      cursor: pointer;
+      transition: opacity 0.24s ease, color 0.24s ease;
+    }
+    .rc-tab-btn::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -13px;
+      transform: translateX(-50%) scaleX(0);
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--ink, #f4f9ff), transparent);
+      opacity: 0.85;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rc-tab-btn:hover {
+      opacity: 0.82;
+    }
+    .rc-tab-btn.active {
+      opacity: 1;
+      text-shadow: 0 0 14px color-mix(in srgb, var(--ink, #f4f9ff) 32%, transparent);
+    }
+    .rc-tab-btn.active::after {
+      transform: translateX(-50%) scaleX(1);
+    }
+    .rc-pane {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      animation: eventsPaneFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .rc-pane.active {
+      display: flex;
+    }
+    .rc-card {
+      position: relative;
+      padding: 36px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 9%, transparent);
+      border-radius: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .rc-card:first-child {
+      padding-top: 10px;
+    }
+    .rc-card:last-child {
+      border-bottom: none;
+      padding-bottom: 16px;
+    }
+    .rc-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 18px;
+      margin-bottom: 18px;
+    }
+    .rc-card-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .rc-sec-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.42;
+    }
+    .rc-sec-title {
+      margin: 0;
+      font-family: "SackersGothicLocal", "Sackers Gothic", "Plus Jakarta Sans", sans-serif;
+      font-weight: 400;
+      font-size: clamp(0.92rem, 1.35vw, 1.08rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.94;
+    }
+    .rc-effective-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.42;
+    }
+    .rc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.78;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.76;
+    }
+    .rc-body p {
+      margin: 0;
+    }
+    .rc-subhead {
+      margin: 10px 0 0;
+      font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.92;
+    }
+    .rc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .rc-list li {
+      position: relative;
+      padding-left: 18px;
+    }
+    .rc-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.35;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82em;
+      line-height: 1.95;
+    }
+    .rc-list strong,
+    .rc-body strong {
+      color: var(--ink, #f4f9ff);
+      font-weight: 600;
+      opacity: 1;
+    }
+    .rc-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 6%, transparent);
+      color: var(--ink, #f4f9ff);
+      opacity: 0.92;
+      word-break: break-word;
+    }
+    .rc-contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 10px;
+      padding-top: 18px;
+      border-top: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 8%, transparent);
+    }
+    .rc-contact-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rc-contact-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.45;
+    }
+    .rc-contact-val {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.92;
+    }
+    .rc-contact-link {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 28%, transparent);
+      padding-bottom: 2px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .rc-contact-link:hover {
+      opacity: 1;
+      border-color: var(--ink, #f4f9ff);
+    }
+    /* Changelog Timeline */
+    .rc-timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding-left: 22px;
+    }
+    .rc-timeline::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 18px;
+      bottom: 22px;
+      width: 1px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--ink, #f4f9ff) 28%, transparent), color-mix(in srgb, var(--ink, #f4f9ff) 8%, transparent), transparent);
+    }
+    .rc-cl-entry {
+      position: relative;
+    }
+    .rc-cl-dot {
+      position: absolute;
+      left: -21px;
+      top: 41px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 55%, transparent);
+    }
+    .rc-cl-entry:first-child .rc-cl-dot {
+      top: 15px;
+    }
+    .rc-cl-entry.is-latest .rc-cl-dot {
+      width: 7px;
+      height: 7px;
+      left: -22px;
+      background: var(--ink, #f4f9ff);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--ink, #f4f9ff) 75%, transparent);
+    }
+    .rc-cl-ver {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.6;
+    }
+    .rc-cl-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.48;
+      margin-right: 8px;
+    }
+    @media (max-width: 720px) {
+      .rc-contact-grid { grid-template-columns: 1fr; }
+      .rc-tab-bar { gap: 18px; }
+      .rc-timeline { padding-left: 18px; }
+      .rc-cl-dot { left: -17px; }
+      .rc-cl-entry.is-latest .rc-cl-dot { left: -18px; }
+    }
+
     /* 5-Second Preloader Splash */
     #winterPreloader {
       position: fixed;
@@ -1358,7 +1679,7 @@
     </div>
 
     <div class="winter-pane" id="winterPaneRoaster" data-winter-pane="active-roaster">
-      <header class="dex-hero-head"><h1 class="dex-hero-title">Active Roaster</h1><div class="dex-hero-line"></div></header>
+      <header class="dex-hero-head"><h1 class="dex-hero-title">Active Roster</h1><div class="dex-hero-line"></div></header>
       <div class="roaster-meta-strip">
         <span id="roasterHunterCount">0 Hunters</span>
         <span class="roaster-meta-dot" aria-hidden="true"></span>
@@ -1449,6 +1770,226 @@
       <span class="extra-kicker" id="extraKicker">Section 01 · Placeholder</span>
       <h2 class="extra-heading" id="extraHeading">Section Title</h2>
       <p class="extra-desc" id="extraDesc">Placeholder view styled to match Team Winter.</p>
+    </div>
+
+    <!-- Rules, Legal & Changelogs View -->
+    <div class="rc-container" id="rulesChangelogsView">
+      <div class="rc-meta-strip">
+        <span>Team Winter [IM]</span>
+        <span class="rc-meta-dot" aria-hidden="true"></span>
+        <span>Effective Date: December 18, 2026</span>
+        <span class="rc-meta-dot" aria-hidden="true"></span>
+        <span>Website v2.4</span>
+      </div>
+
+      <div class="rc-tab-bar" role="tablist" aria-label="Rules and Changelogs Tabs">
+        <button type="button" class="rc-tab-btn active" data-rc-tab="policies" role="tab" aria-selected="true">Policies &amp; Terms</button>
+        <button type="button" class="rc-tab-btn" data-rc-tab="changelogs" role="tab" aria-selected="false">Changelogs</button>
+        <button type="button" class="rc-tab-btn" data-rc-tab="contact" role="tab" aria-selected="false">Contact &amp; Notices</button>
+      </div>
+
+      <!-- Policies & Terms Pane (Changelog Timeline Style) -->
+      <div class="rc-pane active" id="rcPanePolicies" data-rc-pane="policies">
+        <div class="rc-timeline">
+          <!-- 1. Privacy Policy -->
+          <article class="rc-card rc-cl-entry is-latest">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">POL-01</span>
+                <h2 class="rc-sec-title">Privacy Policy</h2>
+              </div>
+              <span class="rc-effective-pill">Effective: December 18, 2026</span>
+            </header>
+            <div class="rc-body">
+              <p>Team Winter (IM) (&ldquo;this website&rdquo; or &ldquo;this site&rdquo;) is a non-commercial, fan-made Pok&eacute;MMO Team portal. We respect your privacy and keep data handling minimal.</p>
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag">Profiles</span> <strong>Public In-Game &amp; Community Profiles:</strong> Member usernames, Team ranks, Shiny Dex entries, showcase sprites, Winter Wars rosters/scores, and optional Discord usernames or outfit notes are displayed solely as part of the Team&rsquo;s community website.</li>
+                <li><span class="rc-cl-tag">Accounts</span> <strong>No Accounts or Personal Forms:</strong> Visitors do not create accounts, log in, or submit sensitive personal information (such as emails, passwords, or payment details) through this website.</li>
+                <li><span class="rc-cl-tag">Storage</span> <strong>Local Storage &amp; IndexedDB:</strong> Your browser stores preferences and performance caches locally (such as favorited hunts, favorited bounties, Pok&eacute;API move/species data, <span class="rc-code">monsters.json</span> encounter tables, and live data snapshots). This data stays on your device and is never sold or shared by us for advertising.</li>
+                <li><span class="rc-cl-tag">Hosting</span> <strong>Hosting &amp; Edge Routing:</strong> This site is hosted on Cloudflare Workers and backed by Cloudflare KV. Cloudflare may process standard technical connection data (such as IP addresses and routing headers) for security, DDoS protection, and global content delivery.</li>
+                <li><span class="rc-cl-tag">APIs</span> <strong>External APIs &amp; CDNs:</strong> Loading this site connects your browser to third-party services&mdash;including ShinyBoard (<span class="rc-code">shinyboard.net</span>), Pok&eacute;API (<span class="rc-code">pokeapi.co</span>), GitHub (<span class="rc-code">raw.githubusercontent.com</span> for sprites), Google Fonts, and Tailwind CSS CDN&mdash;each governed by its own privacy policy.</li>
+                <li><span class="rc-cl-tag">Removal</span> <strong>Data Removal Requests:</strong> If you are a Team Winter (IM) member (or former member) and want your in-game name, Discord tag, or showcase profile updated or removed from the website, reach out to Team leadership via our Discord server.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- 2. Terms & Conditions -->
+          <article class="rc-card rc-cl-entry">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">POL-02</span>
+                <h2 class="rc-sec-title">Terms &amp; Conditions (Terms of Use)</h2>
+              </div>
+              <span class="rc-effective-pill">Effective: December 18, 2026</span>
+            </header>
+            <div class="rc-body">
+              <p>By accessing or using the Team Winter (IM) website, you agree to the following terms:</p>
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag">Scope</span> <strong>Community &amp; Fan-Site Use:</strong> This website is provided free of charge for informational and entertainment purposes for Team Winter (IM) members and Pok&eacute;MMO players.</li>
+                <li><span class="rc-cl-tag">No RMT</span> <strong>No RMT / Wagering:</strong> All Pok&eacute;yen, RP, Shiny Charms, entry fees (such as the 250,000 Pok&eacute;yen Winter Wars entry), prize pools, and bounties referenced on this site are strictly in-game virtual community mechanics within Pok&eacute;MMO. They hold zero real-world monetary value&mdash;no real-money trading (RMT), cashouts, sales, or gambling occur on or through this site.</li>
+                <li><span class="rc-cl-tag">Events</span> <strong>Event Verification &amp; Leadership Discretion:</strong> Participation in Team events (including Winter Wars and Bounties) requires uncropped screenshots showing your Original Trainer (OT), encounter date, and time. Team Winter (IM) officers reserve the right to verify catches, adjust scores, resolve ties, or disqualify entries that violate event or game rules.</li>
+                <li><span class="rc-cl-tag">Content</span> <strong>User Submissions:</strong> By submitting screenshots, catch logs, or profile details via Discord for events, bounties, or showcases, you confirm that you have the right to share that content and grant Team Winter (IM) permission to display it on the website and event logs.</li>
+                <li><span class="rc-cl-tag">Security</span> <strong>Acceptable Use:</strong> You agree not to scrape, overload, reverse-engineer, exploit the Cloudflare Worker endpoints (<span class="rc-code">/api/data</span>, <span class="rc-code">/api/shinyboard/sync</span>), or attempt to interfere with the site&rsquo;s availability.</li>
+                <li><span class="rc-cl-tag">Links</span> <strong>External Links:</strong> Links to third-party platforms (such as Discord, ShinyBoard, and the Pok&eacute;MMO Forums) are provided for convenience. We are not responsible for their content, availability, or policies.</li>
+                <li><span class="rc-cl-tag">Disputes</span> <strong>Disputes &amp; Jurisdiction:</strong> This is an informal, non-commercial online community website. Any disputes regarding Team events, profiles, or site content should first be brought to Team Winter (IM) leadership via our Discord server for resolution.</li>
+                <li><span class="rc-cl-tag">Updates</span> <strong>Changes to Terms:</strong> We may update these terms, rules, or site features at any time without prior notice. Continued use of the site constitutes acceptance of any updates.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- 3. Cookie & Local Storage Policy -->
+          <article class="rc-card rc-cl-entry">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">POL-03</span>
+                <h2 class="rc-sec-title">Cookie &amp; Local Storage Policy</h2>
+              </div>
+              <span class="rc-effective-pill">Effective: December 18, 2026</span>
+            </header>
+            <div class="rc-body">
+              <p>This website does not use tracking cookies, advertising pixels, or third-party analytics cookies. Instead, we rely solely on strictly necessary browser storage (<span class="rc-code">localStorage</span> and <span class="rc-code">IndexedDB</span>) to make the website work smoothly:</p>
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag">Favorites</span> <span class="rc-code">winter_hunt_favs_v1</span> &amp; <span class="rc-code">winter_bounty_favs_v1</span>: Remembers your starred hunt locations and favorited bounties across visits.</li>
+                <li><span class="rc-cl-tag">Cache</span> <span class="rc-code">winter_pokeapi_v1_*</span> &amp; <span class="rc-code">winter_cache_v1</span> (IndexedDB): Caches Pok&eacute;API species names, evolution chains, level-up moves, and parsed <span class="rc-code">monsters.json</span> encounter tables locally so pages load faster and reduce external API requests.</li>
+                <li><span class="rc-cl-tag">Sync</span> <span class="rc-code">winter_live_data_cache_v1</span> &amp; <span class="rc-code">WINTER_SYNC_PING</span>: Stores the latest Team data snapshot for instant startup and syncs UI changes (theme, Dex mode, favorites) across open browser tabs.</li>
+                <li><span class="rc-cl-tag">Sprites</span> <span class="rc-code">winter_missing_sheets_v2</span>: Tracks unavailable follower sprite sheets so your browser doesn&rsquo;t repeatedly request missing files.</li>
+                <li><span class="rc-cl-tag">Control</span> You can clear all stored site data at any time through your browser&rsquo;s <strong>Clear Browsing Data / Site Settings</strong> menu.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- 4. Disclaimer, IP & Takedown Notice -->
+          <article class="rc-card rc-cl-entry">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">POL-04</span>
+                <h2 class="rc-sec-title">Disclaimer, IP &amp; Takedown Notice</h2>
+              </div>
+              <span class="rc-effective-pill">IP &amp; DMCA</span>
+            </header>
+            <div class="rc-body">
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag">Notice</span> <strong>Non-Affiliation Disclaimer:</strong> Team Winter (IM) is an independent, fan-made community website. It is not affiliated with, endorsed by, sponsored by, or officially connected to Pok&eacute;MMO, Nintendo, Game Freak, Creatures Inc., or The Pok&eacute;mon Company.</li>
+                <li><span class="rc-cl-tag">IP</span> <strong>Intellectual Property:</strong> Pok&eacute;mon sprites, character names, and marks belong to Nintendo, Game Freak, Creatures Inc., and The Pok&eacute;mon Company. Pok&eacute;MMO belongs to its respective operators. Team Winter (IM) claims no ownership over third-party intellectual property.</li>
+                <li><span class="rc-cl-tag">Credits</span> <strong>Data Credits:</strong> Team roster and shiny showcase data sync from ShinyBoard, while species metadata, evolution chains, move lists, and sprites come from Pok&eacute;API and its GitHub sprite repository.</li>
+                <li><span class="rc-cl-tag">Assets</span> <strong>Custom Assets &amp; Fonts:</strong> Site-specific artwork (such as <span class="rc-code">CouncilArt_4KTeamWinter.png</span> and <span class="rc-code">teampic.png</span>) and locally hosted fonts are used strictly for this website and remain the property of their respective creators/licensors.</li>
+                <li><span class="rc-cl-tag">Liability</span> <strong>No Warranty &amp; Limitation of Liability:</strong> All content&mdash;including live ShinyBoard syncs, <span class="rc-code">monsters.json</span> encounter rates, in-game time/season schedules, Shiny Dex counts, and event standings&mdash;is provided &ldquo;as is&rdquo; without warranties of any kind. Team Winter (IM) is not liable for inaccurate or outdated data, temporary sync outages, or any decisions made based on the site.</li>
+                <li><span class="rc-cl-tag">DMCA</span> <strong>DMCA / Takedown Procedure:</strong> If you are a rights holder and believe any asset, image, or text on this website infringes your copyright, please contact us via the Team Winter Discord server with the exact page or asset URL/filename, your contact information, and proof of ownership or authority to act on the rights holder&rsquo;s behalf. Valid takedown requests will be reviewed and honored promptly.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Changelogs Pane -->
+      <div class="rc-pane" id="rcPaneChangelogs" data-rc-pane="changelogs">
+        <div class="rc-timeline">
+          <article class="rc-card rc-cl-entry is-latest">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">v2.4.0</span>
+                <h2 class="rc-sec-title">Rules &amp; Changelogs Update</h2>
+              </div>
+              <span class="rc-effective-pill">December 18, 2026</span>
+            </header>
+            <div class="rc-body">
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag legal">Legal</span> Added <strong>Privacy Policy</strong>, <strong>Terms</strong>, <strong>Cookies</strong>, and <strong>IP Notices</strong>.</li>
+                <li><span class="rc-cl-tag added">Added</span> Introduced tabbed <strong>Rules &amp; Changelogs</strong> timeline.</li>
+                <li><span class="rc-cl-tag improved">Improved</span> Documented local storage keys and third-party APIs.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="rc-card rc-cl-entry">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">v2.3.0</span>
+                <h2 class="rc-sec-title">Shiny Showcase &amp; Performance Update</h2>
+              </div>
+              <span class="rc-effective-pill">December 17, 2026</span>
+            </header>
+            <div class="rc-body">
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag improved">Improved</span> Added a <strong>7-slot virtual window</strong> to keep reel scrolling smooth and downgrade off-screen GIFs to PNGs.</li>
+                <li><span class="rc-cl-tag improved">Improved</span> Enabled 24-hour <strong>IndexedDB caching</strong> for encounter tables and parallel ShinyBoard sync.</li>
+                <li><span class="rc-cl-tag fixed">Fixed</span> Updated follower sprite fallback caching (<span class="rc-code">winter_missing_sheets_v2</span>).</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="rc-card rc-cl-entry">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">v2.2.0</span>
+                <h2 class="rc-sec-title">Winter Wars &amp; Live Scoreboard</h2>
+              </div>
+              <span class="rc-effective-pill">December 15, 2026</span>
+            </header>
+            <div class="rc-body">
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag added">Added</span> Launched 3-column <strong>Winter Wars</strong> (<strong>Fih</strong> vs <strong>Soak</strong>) with live scoreboard.</li>
+                <li><span class="rc-cl-tag added">Added</span> Added <strong>Shiny Log</strong> with Gen 5 sprites and roaming followers.</li>
+                <li><span class="rc-cl-tag added">Added</span> Added <strong>Winter Wars Rules &amp; Details</strong> modal.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="rc-card rc-cl-entry">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">v2.1.0</span>
+                <h2 class="rc-sec-title">Shiny Dex, Bounties &amp; Hunt Locations</h2>
+              </div>
+              <span class="rc-effective-pill">December 2, 2026</span>
+            </header>
+            <div class="rc-body">
+              <ul class="rc-list">
+                <li><span class="rc-cl-tag added">Added</span> Added <strong>Species Dex / Line Dex</strong> toggle and <strong>Best Spot</strong> finder.</li>
+                <li><span class="rc-cl-tag added">Added</span> Launched <strong>Bounty Board</strong> with rotating targets and favorites.</li>
+                <li><span class="rc-cl-tag added">Added</span> Added <strong>Hunt Locations</strong> with live season/time schedules and move tooltips.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Contact & Notices Pane (Changelog Timeline Style) -->
+      <div class="rc-pane" id="rcPaneContact" data-rc-pane="contact">
+        <div class="rc-timeline">
+          <article class="rc-card rc-cl-entry is-latest">
+            <span class="rc-cl-dot" aria-hidden="true"></span>
+            <header class="rc-card-head">
+              <div class="rc-card-title-group">
+                <span class="rc-cl-ver">POL-05</span>
+                <h2 class="rc-sec-title">Contact &amp; Notices</h2>
+              </div>
+              <span class="rc-effective-pill">Support</span>
+            </header>
+            <div class="rc-body">
+              <p>For general inquiries, data removal requests, event questions, or copyright/takedown notices, please reach out through the official Team Winter channels below:</p>
+              <div class="rc-contact-grid">
+                <div class="rc-contact-box">
+                  <span class="rc-contact-label">Discord</span>
+                  <span class="rc-contact-val"><a class="rc-contact-link" href="https://discord.gg/hDJ7RqpC3d" target="_blank" rel="noopener noreferrer">Team Winter (IM) Discord Server &rarr;</a></span>
+                </div>
+                <div class="rc-contact-box">
+                  <span class="rc-contact-label">Default</span>
+                  <span class="rc-contact-val"><a class="rc-contact-link" href="https://discord.com/users/default._._._" target="_blank" rel="noopener noreferrer" onclick="navigator.clipboard?.writeText('default._._._')">default._._._</a></span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -3366,7 +3907,7 @@
       activeCat = mainDial.getActiveCat() || 'all';
 
       // Winter Section & Active Roaster
-      const WINTER_DIAL_ITEMS = [{ id: 'active-roaster', label: 'Active Roaster' }, { id: 'winter', label: 'Winter', default: true }, { id: 'how-to-join', label: 'How to Join' }];
+      const WINTER_DIAL_ITEMS = [{ id: 'active-roaster', label: 'Active Roster' }, { id: 'winter', label: 'Winter', default: true }, { id: 'how-to-join', label: 'How to Join' }];
       const winterStage = $('winterStage'), winterRoasterGrid = $('winterRoasterGrid'), winterPanes = Array.from(document.querySelectorAll('.winter-pane'));
       let activeWinterTab = 'winter';
       const ROASTER_RANK_ORDER = ['Chairman', 'Vice Chairman', 'Frost Council', 'Winter Guard', 'Winter'];
@@ -4105,10 +4646,38 @@
         switchSecondaryMode('extra', () => {
           extraHeroTitle.textContent = item.title;
           const extraShell = extraStage.querySelector('.extra-shell');
-          if (item.id === 'useful-tools') { if (extraShell) extraShell.style.display = 'none'; extraKicker.textContent = extraHeading.textContent = extraDesc.textContent = ''; }
-          else { if (extraShell) extraShell.style.display = ''; extraKicker.textContent = `IM · Section ${item.idx}`; extraHeading.textContent = item.title; extraDesc.textContent = item.desc; }
+          const isRules = item.id === 'rules-changelogs';
+          extraStage.classList.toggle('is-rules-view', isRules);
+          if (isRules) {
+            if (extraShell) extraShell.style.display = 'none';
+            extraKicker.textContent = extraHeading.textContent = extraDesc.textContent = '';
+          } else if (item.id === 'useful-tools') {
+            if (extraShell) extraShell.style.display = 'none';
+            extraKicker.textContent = extraHeading.textContent = extraDesc.textContent = '';
+          } else {
+            if (extraShell) extraShell.style.display = '';
+            extraKicker.textContent = `IM · Section ${item.idx}`;
+            extraHeading.textContent = item.title;
+            extraDesc.textContent = item.desc;
+          }
         });
       }
+
+
+      // Rules & Changelogs tab switching
+      const rcTabBtns = Array.from(document.querySelectorAll('.rc-tab-btn'));
+      const rcPanes = Array.from(document.querySelectorAll('.rc-pane'));
+      rcTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.rcTab;
+          rcTabBtns.forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          rcPanes.forEach(p => p.classList.toggle('active', p.dataset.rcPane === target));
+        });
+      });
 
       // Edge/Drawer Gestures
       let edgeDragId = null, edgeStartX = 0, edgeStartY = 0, edgeActive = false, suppressImClick = false;
