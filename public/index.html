@@ -652,6 +652,43 @@
       .showcase-dex-progress .dex-horiz-track { min-width: 60px; }
     }
 
+    
+    /* Shiny Showcase Data Attribution (matches monthly-placeholder-note) */
+    .showcase-attribution-note {
+      display: none;
+      position: fixed;
+      bottom: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      margin: 0;
+      padding: 0 16px;
+      text-align: center;
+      font-family: "IM Fell Double Pica", Georgia, serif;
+      font-style: normal;
+      font-weight: 400;
+      font-size: clamp(0.84rem, 1.05vw, 0.96rem);
+      letter-spacing: 0.03em;
+      color: rgba(218, 236, 252, 0.62);
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+    .showcase-attribution-note a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(218, 236, 252, 0.35);
+      transition: color 0.2s ease, text-shadow 0.2s ease, text-decoration-color 0.2s ease;
+    }
+    .showcase-attribution-note a:hover {
+      color: #f4f9ff;
+      text-decoration-color: rgba(244, 249, 255, 0.8);
+      text-shadow: 0 0 10px rgba(175, 224, 255, 0.45);
+    }
+    body:not(.dex-mode):not(.hunt-mode):not(.bounties-mode):not(.monthly-mode):not(.winter-mode):not(.events-mode):not(.extra-mode) .showcase-attribution-note {
+      display: block !important;
+    }
+
     /* SHINY SHOWCASE */
     .trophy-cell { position: relative; }
     .trophy-cell.is-alpha img {
@@ -666,7 +703,7 @@
 
     .trophy-cell.is-dead img { filter: grayscale(100%) brightness(0.8) opacity(0.55) !important; transition: filter 0.25s ease, opacity 0.25s ease; }
     .trophy-cell.is-dead:hover img { filter: grayscale(70%) brightness(0.92) opacity(0.78) !important; }
-    .secret-star-badge { position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; z-index: 5; pointer-events: none; filter: drop-shadow(0 0 4px rgba(139, 224, 255, 0.95)); }
+    .secret-star-badge { position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; z-index: 5; pointer-events: none; filter: drop-shadow(0 0 4px rgba(255, 224, 80, 0.95)); }
     .secret-star-badge svg { width: 100%; height: 100%; display: block; }
     .shiny-cat-badges { position: absolute; right: 1px; bottom: 1px; display: inline-flex; align-items: center; gap: 2px; z-index: 4; pointer-events: none; }
     .shiny-cat-logo { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
@@ -1197,7 +1234,7 @@
       <a href="#" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">[Im] Winter</a>
 
       <div class="showcase-dex-progress" id="showcaseDexProgress" aria-label="Shiny Dex Completion">
-        <span class="dex-horiz-label" id="showcaseDexCount">0 / 649 CAUGHT</span>
+        <span class="dex-horiz-label" id="showcaseDexCount">0 / 601 LINE DEX</span>
         <div class="dex-horiz-track"><div class="dex-horiz-fill" id="showcaseDexFill"></div></div>
         <span class="dex-horiz-label" id="showcaseDexPct">0.0% DONE</span>
       </div>
@@ -1428,12 +1465,13 @@
 
   <!-- Shiny Dex Progress Rail & Stage -->
   <aside class="dex-progress-rail" id="dexProgressRail" aria-label="Shiny Dex Completion">
-    <span class="dex-vert-label" id="dexVertCount">0 / 649 CAUGHT</span>
+    <span class="dex-vert-label" id="dexVertCount">0 / 601 CAUGHT</span>
     <div class="dex-progress-track"><div class="dex-progress-fill" id="dexProgressFill"></div></div>
     <span class="dex-vert-label" id="dexVertPct">0.0% DONE</span>
   </aside>
 
   <main class="stage"><div class="track" id="track"></div></main>
+  <p class="showcase-attribution-note">Data taken from <a href="https://shinyboard.net/teams/IM" target="_blank" rel="noopener noreferrer">Shinyboard</a></p>
 
   <section class="dex-stage" id="dexStage" aria-label="Shiny Dex">
     <header class="dex-hero-head" id="dexHeroHead"><h1 class="dex-hero-title">Shiny Dex</h1><div class="dex-hero-line"></div></header>
@@ -1547,6 +1585,14 @@
       const BREEDING_EGG_SPRITE = `${POKEAPI_SPRITES}pokemon/versions/generation-v/black-white/egg.png`;
       const FOLLOWER_SPRITES_DIRS = ['./followersprites/', './followersprites2/'];
       const TOTAL_DEX = 649;
+      const LEGENDARY_MYTHICAL_DEX = new Set([
+        144,145,146,150,151,
+        243,244,245,249,250,251,
+        377,378,379,380,381,382,383,384,385,386,
+        480,481,482,483,484,485,486,487,488,489,490,491,492,493,
+        494,638,639,640,641,642,643,644,645,646,647,648,649
+      ]);
+      const VALID_DEX_TOTAL = 649 - LEGENDARY_MYTHICAL_DEX.size;
       const CACHE_PREFIX = 'winter_pokeapi_v1_';
       const LIVE_CACHE_KEY = 'winter_live_data_cache_v1';
       const FAV_HUNTS_KEY = 'winter_hunt_favs_v1';
@@ -1785,7 +1831,7 @@
         { x:  24, y:  20, sz: 12, del: 0.90, dur: 1.05 }
       ];
       const BEST_STAR_BADGE = `<span class="best-star-badge" aria-label="Best Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
-      const SECRET_STAR_BADGE = `<span class="secret-star-badge" aria-label="Secret Shiny" title="Secret Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#8be0ff"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
+      const SECRET_STAR_BADGE = `<span class="secret-star-badge" aria-label="Secret Shiny" title="Secret Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFD84D"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFF8D6"/></svg></span>`;
       const FOSSIL_LOGO_BY_DEX = { 138:'helix-fossil',139:'helix-fossil',140:'dome-fossil',141:'dome-fossil',142:'old-amber',345:'root-fossil',346:'root-fossil',347:'claw-fossil',348:'claw-fossil',408:'skull-fossil',409:'skull-fossil',410:'armor-fossil',411:'armor-fossil',564:'cover-fossil',565:'cover-fossil',566:'plume-fossil',567:'plume-fossil' };
       const FOSSIL_SLUGS = new Set(['helix-fossil','dome-fossil','old-amber','root-fossil','claw-fossil','skull-fossil','armor-fossil','cover-fossil','plume-fossil']);
       const FOSSIL_SHORT = { helix:'helix-fossil', dome:'dome-fossil', amber:'old-amber', root:'root-fossil', claw:'claw-fossil', skull:'skull-fossil', armor:'armor-fossil', cover:'cover-fossil', plume:'plume-fossil' };
@@ -1964,6 +2010,7 @@
         if (typeof OWNED_BY_DEX !== 'undefined') {
           let sc = 0;
           for (let d = 1; d <= TOTAL_DEX; d++) {
+            if (LEGENDARY_MYTHICAL_DEX.has(d)) continue;
             if (OWNED_BY_DEX.get(d)?.size > 0) sc++;
           }
           if (typeof speciesCaughtCount !== 'undefined') speciesCaughtCount = sc;
@@ -2533,7 +2580,7 @@
       function collectChainDexIds(node, outSet) {
         if (!node) return;
         const id = extractDexFromUrl(node.species?.url);
-        if (id > 0 && id <= TOTAL_DEX) outSet.add(id);
+        if (id > 0 && id <= TOTAL_DEX && !LEGENDARY_MYTHICAL_DEX.has(id)) outSet.add(id);
         if (Array.isArray(node.evolves_to)) node.evolves_to.forEach(c => collectChainDexIds(c, outSet));
       }
       function recomputeLineOwners() {
@@ -2542,14 +2589,17 @@
       }
       function updateDexProgressUI() {
         const count = activeDexFilter === 'line' ? lineCaughtCount : speciesCaughtCount;
-        const pct = ((count / TOTAL_DEX) * 100).toFixed(1);
+        const pct = ((count / VALID_DEX_TOTAL) * 100).toFixed(1);
         const clampedPct = `${Math.min(100, Number(pct))}%`;
-        if (dexVertCount) dexVertCount.textContent = `${count} / ${TOTAL_DEX} CAUGHT`;
+        if (dexVertCount) dexVertCount.textContent = `${count} / ${VALID_DEX_TOTAL} CAUGHT`;
         if (dexVertPct) dexVertPct.textContent = `${pct}% DONE`;
         if (dexProgressFill) dexProgressFill.style.height = clampedPct;
-        if (showcaseDexCount) showcaseDexCount.textContent = `${count} / ${TOTAL_DEX} CAUGHT`;
-        if (showcaseDexPct) showcaseDexPct.textContent = `${pct}% DONE`;
-        if (showcaseDexFill) showcaseDexFill.style.width = clampedPct;
+        // Showcase horizontal bar ALWAYS shows Line Dex only
+        const linePct = ((lineCaughtCount / VALID_DEX_TOTAL) * 100).toFixed(1);
+        const clampedLinePct = `${Math.min(100, Number(linePct))}%`;
+        if (showcaseDexCount) showcaseDexCount.textContent = `${lineCaughtCount} / ${VALID_DEX_TOTAL} LINE DEX`;
+        if (showcaseDexPct) showcaseDexPct.textContent = `${linePct}% DONE`;
+        if (showcaseDexFill) showcaseDexFill.style.width = clampedLinePct;
       }
       updateDexProgressUI();
       function applyDexModeView(prevFilter = activeDexFilter) {
@@ -2619,13 +2669,14 @@
 
         let newLineCount = 0;
         for (const entry of dexEntries) {
+          if (!entry || LEGENDARY_MYTHICAL_DEX.has(entry.dex)) continue;
           if (LINE_OWNERS_BY_DEX.get(entry.dex)?.size > 0) {
             newLineCount++;
             if (!entry.el.classList.contains('caught')) entry.el.classList.add('line-only');
           }
         }
         lineCaughtCount = newLineCount;
-        if (activeDexFilter === 'line') updateDexProgressUI();
+        updateDexProgressUI();
       }
 
       function buildDexSprites() {
@@ -2633,9 +2684,10 @@
         dexBuilt = true;
         recomputeLineOwners();
         const frag = document.createDocumentFragment();
-        dexEntries = new Array(TOTAL_DEX);
+        dexEntries = [];
         speciesCaughtCount = 0;
         for (let dex = 1; dex <= TOTAL_DEX; dex++) {
+          if (LEGENDARY_MYTHICAL_DEX.has(dex)) continue;
           const owners = Array.from(OWNED_BY_DEX.get(dex) || []), isCaught = owners.length > 0;
           if (isCaught) speciesCaughtCount++;
           const initialName = DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`;
@@ -2645,7 +2697,7 @@
           const img = document.createElement('img');
           img.src = getPrimarySpriteUrl(dex); img.dataset.dex = String(dex); img.alt = `Shiny #${dex}`; img.loading = 'lazy'; img.decoding = 'async';
           card.appendChild(img); frag.appendChild(card);
-          dexEntries[dex - 1] = { dex, name: initialName, owners, el: card, searchText: `${initialName.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}` };
+          dexEntries.push({ dex, name: initialName, owners, el: card, searchText: `${initialName.toLowerCase()} ${owners.join(' ').toLowerCase()} ${dex} ${String(dex).padStart(3, '0')}` });
         }
         lineCaughtCount = speciesCaughtCount;
         dexGrid.appendChild(frag);
@@ -2667,9 +2719,9 @@
       }
 
       function applySpeciesNamesList(names) {
-        for (let i = 0; i < names.length && i < dexEntries.length; i++) {
-          const formatted = names[i]; if (!formatted) continue;
-          const entry = dexEntries[i];
+        for (let i = 0; i < dexEntries.length; i++) {
+          const entry = dexEntries[i]; if (!entry) continue;
+          const formatted = names[entry.dex - 1]; if (!formatted) continue;
           entry.name = formatted;
           entry.searchText = `${formatted.toLowerCase()} ${entry.owners.join(' ').toLowerCase()} ${entry.dex} ${String(entry.dex).padStart(3, '0')}`;
           if (entry.el.firstElementChild) entry.el.firstElementChild.alt = `Shiny ${formatted}`;
@@ -2708,7 +2760,7 @@
       dexOpts.forEach(o => o.addEventListener('click', () => { setDexType(o.dataset.d); closeDexMenu(); }));
 
       function getOwnersForDex(dex) {
-        const entry = dexEntries[dex - 1];
+        const entry = dexEntries.find(e => e && e.dex === dex);
         if (!entry) return { owners: [], viaLine: false };
         if (activeDexFilter === 'line') {
           const owners = Array.from(LINE_OWNERS_BY_DEX.get(dex) || entry.owners);
@@ -3553,7 +3605,7 @@
         const cell = e.target.closest('.dex-sprite-card'), dex = Number(cell?.dataset.dex);
         if (!dex) return;
         e.preventDefault(); e.stopPropagation();
-        openBestHuntLocationWindow(dex, dexEntries[dex - 1]?.name || DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`);
+        openBestHuntLocationWindow(dex, dexEntries.find(e => e && e.dex === dex)?.name || DEX_KNOWN_NAME.get(dex) || `#${String(dex).padStart(3, '0')}`);
       });
 
       function openModal(html, options = {}) {
@@ -4141,7 +4193,7 @@
         recomputeLineOwners();
         speciesCaughtCount = 0;
         for (let dex = 1; dex <= TOTAL_DEX; dex++) {
-          const entry = dexEntries[dex - 1]; if (!entry) continue;
+          const entry = dexEntries.find(e => e && e.dex === dex); if (!entry) continue;
           const owners = Array.from(OWNED_BY_DEX.get(dex) || []), isCaught = owners.length > 0;
           if (isCaught) speciesCaughtCount++;
           entry.owners = owners;
@@ -4289,6 +4341,7 @@
         }).catch(err => console.warn('[ShinyBoard] Live sync unavailable; using website data.', err));
 
         await Promise.allSettled([apiP, sbP]);
+        if (!lineDataLoaded) loadEvolutionLineMap();
       })();
 
       function handleIncomingSyncMessage(msg) {
