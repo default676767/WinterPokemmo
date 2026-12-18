@@ -653,35 +653,24 @@
     }
 
     
-    /* Shiny Showcase Data Attribution (inline in bottom-bar with time) */
+    /* Shiny Showcase attribution: hidden everywhere except Showcase, link matches normal line font. */
     .showcase-attribution-note {
-      display: none;
-      margin: 0 auto;
-      padding: 0 12px;
-      text-align: center;
-      font-family: "IM Fell Double Pica", Georgia, serif;
-      font-style: italic;
-      font-weight: 400;
-      font-size: clamp(0.84rem, 1.05vw, 0.96rem);
-      letter-spacing: 0.03em;
-      line-height: 1;
-      color: rgba(218, 236, 252, 0.62);
-      pointer-events: auto;
-      white-space: nowrap;
+      display: none !important;
     }
-    .showcase-attribution-note a {
-      color: inherit;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      text-decoration-color: rgba(218, 236, 252, 0.35);
-      transition: color 0.2s ease, text-shadow 0.2s ease, text-decoration-color 0.2s ease;
+    .showcase-attribution-note a,
+    .showcase-attribution-note a:link,
+    .showcase-attribution-note a:visited,
+    .showcase-attribution-note a:hover,
+    .showcase-attribution-note a:active,
+    .showcase-attribution-note a:focus {
+      color: inherit !important;
+      font: inherit !important;
+      letter-spacing: inherit !important;
+      text-transform: inherit !important;
+      text-decoration: none !important;
+      background: transparent !important;
     }
-    .showcase-attribution-note a:hover {
-      color: #f4f9ff;
-      text-decoration-color: rgba(244, 249, 255, 0.8);
-      text-shadow: 0 0 10px rgba(175, 224, 255, 0.45);
-    }
-    body:not(.dex-mode):not(.hunt-mode):not(.bounties-mode):not(.monthly-mode):not(.winter-mode):not(.events-mode):not(.extra-mode) .showcase-attribution-note {
+    body:not(.dex-mode):not(.hunt-mode):not(.bounties-mode):not(.monthly-mode):not(.winter-mode):not(.events-mode):not(.extra-mode) .monthly-placeholder-note.showcase-attribution-note {
       display: block !important;
     }
 
@@ -1230,7 +1219,7 @@
       <a href="#" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">[Im] Winter</a>
 
       <div class="showcase-dex-progress" id="showcaseDexProgress" aria-label="Shiny Dex Completion">
-        <span class="dex-horiz-label" id="showcaseDexCount">0 / 601</span>
+        <span class="dex-horiz-label" id="showcaseDexCount">0 / 601 CAUGHT</span>
         <div class="dex-horiz-track"><div class="dex-horiz-fill" id="showcaseDexFill"></div></div>
         <span class="dex-horiz-label" id="showcaseDexPct">0.0% DONE</span>
       </div>
@@ -1270,7 +1259,7 @@
         <button class="lang-btn active" data-lang="en">En</button>
       </div>
 
-      <p class="showcase-attribution-note">Data taken from <a href="https://shinyboard.net/teams/IM" target="_blank" rel="noopener noreferrer">Shinyboard</a></p>
+      <p class="monthly-placeholder-note showcase-attribution-note">Data taken from <a href="https://shinyboard.net/teams/IM" target="_blank" rel="noopener noreferrer">Shinyboard</a></p>
 
       <div class="right-hud flex items-center gap-4">
         <div class="theme-wrap" id="themeWrap">
@@ -2604,7 +2593,7 @@
         // Showcase horizontal bar ALWAYS shows Line Dex only
         const linePct = ((lineCaughtCount / VALID_DEX_TOTAL) * 100).toFixed(1);
         const clampedLinePct = `${Math.min(100, Number(linePct))}%`;
-        if (showcaseDexCount) showcaseDexCount.textContent = `${lineCaughtCount} / ${VALID_DEX_TOTAL}`;
+        if (showcaseDexCount) showcaseDexCount.textContent = `${lineCaughtCount} / ${VALID_DEX_TOTAL} CAUGHT`;
         if (showcaseDexPct) showcaseDexPct.textContent = `${linePct}% DONE`;
         if (showcaseDexFill) showcaseDexFill.style.width = clampedLinePct;
       }
