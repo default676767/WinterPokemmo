@@ -612,9 +612,14 @@
       50% { filter: drop-shadow(0 0 3px rgba(255, 95, 110, 1)) drop-shadow(0 0 9px rgba(255, 40, 65, 0.95)) drop-shadow(0 0 18px rgba(235, 20, 50, 0.8)); }
     }
 
+    .trophy-cell.is-dead img { filter: grayscale(100%) brightness(0.8) opacity(0.55) !important; transition: filter 0.25s ease, opacity 0.25s ease; }
+    .trophy-cell.is-dead:hover img { filter: grayscale(70%) brightness(0.92) opacity(0.78) !important; }
+    .secret-star-badge { position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; z-index: 5; pointer-events: none; filter: drop-shadow(0 0 4px rgba(139, 224, 255, 0.95)); }
+    .secret-star-badge svg { width: 100%; height: 100%; display: block; }
     .shiny-cat-badges { position: absolute; right: 1px; bottom: 1px; display: inline-flex; align-items: center; gap: 2px; z-index: 4; pointer-events: none; }
-    .shiny-cat-logo { width: 17px; height: 17px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
+    .shiny-cat-logo { width: 16px; height: 16px; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
     .shiny-cat-logo.is-safari-grass { width: 16px; height: 16px; border-radius: 3px; }
+    .trophy-grid, .tc-showcase-grid { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-content: flex-start !important; }
 
     .card, .card *, .trophy-grid, .modal.trainer-card-modal, .modal-card.trainer-card-shell, .tc-showcase-section, .tc-showcase-grid {
       scrollbar-width: none !important;
@@ -683,6 +688,7 @@
       display: flex !important;
       align-items: center !important;
       justify-content: flex-start !important;
+      padding-bottom: clamp(58px, 11vh, 118px) !important;
       height: 100vh !important;
       height: 100dvh !important;
       box-sizing: border-box !important;
@@ -761,8 +767,8 @@
       border: none !important;
       outline: none !important;
       box-shadow: none !important;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(22px) saturate(1.12);
+      -webkit-backdrop-filter: blur(22px) saturate(1.12);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, opacity 0.44s ease;
     }
 
@@ -958,7 +964,7 @@
     .ww-captain-chip { font-family: "Cinzel", serif; font-weight: 600; font-size: clamp(1.05rem, 1.4vw, 1.24rem); letter-spacing: 0.08em; }
     .ww-captain-chip.fire { color: #ffffff; text-shadow: 0 0 16px rgba(255, 255, 255, 0.58); }
     .ww-captain-chip.ice { color: #5cc8ff; text-shadow: 0 0 16px rgba(56, 178, 255, 0.58); }
-    .ww-rules-footer-action { margin-top: 8px; width: 100%; display: flex; justify-content: center; }
+    .ww-rules-footer-action { margin-top: 8px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
     .ww-original-post-btn {
       position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; padding: 12px 26px; border-radius: 12px;
@@ -1717,6 +1723,7 @@
         { x:  24, y:  20, sz: 12, del: 0.90, dur: 1.05 }
       ];
       const BEST_STAR_BADGE = `<span class="best-star-badge" aria-label="Best Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#FFE878"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
+      const SECRET_STAR_BADGE = `<span class="secret-star-badge" aria-label="Secret Shiny" title="Secret Shiny"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" fill="#8be0ff"/><path d="M19.5 2.5L20.3 5.2L23 6L20.3 6.8L19.5 9.5L18.7 6.8L16 6L18.7 5.2L19.5 2.5Z" fill="#FFFFFF"/></svg></span>`;
       const FOSSIL_LOGO_BY_DEX = { 138:'helix-fossil',139:'helix-fossil',140:'dome-fossil',141:'dome-fossil',142:'old-amber',345:'root-fossil',346:'root-fossil',347:'claw-fossil',348:'claw-fossil',408:'skull-fossil',409:'skull-fossil',410:'armor-fossil',411:'armor-fossil',564:'cover-fossil',565:'cover-fossil',566:'plume-fossil',567:'plume-fossil' };
       const FOSSIL_SLUGS = new Set(['helix-fossil','dome-fossil','old-amber','root-fossil','claw-fossil','skull-fossil','armor-fossil','cover-fossil','plume-fossil']);
       const FOSSIL_SHORT = { helix:'helix-fossil', dome:'dome-fossil', amber:'old-amber', root:'root-fossil', claw:'claw-fossil', skull:'skull-fossil', armor:'armor-fossil', cover:'cover-fossil', plume:'plume-fossil' };
@@ -1729,35 +1736,62 @@
         if (mon.fishing || mon.superRod) cats.add('fishing');
         if (mon.honey || mon.honeyTree) cats.add('honey');
         if (mon.safari) cats.add('safari');
+        if (mon.egg || mon.isEgg) cats.add('egg');
         if (mon.fossil) cats.add('fossil');
-        [].concat(mon.categories || [], mon.tags || [], mon.category || [], mon.method || []).forEach(v => {
+        if (mon.rocksmash || mon.rockSmash) cats.add('rocksmash');
+        if (mon.secret || mon.isSecret) cats.add('secret');
+        [].concat(mon.categories || [], mon.tags || [], mon.category || [], mon.method || [], mon.status || []).forEach(v => {
           const k = String(v || '').trim().toLowerCase();
           if (!k) return;
           if (k.includes('alpha')) cats.add('alpha');
           if (k.includes('fish') || k.includes('rod')) cats.add('fishing');
           if (k.includes('honey')) cats.add('honey');
           if (k.includes('safari')) cats.add('safari');
+          if (k.includes('egg') || k.includes('hatch') || k.includes('bred')) cats.add('egg');
           if (k.includes('fossil')) cats.add('fossil');
+          if (k.includes('rock smash') || k.includes('rocksmash')) cats.add('rocksmash');
+          if (k.includes('secret')) cats.add('secret');
         });
         return cats;
+      }
+
+      function isDeadShiny(mon) {
+        if (!mon || typeof mon !== 'object') return false;
+        if (mon.dead || mon.fled || mon.bred || mon.died || mon.failed) return true;
+        const fields = [].concat(mon.status || [], mon.categories || [], mon.tags || [], mon.category || [], mon.method || []);
+        return fields.some(v => {
+          const k = String(v || '').trim().toLowerCase();
+          return k.includes('fled') || k.includes('bred') || k.includes('died') || k.includes('dead') || k.includes('failed');
+        });
+      }
+
+      function sortShiniesOldestFirst(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map((mon, idx) => {
+          const rawDate = mon?.catchDate || mon?.date_caught || mon?.caught_at || mon?.date || mon?.timestamp || '';
+          const parsed = rawDate ? Date.parse(rawDate) : NaN;
+          return { mon, idx, ts: Number.isFinite(parsed) ? parsed : Infinity };
+        }).sort((a, b) => (a.ts !== b.ts ? a.ts - b.ts : a.idx - b.idx)).map(x => x.mon);
       }
 
       function renderShinyCategoryBadges(mon) {
         const cats = getShinyCategories(mon);
         if (!cats.size) return '';
         const icons = [];
-        if (cats.has('fishing')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}super-rod.png" alt="Fishing (Super Rod)" title="Fishing" />`);
         if (cats.has('honey')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}honey.png" alt="Honey Tree" title="Honey Tree" />`);
-        if (cats.has('safari')) icons.push(`<img class="shiny-cat-logo is-safari-grass" src="${SAFARI_GRASS_DATA_URI}" alt="Safari" title="Safari" />`);
+        if (cats.has('fishing')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}super-rod.png" alt="Fishing" title="Fishing" />`);
+        if (cats.has('safari')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}safari-ball.png" alt="Safari" title="Safari" />`);
+        if (cats.has('egg')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}lucky-egg.png" alt="Egg" title="Egg" />`);
         if (cats.has('fossil')) {
           const exp = String(mon.fossilType || mon.fossilItem || '').trim().toLowerCase();
           const slug = FOSSIL_SLUGS.has(exp) ? exp : (FOSSIL_SHORT[exp] || FOSSIL_LOGO_BY_DEX[Number(mon.dex)] || 'dome-fossil');
           icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}${slug}.png" alt="Fossil" title="Fossil" />`);
         }
+        if (cats.has('rocksmash')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}hard-stone.png" alt="Rock Smash" title="Rock Smash" />`);
         return icons.length ? `<span class="shiny-cat-badges">${icons.join('')}</span>` : '';
       }
 
-      const renderSpriteImg = mon => `${mon.best ? BEST_STAR_BADGE : ''}<img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />${renderShinyCategoryBadges(mon)}`;
+      const renderSpriteImg = mon => `${mon.best ? BEST_STAR_BADGE : ''}${getShinyCategories(mon).has('secret') ? SECRET_STAR_BADGE : ''}<img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />${renderShinyCategoryBadges(mon)}`;
 
       const createSnowgroundSvg = prefix => `
         <svg class="snowground-terrain" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true">
@@ -1966,8 +2000,8 @@
               <span class="showcase-count font-num">${(s.shinies || []).length} Shinies</span>
             </header>
             <div class="trophy-grid">
-              ${(s.shinies || []).map(mon => `
-                <div class="trophy-cell${getShinyCategories(mon).has('alpha') ? ' is-alpha' : ''}" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
+              ${sortShiniesOldestFirst(s.shinies || []).map(mon => `
+                <div class="trophy-cell${getShinyCategories(mon).has('alpha') ? ' is-alpha' : ''}${isDeadShiny(mon) ? ' is-dead' : ''}" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">
                   ${renderSpriteImg(mon)}
                   <span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span>
                 </div>`).join('')}
@@ -3479,7 +3513,7 @@
             <div class="tc-showcase-kicker">SHINY SHOWCASE</div>
             <div class="tc-showcase-grid">
               ${shinies.length
-                ? shinies.map(mon => `<div class="trophy-cell${getShinyCategories(mon).has('alpha') ? ' is-alpha' : ''}" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">${renderSpriteImg(mon)}<span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span></div>`).join('')
+                ? sortShiniesOldestFirst(shinies).map(mon => `<div class="trophy-cell${getShinyCategories(mon).has('alpha') ? ' is-alpha' : ''}${isDeadShiny(mon) ? ' is-dead' : ''}" data-dex="${mon.dex}" data-mon-name="${escapeAttr(mon.name)}">${renderSpriteImg(mon)}<span class="trophy-tip font-sans">${escapeAttr(mon.name)}</span></div>`).join('')
                 : '<p class="modal-copy font-sans" style="grid-column:1/-1;text-align:center;opacity:0.65;">No showcased shinies linked yet.</p>'}
             </div>
           </section>
@@ -3595,6 +3629,7 @@
                   <div class="ww-pts-row"><span>Shiny Zorua (Wild)</span><span class="ww-pts-val">+4 PTS</span></div>
                   <div class="ww-pts-row"><span>3x Horde Shiny</span><span class="ww-pts-val">+2 PTS</span></div>
                   <div class="ww-pts-row"><span>5x Horde Shiny</span><span class="ww-pts-val">+1 PT</span></div>
+                  <div class="ww-pts-row"><span>Chum Bucket Fishing</span><span class="ww-pts-val">+3 PTS</span></div>
                   <div class="ww-pts-row"><span>Mysterious Ball</span><span class="ww-pts-val">0 PTS</span></div>
                 </div>
               </section>
@@ -3615,7 +3650,6 @@
               <div class="ww-rules-prose"><ul class="ww-rules-list">
                 <li><strong>Standard Fishing, Honey Tree &amp; Headbutt:</strong> Scored as <strong>Single Encounters</strong> plus their applicable bonus modifier.</li>
                 <li><strong>Horde Overrides:</strong> If any of the above methods yield a horde, they are scored instead as a <strong>3x Horde</strong> or <strong>Double Encounter</strong>.</li>
-                <li><strong>Chum Bucket Fishing:</strong> Always counts as a <strong>3x Horde</strong> encounter.</li>
                 <li><strong>Non-Stacking Rule:</strong> Fishing and Safari bonuses do not stack.</li>
                 <li><strong>Failed Shinies:</strong> Any failed shiny encounter awards <strong>0 points</strong>.</li>
               </ul></div>
@@ -3633,9 +3667,11 @@
             </section>
             <div class="ww-rules-footer-action">
               <a href="https://forums.pokemmo.com/index.php?/topic/202056-winter-wars-first-edition/#comment-2253211" target="_blank" rel="noopener noreferrer" class="ww-original-post-btn"><span>Original Post</span></a>
+              <button type="button" class="ww-original-post-btn" id="wwRulesGoBackBtn"><span>Go Back</span></button>
             </div>
           </div>
         `, { rulesModal: true });
+        $('wwRulesGoBackBtn')?.addEventListener('click', closeModal);
         const onRulesOutsideClick = ev => {
           if (modal.classList.contains('open') && modalCard.classList.contains('ww-rules-modal') && !ev.target.closest('.ww-rules-header, .ww-rules-block, .ww-rules-close-bar, a, button')) {
             modalCard.removeEventListener('click', onRulesOutsideClick);
