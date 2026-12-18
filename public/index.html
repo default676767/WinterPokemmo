@@ -693,6 +693,8 @@
     .shiny-cat-badges { position: absolute; right: 1px; bottom: 1px; display: inline-flex; align-items: center; gap: 2px; z-index: 4; pointer-events: none; }
     .shiny-cat-logo { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
     .shiny-cat-logo.is-safari-grass { width: 16px; height: 16px; border-radius: 3px; }
+    /* Independent Egg sprite badge position (edit right/bottom/top/left/width/height here anytime) */
+    .shiny-egg-badge { position: absolute; right: 1px; bottom: 1px; width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; z-index: 4; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)); }
     .trophy-grid { display: grid !important; grid-template-columns: repeat(10, minmax(0, 1fr)) !important; justify-items: center !important; align-content: flex-start !important; }
     .tc-showcase-grid { display: grid !important; grid-template-columns: repeat(10, minmax(0, 1fr)) !important; justify-items: center !important; align-content: flex-start !important; }
 
@@ -1880,14 +1882,15 @@
         if (cats.has('honey')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}honey.png" alt="Honey Tree" title="Honey Tree" />`);
         if (cats.has('fishing')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}super-rod.png" alt="Fishing" title="Fishing" />`);
         if (cats.has('safari')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}safari-ball.png" alt="Safari" title="Safari" />`);
-        if (cats.has('egg')) icons.push(`<img class="shiny-cat-logo" src="${BREEDING_EGG_SPRITE}" alt="Egg" title="Egg" />`);
         if (cats.has('fossil')) {
           const exp = String(mon.fossilType || mon.fossilItem || '').trim().toLowerCase();
           const slug = FOSSIL_SLUGS.has(exp) ? exp : (FOSSIL_SHORT[exp] || FOSSIL_LOGO_BY_DEX[Number(mon.dex)] || 'dome-fossil');
           icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}${slug}.png" alt="Fossil" title="Fossil" />`);
         }
         if (cats.has('rocksmash')) icons.push(`<img class="shiny-cat-logo" src="${ITEM_SPRITE_BASE}hard-stone.png" alt="Rock Smash" title="Rock Smash" />`);
-        return icons.length ? `<span class="shiny-cat-badges">${icons.join('')}</span>` : '';
+        const eggHtml = cats.has('egg') ? `<img class="shiny-egg-badge" src="${BREEDING_EGG_SPRITE}" alt="Egg" title="Egg" />` : '';
+        const badgesHtml = icons.length ? `<span class="shiny-cat-badges">${icons.join('')}</span>` : '';
+        return badgesHtml + eggHtml;
       }
 
       const renderSpriteImg = mon => `${mon.best ? BEST_STAR_BADGE : ''}${getShinyCategories(mon).has('secret') ? SECRET_STAR_BADGE : ''}<img src="${getPrimarySpriteUrl(mon.dex)}" data-dex="${mon.dex}" alt="Shiny ${escapeAttr(mon.name)}" loading="lazy" decoding="async" />${renderShinyCategoryBadges(mon)}`;
