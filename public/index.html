@@ -3382,12 +3382,13 @@ if (wrap && container) {
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const POOL_SIZE = 48;
 const HALF_POOL = Math.floor(POOL_SIZE / 2);
-const TOP_CULL_Y = 7.5;     // Kill/hide steps above visible screen top
-const BOTTOM_CULL_Y = 14.0; // Kill/hide steps below visible screen bottom
+const TOP_CULL_Y = 20.0;    // Heavily delayed despawn above visible screen top so staircase looks complete
+const BOTTOM_CULL_Y = 28.0; // Heavily delayed despawn below visible screen bottom so staircase looks complete
 const CARD_START_STEP = 2.0;   // Step where first card fades in
 const CARD_VISIBLE_LEN = 12.0; // How many steps each card stays visible
 const CARD_GAP_STEPS = 2.0;    // Gap between one card fading out and next fading in
 const CARD_SPAN = CARD_VISIBLE_LEN + CARD_GAP_STEPS; // 14 steps per card
+const CARD_TRANSITION_DELAY_MS = 4000; // 4-second pause between one card closing and the next opening
 const EXTRA_STEPS_AFTER_FADE = 5; // Generate 5 more steps after the last event fades out, then stop
 let EVENT_FADE_STEP = -14; // Step where the last event card fades out (updated dynamically)
 let MIN_STEP_INDEX = EVENT_FADE_STEP - EXTRA_STEPS_AFTER_FADE; // Last stair, pole & steps stop here
@@ -3792,7 +3793,10 @@ fillLight.position.set(-6, 4, 10);
 scene.add(fillLight);
 }
 function updateInfinitePool(centerIdx, force = false) {
-const rounded = Math.round(centerIdx);
+// Once the snowflake falls into the void at the end, lock the staircase in place so no tiles move, wrap, or disappear
+const inVoidEnd = centerIdx < MIN_STEP_INDEX;
+const effectiveCenter = inVoidEnd ? MIN_STEP_INDEX : centerIdx;
+const rounded = Math.round(effectiveCenter);
 if (!force && rounded === state.poolCenterIdx) return;
 state.poolCenterIdx = rounded;
 const camY = camera ? camera.position.y : (rounded * STEP_RISE + CAM_OFFSET_Y);
@@ -3803,8 +3807,8 @@ const g = stepPool[slot];
 const stepY = stepIdx * STEP_RISE;
 g.position.y = stepY;
 g.rotation.y = stepIdx * STEP_ANGLE;
-// Stop spawning stairs below MIN_STEP_INDEX (once event card fades out) and cull off-screen steps
-g.visible = (stepIdx >= MIN_STEP_INDEX) && (stepY <= camY + TOP_CULL_Y) && (stepY >= camY - BOTTOM_CULL_Y);
+// Never despawn tiles at the void end; while descending, delay despawn generously using TOP_CULL_Y / BOTTOM_CULL_Y
+g.visible = (stepIdx >= MIN_STEP_INDEX) && (inVoidEnd || ((stepY <= camY + TOP_CULL_Y) && (stepY >= camY - BOTTOM_CULL_Y)));
 }
 }
 function buildStepPool() {
@@ -4300,11 +4304,30 @@ updateSnow(rawDt, elapsed);
 controls.update();
 if (allArchiveCardEls.length) {
 const scrollDist = Math.max(0, -state.currentStepFloat);
+let desiredCardIdx = -1;
 for (let i = 0; i < allArchiveCardEls.length; i++) {
 const start = CARD_START_STEP + i * CARD_SPAN;
 const end = start + CARD_VISIBLE_LEN;
-const shouldShow = scrollDist >= start && scrollDist <= end;
-allArchiveCardEls[i].classList.toggle('is-visible', shouldShow);
+if (scrollDist >= start && scrollDist <= end) {
+desiredCardIdx = i;
+break;
+}
+}
+if (typeof state._shownCardIdx === 'undefined') {
+state._shownCardIdx = -1;
+state._nextCardReadyAt = 0;
+}
+if (desiredCardIdx !== state._shownCardIdx) {
+if (state._shownCardIdx !== -1) {
+// Immediately close the currently open card and start the 4-second gap timer
+allArchiveCardEls[state._shownCardIdx]?.classList.remove('is-visible');
+state._shownCardIdx = -1;
+state._nextCardReadyAt = now + CARD_TRANSITION_DELAY_MS;
+} else if (desiredCardIdx !== -1 && now >= state._nextCardReadyAt) {
+// Open the next card only after 4 seconds have passed since the previous card closed
+allArchiveCardEls[desiredCardIdx]?.classList.add('is-visible');
+state._shownCardIdx = desiredCardIdx;
+}
 }
 }
 renderer.render(scene, camera);
