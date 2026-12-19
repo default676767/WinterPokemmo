@@ -3380,9 +3380,155 @@ const POOL_SIZE = 48;
 const HALF_POOL = Math.floor(POOL_SIZE / 2);
 const TOP_CULL_Y = 7.5;     // Kill/hide steps above visible screen top
 const BOTTOM_CULL_Y = 14.0; // Kill/hide steps below visible screen bottom
-const EVENT_FADE_STEP = -14; // Step where the event card fades out
-const EXTRA_STEPS_AFTER_FADE = 5; // Generate 5 more steps after event fades out, then stop
-const MIN_STEP_INDEX = EVENT_FADE_STEP - EXTRA_STEPS_AFTER_FADE; // -19: last stair, pole & steps stop here
+const CARD_START_STEP = 2.0;   // Step where first card fades in
+const CARD_VISIBLE_LEN = 12.0; // How many steps each card stays visible
+const CARD_GAP_STEPS = 2.0;    // Gap between one card fading out and next fading in
+const CARD_SPAN = CARD_VISIBLE_LEN + CARD_GAP_STEPS; // 14 steps per card
+const EXTRA_STEPS_AFTER_FADE = 5; // Generate 5 more steps after the last event fades out, then stop
+let EVENT_FADE_STEP = -14; // Step where the last event card fades out (updated dynamically)
+let MIN_STEP_INDEX = EVENT_FADE_STEP - EXTRA_STEPS_AFTER_FADE; // Last stair, pole & steps stop here
+let allArchiveCardEls = [];
+
+function escapeArchHtml(s) {
+return (s == null ? '' : String(s))
+.replace(/&/g, '&amp;')
+.replace(/"/g, '&quot;')
+.replace(/</g, '&lt;')
+.replace(/>/g, '&gt;');
+}
+
+function buildArchiveCardElement(item) {
+const card = document.createElement('div');
+card.className = 'archive-center-card';
+card.dataset.dynamicArchive = '1';
+card.setAttribute('aria-label', item.title || 'Archived Event');
+const kicker = escapeArchHtml(item.kicker || 'Team Winter [IM] · Catch Event');
+const title = escapeArchHtml(item.title || 'Event');
+const sub = escapeArchHtml([item.date, item.time].filter(Boolean).join(' · '));
+const pokes = Array.isArray(item.pokemon) ? item.pokemon : [];
+const natures = Array.isArray(item.natures) ? item.natures : [];
+const prizes = Array.isArray(item.prizes) ? item.prizes : [];
+const pokeHtml = pokes.map(p => {
+const isNeg = String(p.pts || '').trim().startsWith('-');
+const imgUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${Number(p.dex) || 1}.png`;
+return `<div class="ac-poke-item"><img src="${imgUrl}" alt="${escapeArchHtml(p.name)}"/><div><span class="ac-poke-name">${escapeArchHtml(p.name)}</span><span class="ac-poke-pts${isNeg ? ' neg' : ''}">${escapeArchHtml(p.pts)}</span></div></div>`;
+}).join('');
+const natHtml = natures.map(n => {
+const isNeg = String(n.pts || '').trim().startsWith('-');
+return `<span class="ac-nature-chip ${isNeg ? 'neg' : 'pos'}">${escapeArchHtml(n.nature)} <strong>${escapeArchHtml(n.pts)}</strong></span>`;
+}).join('');
+const prizeHtml = prizes.map(pr => `<div class="ac-prize-item"><span class="ac-prize-place">${escapeArchHtml(pr.place)}</span><span class="ac-prize-reward">${escapeArchHtml(pr.reward)}</span></div>`).join('');
+
+card.innerHTML = `<header class="ac-header">
+<span class="ac-kicker">${kicker}</span>
+<h2 class="ac-title">${title}</h2>
+${sub ? `<p class="ac-sub">${sub}</p>` : ''}
+</header>
+<div class="ac-all-content">
+<div class="ac-slide active" data-ac-slide="0">
+<div class="ac-grid-2">
+${item.date ? `<div class="ac-block"><span class="ac-label">Date</span><span class="ac-val">${escapeArchHtml(item.date)}</span></div>` : ''}
+${item.time ? `<div class="ac-block"><span class="ac-label">Time</span><span class="ac-val">${escapeArchHtml(item.time)}</span></div>` : ''}
+${item.location ? `<div class="ac-block"><span class="ac-label">Location</span><span class="ac-val">${escapeArchHtml(item.location)}</span></div>` : ''}
+${item.duration ? `<div class="ac-block"><span class="ac-label">Duration</span><span class="ac-val">${escapeArchHtml(item.duration)}</span></div>` : ''}
+</div>
+${item.formula ? `<div class="ac-block"><span class="ac-label">Scoring Formula</span><span class="ac-val">${escapeArchHtml(item.formula)}</span></div>` : ''}
+<div class="ac-grid-2">
+${item.host ? `<div class="ac-block"><span class="ac-label">Host</span><span class="ac-val">${escapeArchHtml(item.host)}</span></div>` : ''}
+${item.sponsor ? `<div class="ac-block"><span class="ac-label">Sponsor</span><span class="ac-val">${escapeArchHtml(item.sponsor)}</span></div>` : ''}
+</div>
+</div>
+${(pokes.length || natures.length) ? `<div class="ac-slide" data-ac-slide="1">
+${pokes.length ? `<span class="ac-label">Valid Pok&eacute;mon Entries</span><div class="ac-poke-grid">${pokeHtml}</div>` : ''}
+${natures.length ? `<div class="ac-block"><span class="ac-label">Nature Bonus</span><div class="ac-nature-row">${natHtml}</div></div>` : ''}
+</div>` : ''}
+${prizes.length ? `<div class="ac-slide" data-ac-slide="2"><span class="ac-label">Prizes</span><div class="ac-prize-grid">${prizeHtml}</div></div>` : ''}
+</div>`;
+return card;
+}
+
+function recomputeArchiveStairBounds() {
+const pane = document.getElementById('eventsPaneArchive');
+const baseCard = document.getElementById('archiveCenterCard');
+const dynamicCards = pane ? Array.from(pane.querySelectorAll('.archive-center-card[data-dynamic-archive="1"]')) : [];
+allArchiveCardEls = baseCard ? [baseCard, ...dynamicCards] : dynamicCards;
+const totalCards = Math.max(1, allArchiveCardEls.length);
+EVENT_FADE_STEP = -(CARD_START_STEP + (totalCards - 1) * CARD_SPAN + CARD_VISIBLE_LEN);
+MIN_STEP_INDEX = EVENT_FADE_STEP - EXTRA_STEPS_AFTER_FADE;
+if (typeof state !== 'undefined' && state.poolCenterIdx !== null) {
+updateInfinitePool(state.currentStepFloat, true);
+}
+if (typeof centerPoleMesh !== 'undefined' && centerPoleMesh) {
+const minCenterY = MIN_STEP_INDEX * STEP_RISE + POLE_HEIGHT * 0.5;
+centerPoleMesh.position.y = Math.max(minCenterY, camera ? camera.position.y : minCenterY);
+}
+}
+
+function renderDynamicArchiveCards(archivesList) {
+const pane = document.getElementById('eventsPaneArchive');
+if (!pane) return;
+pane.querySelectorAll('.archive-center-card[data-dynamic-archive="1"]').forEach(el => el.remove());
+const baseCard = document.getElementById('archiveCenterCard');
+const list = Array.isArray(archivesList) ? archivesList : [];
+let insertAfter = baseCard;
+list.forEach(item => {
+if (!item || !item.title) return;
+const cardEl = buildArchiveCardElement(item);
+if (insertAfter && insertAfter.parentNode) {
+insertAfter.parentNode.insertBefore(cardEl, insertAfter.nextSibling);
+insertAfter = cardEl;
+} else {
+pane.appendChild(cardEl);
+}
+});
+recomputeArchiveStairBounds();
+}
+
+function loadAdminArchivesFromLocal() {
+try {
+const raw = localStorage.getItem('WINTER_DATA_OVERRIDE');
+if (raw) {
+const parsed = JSON.parse(raw);
+if (parsed && Array.isArray(parsed.archives)) {
+renderDynamicArchiveCards(parsed.archives);
+return true;
+}
+}
+} catch (_) {}
+recomputeArchiveStairBounds();
+return false;
+}
+
+async function loadAdminArchivesFromServer() {
+try {
+const res = await fetch(`/api/data?_=${Date.now()}`, { cache: 'no-store' });
+if (res.ok) {
+const apiData = await res.json();
+if (apiData && Array.isArray(apiData.archives)) {
+renderDynamicArchiveCards(apiData.archives);
+return;
+}
+}
+} catch (_) {}
+}
+
+// Initial load & live cross-tab sync with admin.html
+loadAdminArchivesFromLocal();
+loadAdminArchivesFromServer();
+if (typeof BroadcastChannel !== 'undefined') {
+const archSyncCh = new BroadcastChannel('winter_portal_live_sync_v1');
+archSyncCh.addEventListener('message', ev => {
+const msg = ev.data;
+if (msg && msg.type === 'DATA_UPDATED' && msg.payload && msg.payload.data && Array.isArray(msg.payload.data.archives)) {
+renderDynamicArchiveCards(msg.payload.data.archives);
+}
+});
+}
+window.addEventListener('storage', ev => {
+if (ev.key === 'WINTER_DATA_OVERRIDE' || ev.key === 'WINTER_SYNC_PING') {
+loadAdminArchivesFromLocal();
+}
+});
 const STEP_RISE = 0.34;
 const STEP_ANGLE = (Math.PI * 2) / 17;
 const POLE_R = 0.14;
@@ -4134,11 +4280,14 @@ updateSparks(rawDt);
 updateLockedCamera(rawDt);
 updateSnow(rawDt, elapsed);
 controls.update();
-const archiveCardEl = document.getElementById('archiveCenterCard');
-if (archiveCardEl) {
+if (allArchiveCardEls.length) {
 const scrollDist = Math.abs(state.currentStepFloat);
-const shouldShow = scrollDist >= 2.0 && scrollDist <= 14.0;
-archiveCardEl.classList.toggle('is-visible', shouldShow);
+for (let i = 0; i < allArchiveCardEls.length; i++) {
+const start = CARD_START_STEP + i * CARD_SPAN;
+const end = start + CARD_VISIBLE_LEN;
+const shouldShow = scrollDist >= start && scrollDist <= end;
+allArchiveCardEls[i].classList.toggle('is-visible', shouldShow);
+}
 }
 renderer.render(scene, camera);
 }
