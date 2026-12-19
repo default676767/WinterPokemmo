@@ -3182,6 +3182,10 @@ renderBountiesPoster();
 renderMonthlyShowcase();
 renderWinterRoaster();
 applyWinterWarsPayload(nextData.winterWars || {}, animateChanges);
+if (Array.isArray(nextData.archives)) {
+window.__adminArchivesCache = nextData.archives;
+window.dispatchEvent(new CustomEvent('winter-archives-updated', { detail: { archives: nextData.archives } }));
+}
 if (isBountiesMode) initBountyFollowerRoam();
 if (isMonthlyMode) initMonthlyFollowerRoam();
 if (broadcast) broadcastSyncEvent('DATA_UPDATED', { data: DATA });
@@ -3455,13 +3459,18 @@ allArchiveCardEls = baseCard ? [baseCard, ...dynamicCards] : dynamicCards;
 const totalCards = Math.max(1, allArchiveCardEls.length);
 EVENT_FADE_STEP = -(CARD_START_STEP + (totalCards - 1) * CARD_SPAN + CARD_VISIBLE_LEN);
 MIN_STEP_INDEX = EVENT_FADE_STEP - EXTRA_STEPS_AFTER_FADE;
-if (typeof state !== 'undefined' && state.poolCenterIdx !== null) {
+try {
+if (state && state.poolCenterIdx !== null && stepPool.length) {
 updateInfinitePool(state.currentStepFloat, true);
 }
-if (typeof centerPoleMesh !== 'undefined' && centerPoleMesh) {
+} catch (_) {}
+try {
+if (centerPoleMesh) {
 const minCenterY = MIN_STEP_INDEX * STEP_RISE + POLE_HEIGHT * 0.5;
-centerPoleMesh.position.y = Math.max(minCenterY, camera ? camera.position.y : minCenterY);
+const camY = (typeof camera !== 'undefined' && camera) ? camera.position.y : minCenterY;
+centerPoleMesh.position.y = Math.max(minCenterY, camY);
 }
+} catch (_) {}
 }
 
 function renderDynamicArchiveCards(archivesList) {
@@ -3490,6 +3499,7 @@ const raw = localStorage.getItem('WINTER_DATA_OVERRIDE');
 if (raw) {
 const parsed = JSON.parse(raw);
 if (parsed && Array.isArray(parsed.archives)) {
+window.__adminArchivesCache = parsed.archives;
 renderDynamicArchiveCards(parsed.archives);
 return true;
 }
@@ -3505,11 +3515,15 @@ const res = await fetch(`/api/data?_=${Date.now()}`, { cache: 'no-store' });
 if (res.ok) {
 const apiData = await res.json();
 if (apiData && Array.isArray(apiData.archives)) {
+window.__adminArchivesCache = apiData.archives;
 renderDynamicArchiveCards(apiData.archives);
 return;
 }
 }
 } catch (_) {}
+if (window.WINTER_DATA && Array.isArray(window.WINTER_DATA.archives)) {
+renderDynamicArchiveCards(window.WINTER_DATA.archives);
+}
 }
 
 // Initial load & live cross-tab sync with admin.html
@@ -3528,6 +3542,10 @@ window.addEventListener('storage', ev => {
 if (ev.key === 'WINTER_DATA_OVERRIDE' || ev.key === 'WINTER_SYNC_PING') {
 loadAdminArchivesFromLocal();
 }
+});
+window.addEventListener('winter-archives-updated', ev => {
+const list = ev?.detail?.archives;
+if (Array.isArray(list)) renderDynamicArchiveCards(list);
 });
 const STEP_RISE = 0.34;
 const STEP_ANGLE = (Math.PI * 2) / 17;
@@ -4281,7 +4299,7 @@ updateLockedCamera(rawDt);
 updateSnow(rawDt, elapsed);
 controls.update();
 if (allArchiveCardEls.length) {
-const scrollDist = Math.abs(state.currentStepFloat);
+const scrollDist = Math.max(0, -state.currentStepFloat);
 for (let i = 0; i < allArchiveCardEls.length; i++) {
 const start = CARD_START_STEP + i * CARD_SPAN;
 const end = start + CARD_VISIBLE_LEN;
