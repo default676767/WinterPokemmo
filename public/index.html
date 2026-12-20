@@ -2174,7 +2174,6 @@ const SECRET_STAR_BADGE = `<span class="secret-star-badge" aria-label="Secret Sh
 const FOSSIL_LOGO_BY_DEX = { 138:'helix-fossil',139:'helix-fossil',140:'dome-fossil',141:'dome-fossil',142:'old-amber',345:'root-fossil',346:'root-fossil',347:'claw-fossil',348:'claw-fossil',408:'skull-fossil',409:'skull-fossil',410:'armor-fossil',411:'armor-fossil',564:'cover-fossil',565:'cover-fossil',566:'plume-fossil',567:'plume-fossil' };
 const FOSSIL_SLUGS = new Set(['helix-fossil','dome-fossil','old-amber','root-fossil','claw-fossil','skull-fossil','armor-fossil','cover-fossil','plume-fossil']);
 const FOSSIL_SHORT = { helix:'helix-fossil', dome:'dome-fossil', amber:'old-amber', root:'root-fossil', claw:'claw-fossil', skull:'skull-fossil', armor:'armor-fossil', cover:'cover-fossil', plume:'plume-fossil' };
-const SAFARI_GRASS_DATA_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="11" width="14" height="4" fill="#2d7a31"/><rect x="2" y="9" width="2" height="4" fill="#46b349"/><rect x="1" y="7" width="2" height="3" fill="#67d968"/><rect x="5" y="7" width="2" height="6" fill="#3da342"/><rect x="4" y="5" width="2" height="3" fill="#67d968"/><rect x="8" y="6" width="2" height="7" fill="#46b349"/><rect x="9" y="4" width="2" height="3" fill="#86ed84"/><rect x="11" y="8" width="2" height="5" fill="#3da342"/><rect x="12" y="6" width="2" height="3" fill="#67d968"/><rect x="2" y="13" width="12" height="2" fill="#1e5922"/></svg>');
 function getShinyCategories(mon) {
 const cats = new Set();
 if (!mon || typeof mon !== 'object') return cats;
@@ -4609,13 +4608,14 @@ window.addEventListener('load', resize, { passive: true });
 window.visualViewport?.addEventListener('resize', resize, { passive: true });
 resize();
 requestAnimationFrame(tick);
-// 5-second resource warm-up preloader
+// Upfront cache warm-up preloader (preloads fonts, images, sprites, hunt tables, evolution lines & 3D archive)
 (function runWinterPreloader() {
 const preloader = $('winterPreloader');
 const fill = $('preloaderFill');
 const status = $('preloaderStatus');
 if (!preloader || !fill || !status) return;
-const MIN_DURATION = 5000;
+const MIN_DURATION = 2400;
+const MAX_DURATION = 8000;
 const start = performance.now();
 const archivePreloadPromise = new Promise(resolve => {
 window.__resolveArchivePreload = resolve;
@@ -4623,45 +4623,78 @@ window.__archivePreloadRequested = true;
 window.dispatchEvent(new CustomEvent('archive-staircase-preload'));
 setTimeout(resolve, 4500);
 });
-const assetUrlsToWarm = [
+// Deduplicated list of all static images & animated sprites used across the site
+const baseAssets = [
 'CouncilArt_4KTeamWinter.png',
 'teampic.png',
 'egg.png',
-'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/237.gif',
-'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/107.gif',
-'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/57.gif',
-'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/217.gif',
-'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/67.gif',
-'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/75.gif'
+'test.gif',
+`${GEN5_ANIM}237.gif`,
+`${GEN5_ANIM}107.gif`,
+`${GEN5_ANIM}57.gif`,
+`${GEN5_ANIM}217.gif`,
+`${GEN5_ANIM}67.gif`,
+`${GEN5_ANIM}75.gif`,
+`${ITEM_SPRITE_BASE}honey.png`,
+`${ITEM_SPRITE_BASE}super-rod.png`,
+`${ITEM_SPRITE_BASE}safari-ball.png`,
+`${ITEM_SPRITE_BASE}hard-stone.png`
 ];
-const preloadImages = assetUrlsToWarm.map(url => new Promise(res => {
+// Warm static PNGs for active bounties, monthly showcase, and winter wars shiny log
+const warmDexSet = new Set();
+BOUNTY_TARGETS.forEach(b => {
+if (b.rotation?.length) b.rotation.forEach(r => r.dex && warmDexSet.add(Number(r.dex)));
+else if (b.dex) warmDexSet.add(Number(b.dex));
+});
+MONTHLY_LOG.forEach(e => (e.shinies || []).forEach(m => m?.dex && warmDexSet.add(Number(m.dex))));
+(Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : []).forEach(e => e?.dex && warmDexSet.add(Number(e.dex)));
+warmDexSet.forEach(d => {
+if (d > 0) baseAssets.push(getPrimarySpriteUrl(d));
+});
+const uniqueAssets = Array.from(new Set(baseAssets));
+let completed = 0;
+const totalTasks = uniqueAssets.length + 5;
+const updateRealProgress = () => {
+completed = Math.min(totalTasks, completed + 1);
+};
+const preloadImages = uniqueAssets.map(url => new Promise(res => {
 const img = new Image();
-img.onload = img.onerror = () => res();
+img.decoding = 'async';
+img.onload = img.onerror = () => { updateRealProgress(); res(); };
 img.src = url;
 }));
+const wrapTask = p => Promise.resolve(p).catch(() => {}).finally(updateRealProgress);
 const warmupPromises = [
-document.fonts?.ready || Promise.resolve(),
-window.__initialNetworkPromise || Promise.resolve(),
-typeof ensureHuntDataLoaded === 'function' ? ensureHuntDataLoaded().catch(() => {}) : Promise.resolve(),
-archivePreloadPromise,
+wrapTask(document.fonts?.ready),
+wrapTask(window.__initialNetworkPromise),
+wrapTask(typeof ensureHuntDataLoaded === 'function' ? ensureHuntDataLoaded() : null),
+wrapTask(typeof loadDexSpeciesNames === 'function' ? loadDexSpeciesNames() : null),
+wrapTask(archivePreloadPromise),
 ...preloadImages
 ];
+// Warm evolution line cache in background so Species/Line Dex toggles are instant
+if (typeof loadEvolutionLineMap === 'function') {
+loadEvolutionLineMap().catch(() => {});
+}
 let assetsDone = false;
 Promise.allSettled(warmupPromises).then(() => { assetsDone = true; });
 const steps = [
-{ at: 0.0, text: 'Loading fonts & assets...' },
-{ at: 0.35, text: 'Syncing live roster & scores...' },
-{ at: 0.7, text: 'Preparing hunt tables & 3D archive...' },
-{ at: 0.95, text: 'Ready' }
+{ at: 0.0, text: 'Warming fonts & assets...' },
+{ at: 0.3, text: 'Syncing live roster & scores...' },
+{ at: 0.6, text: 'Caching hunt tables & sprites...' },
+{ at: 0.85, text: 'Preparing 3D archive...' },
+{ at: 0.98, text: 'Ready' }
 ];
 const tickLoader = now => {
 const elapsed = now - start;
 const timePct = Math.min(1, elapsed / MIN_DURATION);
-fill.style.width = `${(timePct * 100).toFixed(1)}%`;
+const realPct = totalTasks > 0 ? Math.min(1, completed / totalTasks) : timePct;
+const pct = Math.min(timePct, Math.max(realPct, timePct * 0.85));
+fill.style.width = `${(pct * 100).toFixed(1)}%`;
 for (let i = steps.length - 1; i >= 0; i--) {
-if (timePct >= steps[i].at) { status.textContent = steps[i].text; break; }
+if (pct >= steps[i].at) { status.textContent = steps[i].text; break; }
 }
-if (elapsed < MIN_DURATION || (!assetsDone && elapsed < 7500)) {
+if ((elapsed < MIN_DURATION) || (!assetsDone && elapsed < MAX_DURATION)) {
 requestAnimationFrame(tickLoader);
 } else {
 fill.style.width = '100%';
@@ -4680,7 +4713,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const wrap = document.getElementById('archiveStaircaseWrap');
 const container = document.getElementById('archiveStaircaseCanvas');
-const hintEl = document.getElementById('archiveStaircaseHint');
 const introHeadingEl = document.getElementById('archiveIntroHeading');
 const autoFallBtn = document.getElementById('archiveAutoFallBtn');
 const autoFallLabel = document.getElementById('archiveAutoFallLabel');
@@ -5736,132 +5768,10 @@ requestAnimationFrame(initStaircase);
   }
   updateNeCountdown();
   setInterval(updateNeCountdown, 1000);
-  const copyBtn = document.getElementById('neCopyInfoBtn');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', () => {
-      const txt = 'Team Winter [IM] - Frostfall Solstice | Fri, Dec 25, 2026 @ 18:00 UTC (1:00 PM EST / 23:30 IST) | Route 217, Sinnoh Ch. 1';
-      navigator.clipboard?.writeText(txt).then(() => {
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => { copyBtn.textContent = 'Copy Event Info'; }, 1800);
-      }).catch(() => {});
-    });
-  }
+
 })();
 </script>
 
-<script>
-(function initNextEventController() {
-  'use strict';
-  const DEFAULT_EVENT = {
-    id: 'default_safari_sep2026',
-    title: 'Safari Zone Shiny Event',
-    tag: '',
-    date: 'Tuesday 29th Sep',
-    time: '23:00 PM UTC | 7:00 PM ET | 10:00 AM AEDT | 1:00 AM CEST',
-    targetEst: '2026-09-29T19:00',
-    location: 'Safari Zone, Multi-Region, Channel 1 (Unless Riolu Meadow)',
-    locationSub: '(You can catch on every Channel)',
-    duration: '2 hours from start time',
-    scoring: 'Shiny Encounter = Reward',
-    rules: [
-      'Hopefully we get a Riolu meadow rotation. If not the first hour will be YOUR location of choice and second hour will be Hoenn Safari.',
-      'You have 2 hour to catch entries.',
-      '1 hour of a designated region - 1 hour of a safari region of choice.',
-      'Players can enter the event with only one account/character. (Im members + Invites ONLY) No sign ups! Just show up!',
-      'All Pokémon must be encountered within the event time and at the event location.',
-      'You must be the OT of the Pokémon.',
-After the 2h of shunting, you must link your entry to Jayden/Woken via whisper to submit it.'
-    ],
-    prizes: [
-      { place: '1st Shiny Caught', reward: '5,000,000 Pokeyen' },
-      { place: '2nd Shiny Caught', reward: '3,000,000 Pokeyen' },
-      { place: '3rd Shiny Caught', reward: '1,500,000 Pokeyen' },
-      { place: 'Shiny Fled', reward: '1,000,000 Pokeyen' }
-    ],
-    prizeNote: 'Rewards apply to qualifying shiny encounters during the event window.',
-    heroImage: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/447.png',
-    locationImage: ''
-  };
-
-  function readEventOverride() {
-    try {
-      const raw = localStorage.getItem('WINTER_DATA_OVERRIDE');
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.nextEvent && typeof parsed.nextEvent === 'object') {
-        return { ...DEFAULT_EVENT, ...parsed.nextEvent };
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  function renderNextEvent(ev) {
-    const data = { ...DEFAULT_EVENT, ...(ev || {}) };
-    const setText = (id, val) => {
-      const el = document.getElementById(id);
-      if (el && val != null) el.textContent = String(val);
-    };
-    setText('neTagBadge', data.tag || DEFAULT_EVENT.tag);
-    setText('neEventTitle', data.title || DEFAULT_EVENT.title);
-    setText('neEventDateSub', data.date || DEFAULT_EVENT.date);
-    setText('neEventTimeSub', data.time || DEFAULT_EVENT.time);
-    setText('neStatDate', data.date || DEFAULT_EVENT.date);
-    setText('neStatDateSub', data.dateSub || 'Scheduled Window');
-    setText('neStatDuration', data.duration || DEFAULT_EVENT.duration);
-    setText('neStatDurationSub', 'From start time');
-    setText('neLocFullText', data.location || DEFAULT_EVENT.location);
-    setText('neLocChannelNote', data.locationSub || DEFAULT_EVENT.locationSub);
-
-    const rulesList = document.getElementById('neRulesList');
-    if (rulesList) {
-      const rules = Array.isArray(data.rules) && data.rules.length ? data.rules : DEFAULT_EVENT.rules;
-      rulesList.innerHTML = rules.map(r => `<li>${String(r).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).join('');
-    }
-
-    const prizeList = document.getElementById('nePrizeList');
-    if (prizeList) {
-      const prizes = Array.isArray(data.prizes) && data.prizes.length ? data.prizes : DEFAULT_EVENT.prizes;
-      prizeList.innerHTML = prizes.map(p => `
-        <div class="ne-prize-row">
-          <div class="ne-prize-left">
-            <span class="ne-prize-place">${String(p.place || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
-            <span class="ne-prize-reward">${String(p.reward || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    const prizeNote = document.getElementById('nePrizeNote');
-    if (prizeNote) prizeNote.textContent = data.prizeNote || DEFAULT_EVENT.prizeNote;
-
-    const scoringBox = document.getElementById('neScoringBox');
-    if (scoringBox) scoringBox.innerHTML = `<strong>Scoring:</strong> ${String(data.scoring || DEFAULT_EVENT.scoring).replace(/&/g, '&amp;').replace(/</g, '&lt;')}`;
-
-    const heroImg = document.getElementById('neHeroImage');
-    if (heroImg && data.heroImage) heroImg.src = data.heroImage;
-
-    const locImg = document.getElementById('neLocImage');
-    const locEmpty = document.getElementById('neLocEmptyMsg');
-    if (locImg && locEmpty) {
-      if (data.locationImage) {
-        locImg.src = data.locationImage;
-        locImg.style.display = 'block';
-        locEmpty.style.display = 'none';
-      } else {
-        locImg.style.display = 'none';
-        locEmpty.style.display = 'block';
-      }
-    }
-  }
-
-  renderNextEvent(readEventOverride() || DEFAULT_EVENT);
-  window.addEventListener('storage', e => {
-    if (e.key === 'WINTER_DATA_OVERRIDE' || e.key === 'WINTER_SYNC_PING') {
-      renderNextEvent(readEventOverride() || DEFAULT_EVENT);
-    }
-  });
-})();
-</script>
 
 <script id="team-wars-est-countdown-script">
 (() => {
