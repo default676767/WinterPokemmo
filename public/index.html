@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Michroma&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
@@ -69,6 +69,1157 @@ num: ['"Bebas Neue"', 'sans-serif']
 .ac-prize-place{font-family:"IM Fell Double Pica",Georgia,serif;font-style:italic;font-size:0.82rem;letter-spacing:0.06em;text-transform:uppercase;color:#ffd86b;text-shadow:0 0 10px rgba(255,216,107,0.6),0 0 20px rgba(245,180,48,0.35);}
 .ac-prize-reward{font-family:"IM Fell Double Pica",Georgia,serif;font-style:italic;font-size:1.05rem;font-weight:400;color:#ffd86b;text-shadow:0 0 10px rgba(255,216,107,0.6),0 0 20px rgba(245,180,48,0.35);}
 @media (max-width:720px){.archive-center-card{left:50% !important;width:100vw;padding:70px 20px 64px;}.ac-grid-2,.ac-poke-grid,.ac-prize-grid{grid-template-columns:1fr;}}</style>
+<style>
+/* Next Event (Upcoming) - Expanded Typography, Underline-Free, Dedicated Rules & Location Spaces */
+#eventsPaneUpcoming{position:relative;max-width:none !important;width:100% !important;padding:14px clamp(20px,3.6vw,56px) 84px;text-align:center;box-sizing:border-box}
+#eventsPaneUpcoming::before{content:none !important;display:none !important}
+#eventsPaneUpcoming *,#eventsPaneUpcoming *::before,#eventsPaneUpcoming *::after{text-decoration:none !important;border-bottom:none !important;border-top:none !important;outline:none !important;box-shadow:none !important}
+#eventsPaneUpcoming .ne-shell{width:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:34px;text-align:center;align-items:center;position:relative;padding-top:8px}
+
+/* Top Hero Banner */
+.ne-hero{position:relative;overflow:visible;border-radius:0;padding:12px clamp(8px,1.5vw,20px) 10px;background:transparent !important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;text-align:center}
+.ne-hero::before,.ne-hero::after{content:none !important;display:none !important}
+
+.ne-hero-left{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.ne-status-row{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+.ne-pill{display:inline-flex;align-items:center;gap:8px;padding:2px 0;background:transparent !important;font-family:"JetBrains Mono",monospace;font-size:0.86rem;letter-spacing:0.18em;text-transform:uppercase;color:#ffffff;text-shadow:0 0 12px rgba(255,255,255,0.45)}
+.ne-pill-dot{width:7px;height:7px;border-radius:50%;background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,0.95);animation:nePulse 2.2s ease-in-out infinite}
+@keyframes nePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.45;transform:scale(0.8)}}
+.ne-title{margin:0;white-space:nowrap;font-family:'ShinyShowcaseTitle',"NewYorkLocal",'Fraunces','Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(2.85rem,5.2vw,4.5rem);line-height:1.05;letter-spacing:0.03em;color:var(--ink,#f4f9ff);text-shadow:0 0 24px rgba(255,255,255,0.35),0 4px 16px rgba(255,255,255,0.14)}
+.ne-date-sub{margin:0;font-family:"IM Fell Double Pica",Georgia,serif;font-style:italic;font-size:clamp(1.38rem,2.1vw,1.78rem);letter-spacing:0.02em;color:rgba(240,248,255,0.94)}
+.ne-time-sub{margin:0;font-family:"JetBrains Mono",monospace;font-size:clamp(0.92rem,1.25vw,1.1rem);letter-spacing:0.06em;color:rgba(235,244,255,0.78)}
+
+.ne-countdown-bar{display:inline-flex;align-items:center;gap:18px;margin-top:8px;padding:6px 0;background:transparent !important}
+.ne-cd-unit{display:flex;flex-direction:column;align-items:center;min-width:62px}
+.ne-cd-num{font-family:"Bebas Neue","JetBrains Mono",sans-serif;font-size:clamp(2.5rem,3.8vw,3.35rem);line-height:1;letter-spacing:0.06em;color:#ffffff;text-shadow:0 0 12px rgba(255,255,255,0.58);font-variant-numeric:tabular-nums}
+.ne-cd-lbl{font-family:"JetBrains Mono",monospace;font-size:0.76rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink,#f4f9ff);opacity:0.62;margin-top:4px}
+.ne-cd-sep{font-family:"Bebas Neue",sans-serif;font-size:2rem;color:rgba(255,255,255,0.45);transform:translateY(-10px)}
+.ne-cd-status{font-family:"JetBrains Mono",monospace;font-size:0.8rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.68);margin-top:4px}
+
+.ne-hero-right{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;min-height:230px;padding-right:0}
+.ne-art-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(210px,22vw,280px);height:clamp(210px,22vw,280px);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.2) 0%,rgba(255,255,255,0.05) 54%,transparent 76%);pointer-events:none}
+.ne-art-ring::after{content:none !important;display:none !important}
+.ne-hero-img{position:relative;z-index:2;width:min(100%,250px);max-height:250px;height:auto;object-fit:contain;border-radius:14px;background:transparent !important;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.42)) drop-shadow(0 0 24px rgba(255,255,255,0.68));animation:neFloat 4.6s ease-in-out infinite}
+@keyframes neFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* Quick Stats Strip */
+.ne-stats-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;width:100%;padding:4px 0}
+.ne-stat-tile{position:relative;overflow:visible;padding:14px 18px;border-radius:0;background:transparent !important;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ne-stat-lbl{font-family:"JetBrains Mono",monospace;font-size:0.84rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink,#f4f9ff);opacity:0.62}
+.ne-stat-val{font-family:"Cinzel","Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(1.32rem,1.9vw,1.65rem);letter-spacing:0.04em;color:var(--ink,#f4f9ff);opacity:0.98}
+.ne-stat-sub{font-family:"Plus Jakarta Sans",sans-serif;font-size:1.02rem;color:rgba(230,242,255,0.72)}
+
+/* Dedicated Full Spaces for Rules & Location (Always Visible) */
+.ne-dedicated-section{width:100%;padding:16px clamp(12px,2vw,28px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.ne-section-title{margin:0;font-family:"SackersGothicLocal","Sackers Gothic","Plus Jakarta Sans",sans-serif;font-weight:400;font-size:clamp(1.18rem,1.75vw,1.52rem);letter-spacing:0.2em;text-transform:uppercase;color:#ffffff}
+.ne-rules-list{list-style:none;margin:0 auto;padding:0;width:100%;max-width:960px;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:"IM Fell Double Pica",Georgia,serif;font-size:clamp(1.22rem,1.65vw,1.48rem);line-height:1.72;color:rgba(238,248,255,0.92);text-align:center}
+.ne-rules-list li{position:relative;padding-left:0}
+.ne-rules-list li::before{content:"• ";color:#ffffff;font-family:"JetBrains Mono",monospace;text-shadow:0 0 8px rgba(255,255,255,0.7)}
+.ne-loc-body{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
+.ne-loc-text{font-family:"IM Fell Double Pica",Georgia,serif;font-style:italic;font-size:clamp(1.35rem,1.9vw,1.68rem);color:#ffffff;margin:0}
+.ne-loc-sub{font-family:"JetBrains Mono",monospace;font-size:clamp(0.92rem,1.25vw,1.08rem);color:rgba(226,240,255,0.76);margin:0}
+.ne-loc-img-wrap{width:100%;max-height:520px;overflow:hidden;border-radius:12px;background:transparent !important;display:flex;align-items:center;justify-content:center}
+.ne-loc-img{width:100%;max-height:520px;object-fit:contain;display:block}
+.ne-loc-empty{padding:24px 16px;font-family:"JetBrains Mono",monospace;font-size:0.9rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.52)}
+
+/* Main Content Stack */
+.ne-grid-two{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;max-width:none;margin:4px auto 0}
+.ne-panel{position:relative;overflow:visible;padding:14px 18px;border-radius:0;background:transparent !important;display:flex;flex-direction:column;align-items:center;gap:16px;width:min(100%,980px);text-align:center}
+.ne-panel-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%}
+.ne-panel-head::after{content:none !important}
+.ne-panel-title{margin:0;font-family:"SackersGothicLocal","Sackers Gothic","Plus Jakarta Sans",sans-serif;font-weight:400;font-size:clamp(1.18rem,1.75vw,1.52rem);letter-spacing:0.2em;text-transform:uppercase;color:var(--ink,#f4f9ff);opacity:0.96}
+.ne-panel-tag{font-family:"JetBrains Mono",monospace;font-size:0.8rem;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.68)}
+
+/* Prizes List — 1 prize per row, center aligned */
+.ne-prize-list{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:740px}
+.ne-prize-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px 16px;background:transparent !important;text-align:center}
+.ne-prize-left{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.ne-prize-icon{width:46px;height:46px;object-fit:contain;border-radius:6px;flex-shrink:0}
+.ne-prize-place{font-family:"JetBrains Mono",monospace;font-size:0.95rem;letter-spacing:0.16em;text-transform:uppercase;color:#ffd86b;opacity:0.96;text-align:center}
+.ne-prize-reward{font-family:"IM Fell Double Pica",Georgia,serif;font-style:italic;font-size:clamp(1.42rem,2.1vw,1.82rem);color:#ffd86b;text-shadow:0 0 12px rgba(255,216,107,0.55),0 0 20px rgba(245,180,48,0.3);text-align:center}
+.ne-note-box{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(1.06rem,1.4vw,1.26rem);line-height:1.68;color:rgba(232,244,255,0.88);text-align:center}
+.ne-note-box strong{color:#ffffff;font-weight:600}
+
+.ne-formula-note{margin-top:4px;font-family:"JetBrains Mono",monospace;font-size:clamp(0.98rem,1.32vw,1.18rem);letter-spacing:0.08em;color:rgba(232,244,255,0.9);line-height:1.85;text-align:center}
+.ne-formula-note strong{color:#ffffff;font-weight:600}
+
+@media (max-width:960px){
+  .ne-hero{padding:10px 8px;gap:14px}
+  .ne-hero-left{align-items:center}
+  .ne-hero-right{justify-content:center;padding-right:0;min-height:170px}
+  .ne-art-ring{right:50%;transform:translate(50%,-50%)}
+  .ne-title{white-space:nowrap}
+  .ne-stats-strip{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .ne-countdown-bar{gap:10px;padding:4px 0}
+}
+</style>
+
+<style id="next-event-layout-refinement">
+/* ============================================================================
+   NEXT EVENT LAYOUT CONTROLS
+   Edit the variables below to freely move & size the Next Event cards:
+   - --ne-content-left-offset: 0px (no forced left limit! use any px/vw/%)
+   - --ne-left-card-x / --ne-left-card-y: move the LEFT card (hero) anywhere
+   - --ne-right-card-x / --ne-right-card-y: move the RIGHT merged card anywhere
+   - Negative values move LEFT / UP. Positive values move RIGHT / DOWN.
+   ============================================================================ */
+#eventsPaneUpcoming {
+  --ne-content-left-offset: 250px;       /* Removed forced left limit (was clamp(330px, 31vw, 470px)) */
+  --ne-content-right-offset: 24px;
+  --ne-left-card-x: 0px;               /* Move left card horizontally (e.g. -40px, 120px) */
+  --ne-left-card-y: 50px;               /* Move left card vertically (e.g. -20px, 40px) */
+  --ne-right-card-x: -250px;              /* Move right merged card horizontally */
+  --ne-right-card-y: 73px;              /* Move right merged card vertically */
+  --ne-left-card-width: minmax(340px, 1fr);
+  --ne-right-card-width: minmax(440px, 1.15fr);
+  --ne-card-gap: 26px;
+}
+
+@media (min-width: 961px) {
+  body.events-mode #eventsPaneUpcoming {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    padding: 22px var(--ne-content-right-offset) 72px var(--ne-content-left-offset) !important;
+    margin: 0 !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-shell {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: grid !important;
+    grid-template-columns: var(--ne-left-card-width) var(--ne-right-card-width) !important;
+    grid-template-rows: auto !important;
+    grid-template-areas: "hero details" !important;
+    align-items: start !important;
+    justify-items: stretch !important;
+    gap: var(--ne-card-gap) !important;
+    text-align: left !important;
+  }
+
+  /* LEFT CARD: Event title, date, countdown and artwork */
+  body.events-mode #eventsPaneUpcoming .ne-hero {
+    grid-area: hero !important;
+    position: relative !important;
+    transform: translate(var(--ne-left-card-x), var(--ne-left-card-y)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: auto !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 0.72fr) !important;
+    align-items: center !important;
+    gap: 16px !important;
+    padding: 28px 24px !important;
+    border-radius: 18px !important;
+    background: color-mix(in srgb, var(--ink, #f4f9ff) 5.5%, transparent) !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-hero-left {
+    align-items: flex-start !important;
+    text-align: left !important;
+    min-width: 0 !important;
+    gap: 10px !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-title {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    font-size: clamp(2rem, 2.65vw, 3.15rem) !important;
+    line-height: 1.08 !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-date-sub {
+    font-size: clamp(1.12rem, 1.45vw, 1.45rem) !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-time-sub {
+    display: none !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-status-row,
+  body.events-mode #eventsPaneUpcoming .ne-countdown-bar {
+    justify-content: flex-start !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-countdown-bar {
+    gap: clamp(7px, 0.9vw, 14px) !important;
+    flex-wrap: nowrap !important;
+    margin-top: 8px !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-cd-unit {
+    min-width: 0 !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-cd-num {
+    font-size: clamp(1.8rem, 2.35vw, 2.65rem) !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-cd-lbl {
+    font-size: 0.58rem !important;
+    letter-spacing: 0.1em !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-cd-sep {
+    font-size: 1.35rem !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-cd-status {
+    font-size: 0.66rem !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-hero-right {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 210px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-art-ring {
+    width: clamp(190px, 19vw, 270px) !important;
+    height: clamp(190px, 19vw, 270px) !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-hero-img {
+    width: min(100%, 230px) !important;
+    max-height: 250px !important;
+    object-fit: contain !important;
+  }
+
+  /* RIGHT CARD: Single merged card containing Stats, Rules, Location, Prizes & Scoring */
+  body.events-mode #eventsPaneUpcoming .ne-details-card {
+    grid-area: details !important;
+    position: relative !important;
+    transform: translate(var(--ne-right-card-x), var(--ne-right-card-y)) !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    border-radius: 18px !important;
+    background: color-mix(in srgb, var(--ink, #f4f9ff) 5.5%, transparent) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+
+  /* Strip individual card backgrounds so everything visually merges into ONE card */
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stats-strip,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stat-tile,
+  body.events-mode #eventsPaneUpcoming .ne-details-card #neRulesSection,
+  body.events-mode #eventsPaneUpcoming .ne-details-card #neLocationSection,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-dedicated-section,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-grid-two,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    text-align: left !important;
+    align-items: flex-start !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stats-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    padding: 8px 16px 0 !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stat-tile {
+    padding: 20px 18px !important;
+    min-height: 105px !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stat-lbl {
+    font-size: 0.67rem !important;
+    letter-spacing: 0.14em !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stat-val {
+    font-size: clamp(1.02rem, 1.35vw, 1.32rem) !important;
+    line-height: 1.25 !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stat-sub {
+    font-size: 0.78rem !important;
+    line-height: 1.4 !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card #neRulesSection,
+  body.events-mode #eventsPaneUpcoming .ne-details-card #neLocationSection,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel {
+    padding: 22px 26px !important;
+    border-top: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 10%, transparent) !important;
+    gap: 12px !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-grid-two {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-section-title,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel-title {
+    font-size: 0.82rem !important;
+    letter-spacing: 0.17em !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel-head {
+    align-items: flex-start !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel-tag {
+    font-size: 0.63rem !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-rules-list {
+    max-width: none !important;
+    margin: 0 !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    font-size: 0.92rem !important;
+    line-height: 1.64 !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-rules-list li {
+    padding-left: 16px !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-rules-list li::before {
+    content: "•" !important;
+    position: absolute;
+    left: 0;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-loc-body {
+    align-items: flex-start !important;
+    gap: 8px !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-loc-text {
+    font-size: 1rem !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-loc-sub {
+    font-size: 0.72rem !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-loc-img-wrap,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-loc-img {
+    max-height: 190px !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-loc-empty {
+    padding: 8px 0 !important;
+    font-size: 0.65rem !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-prize-list {
+    max-width: none !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-prize-row {
+    padding: 6px 0 !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-prize-left {
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-prize-place {
+    font-size: 0.68rem !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-prize-reward {
+    font-size: 1.05rem !important;
+    text-align: left !important;
+  }
+
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-note-box,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-formula-note {
+    font-size: 0.86rem !important;
+    line-height: 1.6 !important;
+    text-align: left !important;
+  }
+}
+
+@media (max-width: 960px) {
+  body.events-mode #eventsPaneUpcoming {
+    padding: 18px 18px 70px !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    width: 100% !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-hero {
+    width: 100% !important;
+    padding: 16px 12px !important;
+    gap: 14px !important;
+    border-radius: 16px !important;
+    background: color-mix(in srgb, var(--ink, #f4f9ff) 5.5%, transparent) !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-time-sub {
+    display: none !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-hero-right {
+    min-height: 180px !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-hero-img {
+    width: min(75vw, 230px) !important;
+    max-height: 230px !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-details-card {
+    width: 100% !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    background: color-mix(in srgb, var(--ink, #f4f9ff) 5.5%, transparent) !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stats-strip,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stat-tile,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-dedicated-section,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel {
+    background: transparent !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-details-card #neRulesSection,
+  body.events-mode #eventsPaneUpcoming .ne-details-card #neLocationSection,
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel {
+    border-top: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 10%, transparent) !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-rules-list { gap: 13px !important; }
+  body.events-mode #eventsPaneUpcoming .ne-prize-list { gap: 12px !important; }
+}
+@media (max-width: 560px) {
+  body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stats-strip {
+    grid-template-columns: 1fr !important;
+  }
+  body.events-mode #eventsPaneUpcoming .ne-title {
+    font-size: clamp(2rem, 9vw, 2.8rem) !important;
+  }
+}
+</style>
+
+<style id="next-event-center-stack-override">
+#eventsPaneUpcoming,
+#eventsPaneUpcoming .ne-shell,
+#eventsPaneUpcoming .ne-hero,
+#eventsPaneUpcoming .ne-hero-left,
+#eventsPaneUpcoming .ne-hero-right,
+#eventsPaneUpcoming .ne-status-row,
+#eventsPaneUpcoming .ne-countdown-bar,
+#eventsPaneUpcoming .ne-details-card,
+#eventsPaneUpcoming .ne-stats-strip,
+#eventsPaneUpcoming .ne-stat-tile,
+#eventsPaneUpcoming .ne-dedicated-section,
+#eventsPaneUpcoming .ne-rules-list,
+#eventsPaneUpcoming .ne-rules-list li,
+#eventsPaneUpcoming .ne-loc-body,
+#eventsPaneUpcoming .ne-loc-text,
+#eventsPaneUpcoming .ne-loc-sub,
+#eventsPaneUpcoming .ne-loc-empty,
+#eventsPaneUpcoming .ne-grid-two,
+#eventsPaneUpcoming .ne-panel,
+#eventsPaneUpcoming .ne-panel-head,
+#eventsPaneUpcoming .ne-prize-list,
+#eventsPaneUpcoming .ne-prize-row,
+#eventsPaneUpcoming .ne-prize-left,
+#eventsPaneUpcoming .ne-prize-place,
+#eventsPaneUpcoming .ne-prize-reward,
+#eventsPaneUpcoming .ne-note-box,
+#eventsPaneUpcoming .ne-formula-note {
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.events-mode #eventsPaneUpcoming .ne-hero {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 20px !important;
+  text-align: center !important;
+}
+
+body.events-mode #eventsPaneUpcoming .ne-hero-right {
+  order: 1 !important;
+  margin-bottom: var(--ne-riolu-date-gap, 26px) !important;
+}
+body.events-mode #eventsPaneUpcoming .ne-hero-left {
+  order: 2 !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+body.events-mode #eventsPaneUpcoming .ne-hero-right {
+  order: 2 !important;
+  width: 100% !important;
+  min-height: 210px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+body.events-mode #eventsPaneUpcoming .ne-title {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  text-align: center !important;
+}
+
+body.events-mode #eventsPaneUpcoming .ne-status-row,
+body.events-mode #eventsPaneUpcoming .ne-countdown-bar {
+  justify-content: center !important;
+}
+
+body.events-mode #eventsPaneUpcoming .ne-details-card .ne-rules-list li {
+  padding-left: 0 !important;
+}
+
+body.events-mode #eventsPaneUpcoming .ne-details-card .ne-rules-list li::before {
+  position: static !important;
+  margin-right: 6px !important;
+}
+</style>
+
+
+<style id="next-event-transparent-cards">
+html body.events-mode #eventsPaneUpcoming,
+html body.events-mode #eventsPaneUpcoming .ne-shell,
+html body.events-mode #eventsPaneUpcoming .ne-hero,
+html body.events-mode #eventsPaneUpcoming .ne-hero-left,
+html body.events-mode #eventsPaneUpcoming .ne-hero-right,
+html body.events-mode #eventsPaneUpcoming .ne-details-card,
+html body.events-mode #eventsPaneUpcoming .ne-stats-strip,
+html body.events-mode #eventsPaneUpcoming .ne-stat-tile,
+html body.events-mode #eventsPaneUpcoming .ne-dedicated-section,
+html body.events-mode #eventsPaneUpcoming #neRulesSection,
+html body.events-mode #eventsPaneUpcoming #neLocationSection,
+html body.events-mode #eventsPaneUpcoming .ne-grid-two,
+html body.events-mode #eventsPaneUpcoming .ne-panel,
+html body.events-mode #eventsPaneUpcoming .ne-prize-list,
+html body.events-mode #eventsPaneUpcoming .ne-prize-row,
+html body.events-mode #eventsPaneUpcoming .ne-note-box,
+html body.events-mode #eventsPaneUpcoming .ne-formula-note,
+html body.events-mode #eventsPaneUpcoming .ne-loc-img-wrap,
+html body.events-mode #eventsPaneUpcoming .ne-countdown-bar,
+html body.events-mode #eventsPaneUpcoming .ne-pill,
+html body.events-mode #eventsPaneUpcoming .upcoming-latest-card,
+html body.events-mode #eventsPaneUpcoming .upcoming-future-list,
+html body.events-mode #eventsPaneUpcoming .future-event-row,
+html body #eventsPaneUpcoming *,
+#eventsPaneUpcoming,
+#eventsPaneUpcoming .ne-shell,
+#eventsPaneUpcoming .ne-hero,
+#eventsPaneUpcoming .ne-details-card,
+#eventsPaneUpcoming .ne-stats-strip,
+#eventsPaneUpcoming .ne-stat-tile,
+#eventsPaneUpcoming .ne-dedicated-section,
+#eventsPaneUpcoming .ne-panel,
+#eventsPaneUpcoming .ne-prize-row,
+#eventsPaneUpcoming .ne-loc-img-wrap,
+#eventsPaneUpcoming .upcoming-latest-card,
+#eventsPaneUpcoming .future-event-row {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body.events-mode #eventsPaneUpcoming .upcoming-latest-card::before,
+html body.events-mode #eventsPaneUpcoming .future-event-row::before,
+html body.events-mode #eventsPaneUpcoming .ne-hero::before,
+html body.events-mode #eventsPaneUpcoming .ne-hero::after,
+html body.events-mode #eventsPaneUpcoming .ne-details-card::before,
+html body.events-mode #eventsPaneUpcoming .ne-details-card::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  opacity: 0 !important;
+}
+#eventsPaneUpcoming .ne-title-spacer {
+  height: clamp(1.35rem, 2.4vw, 2.2rem) !important;
+}
+
+/* Pulsating white glow for the Next Event image & aura ring */
+@keyframes neWhiteGlowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.42)) drop-shadow(0 0 28px rgba(255, 255, 255, 0.25));
+  }
+  50% {
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42)) drop-shadow(0 0 28px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 56px rgba(255, 255, 255, 0.65));
+  }
+}
+
+@keyframes neArtRingPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+#eventsPaneUpcoming .ne-hero-img {
+  animation: neFloat 4.6s ease-in-out infinite, neWhiteGlowPulse 2.8s ease-in-out infinite !important;
+}
+
+#eventsPaneUpcoming .ne-art-ring {
+  animation: neArtRingPulse 2.8s ease-in-out infinite !important;
+}
+</style>
+
+<style id="next-event-v6-updates">
+/* ============================================================================
+   NEXT EVENT LINE SPACING CONTROLS
+   Change --ne-line-height to adjust spacing between lines inside a paragraph/list item.
+   Change --ne-item-gap to adjust vertical space between separate lines/sections.
+   ============================================================================ */
+#eventsPaneUpcoming {
+  --ne-line-height: 1.75;
+  --ne-item-gap: 12px;
+}
+#eventsPaneUpcoming .ne-rules-list,
+#eventsPaneUpcoming .ne-formula-note,
+#eventsPaneUpcoming .ne-date-sub,
+#eventsPaneUpcoming .ne-hero-loc,
+#eventsPaneUpcoming .ne-note-box {
+  line-height: var(--ne-line-height) !important;
+}
+#eventsPaneUpcoming .ne-rules-list,
+#eventsPaneUpcoming .ne-prize-list {
+  gap: var(--ne-item-gap) !important;
+}
+
+/* Location placed above date */
+#eventsPaneUpcoming .ne-hero-loc {
+  margin: 0 !important;
+  font-family: "IM Fell Double Pica", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.18rem, 1.65vw, 1.52rem);
+  letter-spacing: 0.03em;
+  color: rgba(240, 248, 255, 0.96);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+}
+
+/* Right-click collapsible Rules */
+#eventsPaneUpcoming .ne-rules-toggle-head {
+  cursor: context-menu !important;
+  user-select: none !important;
+  transition: opacity 0.22s ease, text-shadow 0.22s ease;
+}
+#eventsPaneUpcoming .ne-rules-toggle-head:hover {
+  opacity: 1 !important;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.65) !important;
+}
+#eventsPaneUpcoming .ne-rules-collapse-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  width: 100%;
+  overflow: hidden;
+  transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  opacity: 1;
+}
+#eventsPaneUpcoming .ne-rules-collapse-body > .ne-rules-list {
+  min-height: 0;
+  overflow: hidden;
+}
+#eventsPaneUpcoming .ne-rules-collapsible.is-collapsed .ne-rules-collapse-body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* Gold glowing Prizes */
+#eventsPaneUpcoming .ne-prize-gold-glow {
+  display: inline-block;
+  font-family: "IM Fell Double Pica", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.32rem, 1.9vw, 1.68rem);
+  letter-spacing: 0.03em;
+  color: #ffd86b !important;
+  text-shadow: 0 0 10px rgba(255, 216, 107, 0.85), 0 0 22px rgba(245, 180, 48, 0.58), 0 0 36px rgba(255, 200, 60, 0.35) !important;
+}
+
+/* Bottom-center Thank You note (only inside Next Event section) */
+#eventsPaneUpcoming .ne-thank-you-footer {
+  width: 100%;
+  margin: 170px auto 0 !important;
+  padding: 12px 16px 6px !important;
+  text-align: center !important;
+  font-family: "IM Fell Double Pica", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.08rem, 1.45vw, 1.32rem);
+  letter-spacing: 0.03em;
+  color: rgba(242, 250, 255, 0.96);
+  text-shadow:
+    0 0 8px rgba(214, 240, 255, 0.65),
+    0 0 18px rgba(165, 222, 255, 0.38);
+}
+</style>
+<script id="ne-rules-right-click-script">
+document.addEventListener('DOMContentLoaded', () => {
+  const rulesSection = document.getElementById('neRulesSection');
+  const rulesHead = document.getElementById('neRulesToggleHead');
+  if (rulesSection && rulesHead) {
+    // Toggle open/close on right-click on the Rules heading or section
+    rulesHead.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      rulesSection.classList.toggle('is-collapsed');
+    });
+  }
+});
+</script>
+
+<style id="next-event-v7-overrides">
+/* Countdown clock in top-bar: top middle, same row as [Im] Winter, ONLY on Next Event tab */
+.top-bar #neCountdown {
+  display: none !important;
+  position: absolute !important;
+  left: 50% !important;
+  top: 5% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(8px, 1.1vw, 14px) !important;
+  pointer-events: auto !important;
+  user-select: none !important;
+  z-index: 20 !important;
+  white-space: nowrap !important;
+}
+body.events-mode.upcoming-active .top-bar #neCountdown {
+  display: inline-flex !important;
+}
+.top-bar #neCountdown .ne-cd-unit {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  min-width: 34px !important;
+}
+.top-bar #neCountdown .ne-cd-num {
+  font-family: "Bebas Neue", "JetBrains Mono", sans-serif !important;
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem) !important;
+  line-height: 1 !important;
+  letter-spacing: 0.06em !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.58) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.top-bar #neCountdown .ne-cd-lbl {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 0.52rem !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--ink, #f4f9ff) !important;
+  opacity: 0.65 !important;
+  margin-top: 2px !important;
+}
+.top-bar #neCountdown .ne-cd-sep {
+  font-family: "Bebas Neue", sans-serif !important;
+  font-size: 1.2rem !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  transform: translateY(-5px) !important;
+}
+
+/* Remove ALL horizontal divider lines above Rules, Prizes, Hosts, Location, etc. */
+html body.events-mode #eventsPaneUpcoming .ne-details-card #neRulesSection,
+html body.events-mode #eventsPaneUpcoming .ne-details-card #neLocationSection,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-dedicated-section,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stats-strip,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-stat-tile,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-grid-two,
+html body.events-mode #eventsPaneUpcoming .ne-details-card * {
+  border-top: none !important;
+  border-bottom: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Center-align Rules, Prizes, Hosts, and all Next Event details */
+html body.events-mode #eventsPaneUpcoming .ne-details-card #neRulesSection,
+html body.events-mode #eventsPaneUpcoming .ne-details-card #neLocationSection,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-panel-head,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-rules-list,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-rules-list li,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-prize-list,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-prize-row,
+html body.events-mode #eventsPaneUpcoming .ne-details-card .ne-formula-note {
+  text-align: center !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Michroma font for Safari Zone location & Tuesday date */
+html body.events-mode #eventsPaneUpcoming #neEventLocSub,
+html body.events-mode #eventsPaneUpcoming #neEventDateSub {
+  font-family: "Michroma", sans-serif !important;
+  font-style: normal !important;
+  font-size: clamp(0.88rem, 1.2vw, 1.08rem) !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* Same font size as Safari Zone for all Rules, Prizes, and Host names */
+html body.events-mode #eventsPaneUpcoming #neRulesList,
+html body.events-mode #eventsPaneUpcoming #neRulesList li,
+html body.events-mode #eventsPaneUpcoming .ne-prize-gold-glow,
+html body.events-mode #eventsPaneUpcoming #neHostSponsorBox {
+  font-size: clamp(0.88rem, 1.2vw, 1.08rem) !important;
+}
+
+/* Host names strictly on one line */
+html body.events-mode #eventsPaneUpcoming #neHostSponsorBox {
+  white-space: nowrap !important;
+}
+</style>
+
+
+<style id="next-event-v8-heading-snowflake">
+.ne-page-heading-wrap {
+  display: none;
+}
+body.events-mode.upcoming-active .top-bar .ne-page-heading-wrap {
+  display: flex !important;
+  position: fixed !important;
+  left: 50% !important;
+  top: clamp(68px, 9.5vh, 96px) !important;
+  transform: translateX(-50%) !important;
+  z-index: 25 !important;
+  pointer-events: none !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: max-content !important;
+  max-width: 92vw !important;
+}
+body.events-mode.upcoming-active .ne-page-heading {
+  display: block !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  font-size: clamp(1.85rem, 3.2vw, 2.95rem) !important;
+  line-height: 1.08 !important;
+  color: var(--ink, #f4f9ff) !important;
+  text-shadow: 0 0 24px rgba(255, 255, 255, 0.42), 0 4px 18px rgba(175, 228, 255, 0.25) !important;
+}
+.ne-thank-you-snowflake {
+  display: inline-block;
+  vertical-align: -0.18em;
+  width: 1.08em;
+  height: 1.08em;
+  margin: 0 0.18em;
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 16px rgba(175, 228, 255, 0.55));
+}
+</style>
+
+
+<style id="next-event-v9-silver-glow-and-spacing">
+/* Configurable vertical space between the Riolu image and "Tuesday 29th Sep" */
+#eventsPaneUpcoming {
+  --ne-riolu-date-gap: 26px;
+}
+
+/* Silver glow on Rules, Prize (Prizes), and Host (Hosts) headings & content */
+html body.events-mode #eventsPaneUpcoming #neRulesSection .ne-section-title,
+html body.events-mode #eventsPaneUpcoming .ne-panel-title,
+html body.events-mode #eventsPaneUpcoming #neHostSponsorBox {
+  color: #e6eef7 !important;
+  text-shadow:
+    0 0 8px rgba(226, 236, 248, 0.85),
+    0 0 18px rgba(186, 204, 224, 0.65),
+    0 0 32px rgba(148, 170, 196, 0.42) !important;
+}
+
+/* Apply configurable space between Riolu image and Tuesday 29th Sep */
+body.events-mode #eventsPaneUpcoming .ne-hero-right {
+  margin-bottom: var(--ne-riolu-date-gap, 26px) !important;
+}
+body.events-mode #eventsPaneUpcoming .ne-hero-left {
+  gap: 8px !important;
+}
+</style>
+
+
+<style id="team-wars-est-countdown-styles">
+/* Team Wars Vertical EST Countdown Timer (Right Side Middle, Tilted Vertically) */
+.ww-est-countdown-rail {
+  display: none;
+  position: fixed !important;
+  right: clamp(22px, 2.4vw, 38px) !important;
+  top: 50% !important;
+  transform: translate(50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+  z-index: 24 !important;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+body.events-mode.ww-rules-visible .ww-est-countdown-rail {
+  display: inline-flex !important;
+}
+.ww-est-countdown-rail .ww-cd-line {
+  width: clamp(26px, 4vw, 52px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+}
+.ww-est-countdown-rail .ww-cd-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffffff;
+  opacity: 0.85;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.7), 0 0 20px rgba(255, 255, 255, 0.35);
+}
+.ww-est-countdown-rail .ww-cd-timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: "Bebas Neue", "JetBrains Mono", sans-serif;
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 8px rgba(255, 255, 255, 0.82),
+    0 0 18px rgba(255, 255, 255, 0.48),
+    0 0 30px rgba(255, 255, 255, 0.26);
+}
+.ww-est-countdown-rail .ww-cd-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+.ww-est-countdown-rail .ww-cd-lbl {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+.ww-est-countdown-rail .ww-cd-sep {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.95em;
+}
+@media (max-width: 760px) {
+  .ww-est-countdown-rail {
+    right: 16px;
+    gap: 8px;
+  }
+  .ww-est-countdown-rail .ww-cd-line {
+    width: 18px;
+  }
+  .ww-est-countdown-rail .ww-cd-timer {
+    font-size: 1.05rem;
+  }
+}
+</style>
+
+<style id="wars-pmd-sprites-fix">
+/* Team Wars PMD follower stage — 1-1 parity with Player Cards (.tc-follower-stage) */
+body.events-mode.ww-rules-visible .wars-follower-wrap {
+  display: block !important;
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 100%;
+  margin: auto 0 0 !important;
+  padding: 24px 0 0 !important;
+  flex-shrink: 0 !important;
+}
+#warsFollowerStage {
+  position: relative;
+  width: 100% !important;
+  min-height: 92px;
+  height: 92px;
+  overflow: hidden;
+  display: block !important;
+}
+#warsFollowerStage .snowground-terrain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100% !important;
+  height: 92px !important;
+  display: block !important;
+  pointer-events: none;
+  z-index: 1;
+}
+#warsFollowerStage .follower-actors-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3 !important;
+}
+#warsFollowerStage .follower-walker {
+  position: absolute;
+  left: 0;
+  bottom: 18px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 4 !important;
+  will-change: transform;
+}
+#warsFollowerStage .follower-sprite {
+  display: block;
+  width: 56px;
+  height: 56px;
+  background-repeat: no-repeat;
+  background-size: 400% 400%;
+  background-position: 0% 0%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));
+}
+#warsFollowerStage .follower-walker.is-fallback img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));
+}
+</style>
+
+<style id="archive-scroll-fix-styles">
+/* Allow smooth scrolling anywhere inside the Archive / Past Events section */
+body.events-mode.archive-active,
+body.events-mode.archive-active #eventsPaneArchive,
+body.events-mode.archive-active #archiveStaircaseWrap {
+  overscroll-behavior: contain;
+}
+body.events-mode.archive-active #archiveStaircaseWrap {
+  pointer-events: auto !important;
+  touch-action: none !important;
+}
+body.events-mode.archive-active .archive-center-card {
+  /* Keep text selectable without trapping wheel events away from the staircase */
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+</style>
+<script id="archive-scroll-fix-script">
+(() => {
+  const isArchiveActive = () =>
+    document.body.classList.contains('events-mode') &&
+    document.body.classList.contains('archive-active');
+
+  const isMenuOrModalTarget = (target) => {
+    if (!(target instanceof Element)) return false;
+    return Boolean(
+      target.closest(
+        '#eventsRadialNav, #radialNav, #winterRadialNav, #imDrawer, #modal, #themeMenu, #dexMenu, #themeWrap, #dexWrap'
+      )
+    );
+  };
+
+  let forwardingWheel = false;
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (!isArchiveActive() || forwardingWheel) return;
+      if (isMenuOrModalTarget(e.target)) return;
+
+      const wrap = document.getElementById('archiveStaircaseWrap');
+      const canvas = document.querySelector('#archiveStaircaseCanvas canvas');
+      const targetEl = canvas || wrap;
+      if (!targetEl) return;
+
+      // If the wheel event didn't already originate on the staircase canvas/wrap,
+      // prevent default page/card jumpiness and forward a normalized wheel event.
+      if (e.target !== canvas && e.target !== wrap) {
+        e.preventDefault();
+        e.stopPropagation();
+        forwardingWheel = true;
+        try {
+          targetEl.dispatchEvent(
+            new WheelEvent('wheel', {
+              deltaX: e.deltaX,
+              deltaY: e.deltaY,
+              deltaZ: e.deltaZ,
+              deltaMode: e.deltaMode,
+              clientX: e.clientX,
+              clientY: e.clientY,
+              ctrlKey: e.ctrlKey,
+              shiftKey: e.shiftKey,
+              altKey: e.altKey,
+              metaKey: e.metaKey,
+              bubbles: true,
+              cancelable: true
+            })
+          );
+        } finally {
+          forwardingWheel = false;
+        }
+      }
+    },
+    { passive: false, capture: true }
+  );
+})();
+</script>
+
 </head> 
 <body data-theme="dark" class="antialiased selection:bg-white/10">
 <div id="winterPreloader" aria-live="polite" aria-label="Loading Team Winter">
@@ -116,7 +1267,7 @@ w.innerHTML = h;
 <div class="hunt-move-tooltip" id="huntMoveTooltip" role="tooltip"></div>
 <div class="hud">
 <header class="top-bar">
-<a href="#" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">[Im] Winter</a>
+<div class="brand-stack" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><a href="#" class="brand font-display tracking-[0.04em] transition-opacity duration-200 hover:opacity-80">[Im] Winter</a></div>
 <div class="showcase-dex-progress" id="showcaseDexProgress" aria-label="Shiny Dex Completion">
 <span class="dex-horiz-label" id="showcaseDexCount">0 / 601 CAUGHT</span>
 <div class="dex-horiz-track"><div class="dex-horiz-fill" id="showcaseDexFill"></div></div>
@@ -144,6 +1295,18 @@ w.innerHTML = h;
 <div class="ww-score-num-wrap" id="wwIceScoreWrap"><span class="ww-score-val" id="wwIceScoreVal">0</span></div>
 <span class="ww-score-team-tag">Soak</span>
 </div>
+</div>
+<div class="ne-countdown-bar" id="neCountdown" aria-label="Countdown to Next Event">
+<div class="ne-cd-unit"><span class="ne-cd-num" id="neCdDays">00</span><span class="ne-cd-lbl">Days</span></div>
+<span class="ne-cd-sep" aria-hidden="true">:</span>
+<div class="ne-cd-unit"><span class="ne-cd-num" id="neCdHours">00</span><span class="ne-cd-lbl">Hours</span></div>
+<span class="ne-cd-sep" aria-hidden="true">:</span>
+<div class="ne-cd-unit"><span class="ne-cd-num" id="neCdMins">00</span><span class="ne-cd-lbl">Mins</span></div>
+<span class="ne-cd-sep" aria-hidden="true">:</span>
+<div class="ne-cd-unit"><span class="ne-cd-num" id="neCdSecs">00</span><span class="ne-cd-lbl">Secs</span></div>
+</div>
+<div class="ne-page-heading-wrap" id="nePageHeadingWrap" aria-hidden="false">
+<h1 class="ne-title ne-page-heading" id="neEventTitle">Safari Zone Shiny Event</h1>
 </div>
 <button class="pill-btn font-sans font-medium tracking-[0.02em]" id="openInfo">Rules</button>
 </header>
@@ -194,6 +1357,20 @@ w.innerHTML = h;
 <div class="im-mark font-display" id="eventsImMark" aria-label="Winter Menu"><svg class="winter-snowflake-logo" aria-hidden="true"><use href="#snowflake-icon"/></svg></div>
 <div class="wheel" id="eventsWheel"></div>
 </nav>
+<div class="ww-est-countdown-rail" id="wwEstCountdown" aria-label="Team Wars Countdown to December 23, 2026 23:59 EST">
+  <span class="ww-cd-line" aria-hidden="true"></span>
+  <span class="ww-cd-tag">EST</span>
+  <div class="ww-cd-timer" id="wwEstTimerValues">
+    <span class="ww-cd-unit"><span id="wwCdDays">00</span><span class="ww-cd-lbl">D</span></span>
+    <span class="ww-cd-sep" aria-hidden="true">:</span>
+    <span class="ww-cd-unit"><span id="wwCdHours">00</span><span class="ww-cd-lbl">H</span></span>
+    <span class="ww-cd-sep" aria-hidden="true">:</span>
+    <span class="ww-cd-unit"><span id="wwCdMins">00</span><span class="ww-cd-lbl">M</span></span>
+    <span class="ww-cd-sep" aria-hidden="true">:</span>
+    <span class="ww-cd-unit"><span id="wwCdSecs">00</span><span class="ww-cd-lbl">S</span></span>
+  </div>
+  <span class="ww-cd-line" aria-hidden="true"></span>
+</div>
 <div class="im-drawer-backdrop" id="imDrawerBackdrop" aria-hidden="true"></div>
 <aside class="im-drawer" id="imDrawer" aria-label="Additional Navigation Drawer">
 <svg class="im-drawer-curve-bg" viewBox="0 0 400 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -275,8 +1452,8 @@ w.innerHTML = h;
 <div id="archiveStaircaseWrap" aria-label="Infinite 3D white ice spiral staircase">
 <div id="archiveStaircaseCanvas"></div>
 </div>
-<div class="archive-intro-heading" id="archiveIntroHeading" aria-label="Team Events Archive">
-<h1>Team Events Archive</h1>
+<div class="archive-intro-heading" id="archiveIntroHeading" aria-label="Past Events">
+<h1>Past Events</h1>
 <div class="archive-intro-line"></div>
 </div>
 <div class="archive-center-card" id="archiveCenterCard" aria-label="Victory Road Catch Event Summary">
@@ -337,11 +1514,76 @@ w.innerHTML = h;
 <div class="archive-events-list" id="archiveEventsList"></div>
 </div>
 <div class="events-pane" id="eventsPaneUpcoming" data-events-pane="upcoming">
-<header class="dex-hero-head"><h1 class="dex-hero-title">Upcoming</h1><div class="dex-hero-line"></div></header>
-<div id="upcomingLatestSlot"></div>
+<div id="upcomingLatestSlot">
+<div class="ne-shell" id="neDynamicShell">
+<article class="ne-hero" aria-label="Upcoming Catch Event">
+<div class="ne-hero-left">
+
+
+<div class="ne-title-spacer" aria-hidden="true" style="height:1.4em;width:100%;"></div>
+<p class="ne-hero-loc" id="neEventLocSub">Safari Zone , Any region</p>
+
+<p class="ne-date-sub" id="neEventDateSub">Tuesday 29th Sep</p>
+<p class="ne-time-sub" id="neEventTimeSub">23:00 PM UTC | 7:00 PM ET | 10:00 AM AEDT | 1:00 AM CEST</p>
+</div>
+<div class="ne-hero-right">
+<div class="ne-art-ring" aria-hidden="true"></div>
+<img class="ne-hero-img" id="neHeroImage" src="test.gif" alt="Gen 5 Beldum animated sprite" loading="eager" decoding="async" />
+</div>
+</article>
+
+<div class="ne-details-card" id="neDetailsCard">
+<!-- Dedicated Full Space: Rules (Right-click to open/close) -->
+<section class="ne-dedicated-section ne-rules-collapsible" id="neRulesSection" aria-label="Event Rules">
+<h3 class="ne-section-title ne-rules-toggle-head" id="neRulesToggleHead" title="Right-click to open or close rules">Rules</h3>
+<div class="ne-rules-collapse-body" id="neRulesCollapseBody">
+<ul class="ne-rules-list" id="neRulesList">
+<li>All entries must be caught within the Safari Zone during the official event window.</li>
+<li>Every submission must be your own Original Trainer (OT) and caught after the event start time.</li>
+<li>Link your catch to the host in-game or post an uncropped screenshot with timestamp in Discord.</li>
+<li>You may hunt on any channel inside Safari Zone, Any region.</li>
+<li>Shiny encounters must be kept un-evolved and un-trained until verification is complete.</li>
+</ul>
+</div>
+</section>
+
+<!-- Dedicated Full Space: Location (Image Only) -->
+<section class="ne-dedicated-section" id="neLocationSection" aria-label="Event Location">
+<div class="ne-loc-body">
+<div class="ne-loc-img-wrap" id="neLocImgWrap">
+<img class="ne-loc-img" id="neLocImage" src="" alt="Event Location Map" style="display:none;" />
+</div>
+</div>
+</section>
+
+<div class="ne-grid-two">
+<section class="ne-panel" aria-label="Prizes">
+<div class="ne-panel-head">
+<h3 class="ne-panel-title">Prizes</h3>
+</div>
+<div class="ne-prize-list" id="nePrizeList">
+<div class="ne-prize-row"><span class="ne-prize-gold-glow">1st 2 mil pokeyen</span></div>
+<div class="ne-prize-row"><span class="ne-prize-gold-glow">2nd 1 mil pokeyen</span></div>
+<div class="ne-prize-row"><span class="ne-prize-gold-glow">3rd 500k pokeyen</span></div>
+</div>
+<div class="ne-note-box" id="nePrizeNote"></div>
+</section>
+
+<section class="ne-panel" aria-label="Hosts">
+<div class="ne-panel-head">
+<h3 class="ne-panel-title">Hosts</h3>
+</div>
+<div class="ne-formula-note" id="neHostSponsorBox">Jayden &nbsp;&middot;&nbsp; Woken</div>
+</section>
+</div>
+</div>
+</div>
+</div>
 <div class="upcoming-future-list" id="upcomingFutureList"></div>
+<p class="ne-thank-you-footer" id="neThankYouNote"><svg class="ne-thank-you-snowflake" aria-hidden="true"><use href="#snowflake-icon"/></svg> Thank you for participating Winter and friends <svg class="ne-thank-you-snowflake" aria-hidden="true"><use href="#snowflake-icon"/></svg></p>
 </div>
 <div class="events-pane active" id="eventsPaneWars" data-events-pane="winter-wars">
+
 <section class="ww-shiny-log-wrap" aria-label="Winter Wars Shiny Log">
 <header class="ww-shiny-log-hero"><h2 class="ww-shiny-log-subhead">Shiny Log</h2></header>
 <div class="ww-shiny-log-split">
@@ -384,9 +1626,9 @@ w.innerHTML = h;
 <div class="rc-meta-strip">
 <span>Team Winter [IM]</span>
 <span class="rc-meta-dot" aria-hidden="true"></span>
-<span>Effective Date: December 18, 2026</span>
+<span>Effective Date: December 20, 2026</span>
 <span class="rc-meta-dot" aria-hidden="true"></span>
-<span>Website v2.4</span>
+<span>Website v2.5</span>
 </div>
 <div class="rc-tab-bar" role="tablist" aria-label="Rules and Changelogs Tabs">
 <button type="button" class="rc-tab-btn active" data-rc-tab="policies" role="tab" aria-selected="true">Policies &amp; Terms</button>
@@ -484,6 +1726,23 @@ w.innerHTML = h;
 <div class="rc-pane" id="rcPaneChangelogs" data-rc-pane="changelogs">
 <div class="rc-timeline">
 <article class="rc-card rc-cl-entry is-latest">
+<span class="rc-cl-dot" aria-hidden="true"></span>
+<header class="rc-card-head">
+<div class="rc-card-title-group">
+<span class="rc-cl-ver">v2.5.0</span>
+<h2 class="rc-sec-title">Event Section </h2>
+</div>
+<span class="rc-effective-pill">December 20, 2026</span>
+</header>
+<div class="rc-body">
+<ul class="rc-list">
+<li><span class="rc-cl-tag added">Added</span> Introduced the <strong>Past Events</strong> archive featuring interactive <strong>Three.js</strong> 3D elements, including the spiral ice staircase.</li>
+<li><span class="rc-cl-tag added">Added</span> Added updated event details, layout refinements, and glowing accents to the <strong>Next Event</strong> section.</li>
+<li><span class="rc-cl-tag added">Added</span> Added a live <strong>EST countdown timer</strong> across multiple website pages.</li>
+</ul>
+</div>
+</article>
+<article class="rc-card rc-cl-entry">
 <span class="rc-cl-dot" aria-hidden="true"></span>
 <header class="rc-card-head">
 <div class="rc-card-title-group">
@@ -1813,7 +3072,7 @@ const SHEET_STEPS = ['0%', '33.3333%', '66.6667%', '100%'];
 const DIR_ROW_Y = { down: '0%', left: '33.3333%', right: '66.6667%', up: '100%' };
 const FOLLOWER_GRAVITY = 360;
 let followerActors = [], followerResizeObserver = null;
-try { localStorage.removeItem('winter_missing_sheets_v1'); } catch {}
+try { localStorage.removeItem('winter_missing_sheets_v1'); localStorage.removeItem('winter_missing_sheets_v2'); } catch {}
 const missingSheetDexSet = new Set(readJsonLS(MISSING_SHEETS_CACHE_KEY, []) || []);
 const persistMissingSheets = () => writeJsonLS(MISSING_SHEETS_CACHE_KEY, Array.from(missingSheetDexSet));
 const resolvedSheetUrlByDex = new Map(), inflightProbeByDex = new Map();
@@ -1923,8 +3182,9 @@ stageEl.innerHTML = createSnowgroundSvg(stageId);
 return;
 }
 stageEl.innerHTML = `${createSnowgroundSvg(stageId)}<div class="follower-actors-layer">${shinies.map((mon, idx) => {
-const url = resolvedSheetUrlByDex.get(String(mon.dex)) || `${FOLLOWER_SPRITES_DIRS[0]}${mon.dex}-b-s.png`;
-return `<div class="follower-walker" data-walker-idx="${idx}">${mon.best ? BEST_STAR_BADGE : ''}<span class="follower-sprite" style="background-image:url('${url}');" role="img" aria-label="Shiny ${escapeAttr(mon.name)} follower"></span></div>`;
+const cachedUrl = resolvedSheetUrlByDex.get(String(mon.dex));
+const initialBg = cachedUrl ? `background-image:url('${cachedUrl}');` : '';
+return `<div class="follower-walker" data-walker-idx="${idx}">${mon.best ? BEST_STAR_BADGE : ''}<span class="follower-sprite" style="${initialBg}" role="img" aria-label="Shiny ${escapeAttr(mon.name)} follower"></span></div>`;
 }).join('')}</div>`;
 const stageW = stageEl.clientWidth || window.innerWidth || 720, actorsByDex = new Map();
 followerActors = Array.from(stageEl.querySelectorAll('.follower-walker')).map((el, idx) => {
@@ -1966,11 +3226,26 @@ for (const e of MONTHLY_LOG) for (const m of (e.shinies || [])) { const d = Numb
 initFollowerRoam(mons, 'monthlyFollowerStage');
 }
 function initWarsFollowerRoam() {
-const mons = (Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [])
+let mons = (Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [])
 .filter(e => Number(e?.dex))
 .map(e => ({ dex: Number(e.dex), name: String(e.pokemon || `#${e.dex}`).replace(/^shiny\s+/i, '').trim() || `#${e.dex}`, best: false }));
-const stageEl = $('warsFollowerStage');
-if (!mons.length) { stopFollowerRoam(); if (stageEl) stageEl.innerHTML = createSnowgroundSvg('warsFollowerStage'); return; }
+if (!mons.length) {
+const seen = new Set();
+for (const e of MONTHLY_LOG) {
+for (const m of (e.shinies || [])) {
+const d = Number(m?.dex);
+if (d && !seen.has(d)) { seen.add(d); mons.push({ dex: d, name: m.name || `#${d}`, best: false }); }
+}
+}
+}
+if (!mons.length) {
+mons = [
+{ dex: 447, name: 'Riolu', best: false },
+{ dex: 374, name: 'Beldum', best: false },
+{ dex: 131, name: 'Lapras', best: false },
+{ dex: 133, name: 'Eevee', best: false }
+];
+}
 initFollowerRoam(mons, 'warsFollowerStage');
 }
 // Gen 5 Sparkle FX
@@ -2228,7 +3503,7 @@ isEventsMode = mode === 'events';
 isExtraMode = mode === 'extra';
 const classMap = { dex: 'dex-mode', hunt: 'hunt-mode', bounties: 'bounties-mode', monthly: 'monthly-mode', winter: 'winter-mode', events: 'events-mode', extra: 'extra-mode' };
 Object.entries(classMap).forEach(([k, cls]) => document.body.classList.toggle(cls, mode === k));
-if (mode !== 'events') document.body.classList.remove('ww-rules-visible', 'archive-active');
+if (mode !== 'events') document.body.classList.remove('ww-rules-visible', 'archive-active', 'upcoming-active');
 }
 function applyFilter(smooth = true) {
 clearTimeout(filterTimer); clearGen5Sparkles(); hideOwnerTooltip(); hideMoveTooltip();
@@ -2796,7 +4071,7 @@ imDrawerBackdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
 function openImDrawer() { clearGen5Sparkles(); hideOwnerTooltip(); hideMoveTooltip(); closeThemeMenu(); closeDexMenu(); renderImDrawerList(); setImDrawerState(true); }
 const closeImDrawer = () => setImDrawerState(false);
 // Events & Winter Wars
-const EVENTS_DIAL_ITEMS = [{ id: 'archive', label: 'Archive' }, { id: 'upcoming', label: 'Upcoming' }, { id: 'winter-wars', label: 'Team Wars', default: true }];
+const EVENTS_DIAL_ITEMS = [{ id: 'archive', label: 'Past Events' }, { id: 'upcoming', label: 'Next Event' }, { id: 'winter-wars', label: 'Team Wars', default: true }];
 const eventsStage = $('eventsStage'), eventsPanes = Array.from(document.querySelectorAll('.events-pane'));
 let activeEventsTab = 'winter-wars';
 const DEFAULT_WW_FIRE = ['Febas'], DEFAULT_WW_ICE = ['Soaked'], WW_LEADERS = new Set(['febas', 'soaked']);
@@ -2969,8 +4244,10 @@ function setEventsSubTab(tabId) {
 activeEventsTab = tabId || 'winter-wars';
 const isWarsNow = isEventsMode && activeEventsTab === 'winter-wars';
 const isArchiveNow = isEventsMode && activeEventsTab === 'archive';
+const isUpcomingNow = isEventsMode && activeEventsTab === 'upcoming';
 document.body.classList.toggle('ww-rules-visible', isWarsNow);
 document.body.classList.toggle('archive-active', isArchiveNow);
+document.body.classList.toggle('upcoming-active', isUpcomingNow);
 eventsPanes.forEach(p => p.classList.toggle('active', p.dataset.eventsPane === activeEventsTab));
 if (isWarsNow) { renderWinterWarsBoard({ cascade: true }); initWarsFollowerRoam(); requestAnimationFrame(initWinterWarsParticles); }
 else {
@@ -4440,6 +5717,178 @@ if (window.__archivePreloadRequested || window.__archiveVisibleRequested || docu
 requestAnimationFrame(initStaircase);
 }
 }
+</script>
+<script>
+(() => {
+  const targetMs = Date.UTC(2026, 11, 25, 18, 0, 0);
+  const dEl = document.getElementById('neCdDays');
+  const hEl = document.getElementById('neCdHours');
+  const mEl = document.getElementById('neCdMins');
+  const sEl = document.getElementById('neCdSecs');
+  if (!dEl || !hEl || !mEl || !sEl) return;
+  const pad = n => String(Math.max(0, n | 0)).padStart(2, '0');
+  function updateNeCountdown() {
+    const diff = Math.max(0, targetMs - Date.now());
+    dEl.textContent = pad(diff / 86400000);
+    hEl.textContent = pad((diff % 86400000) / 3600000);
+    mEl.textContent = pad((diff % 3600000) / 60000);
+    sEl.textContent = pad((diff % 60000) / 1000);
+  }
+  updateNeCountdown();
+  setInterval(updateNeCountdown, 1000);
+  const copyBtn = document.getElementById('neCopyInfoBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const txt = 'Team Winter [IM] - Frostfall Solstice | Fri, Dec 25, 2026 @ 18:00 UTC (1:00 PM EST / 23:30 IST) | Route 217, Sinnoh Ch. 1';
+      navigator.clipboard?.writeText(txt).then(() => {
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy Event Info'; }, 1800);
+      }).catch(() => {});
+    });
+  }
+})();
+</script>
+
+<script>
+(function initNextEventController() {
+  'use strict';
+  const DEFAULT_EVENT = {
+    id: 'default_safari_sep2026',
+    title: 'Safari Zone Shiny Event',
+    tag: '',
+    date: 'Tuesday 29th Sep',
+    time: '23:00 PM UTC | 7:00 PM ET | 10:00 AM AEDT | 1:00 AM CEST',
+    targetEst: '2026-09-29T19:00',
+    location: 'Safari Zone, Multi-Region, Channel 1 (Unless Riolu Meadow)',
+    locationSub: '(You can catch on every Channel)',
+    duration: '2 hours from start time',
+    scoring: 'Shiny Encounter = Reward',
+    rules: [
+      'Hopefully we get a Riolu meadow rotation. If not the first hour will be YOUR location of choice and second hour will be Hoenn Safari.',
+      'You have 2 hour to catch entries.',
+      '1 hour of a designated region - 1 hour of a safari region of choice.',
+      'Players can enter the event with only one account/character. (Im members + Invites ONLY) No sign ups! Just show up!',
+      'All Pokémon must be encountered within the event time and at the event location.',
+      'You must be the OT of the Pokémon.',
+After the 2h of shunting, you must link your entry to Jayden/Woken via whisper to submit it.'
+    ],
+    prizes: [
+      { place: '1st Shiny Caught', reward: '5,000,000 Pokeyen' },
+      { place: '2nd Shiny Caught', reward: '3,000,000 Pokeyen' },
+      { place: '3rd Shiny Caught', reward: '1,500,000 Pokeyen' },
+      { place: 'Shiny Fled', reward: '1,000,000 Pokeyen' }
+    ],
+    prizeNote: 'Rewards apply to qualifying shiny encounters during the event window.',
+    heroImage: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/447.png',
+    locationImage: ''
+  };
+
+  function readEventOverride() {
+    try {
+      const raw = localStorage.getItem('WINTER_DATA_OVERRIDE');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.nextEvent && typeof parsed.nextEvent === 'object') {
+        return { ...DEFAULT_EVENT, ...parsed.nextEvent };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function renderNextEvent(ev) {
+    const data = { ...DEFAULT_EVENT, ...(ev || {}) };
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val != null) el.textContent = String(val);
+    };
+    setText('neTagBadge', data.tag || DEFAULT_EVENT.tag);
+    setText('neEventTitle', data.title || DEFAULT_EVENT.title);
+    setText('neEventDateSub', data.date || DEFAULT_EVENT.date);
+    setText('neEventTimeSub', data.time || DEFAULT_EVENT.time);
+    setText('neStatDate', data.date || DEFAULT_EVENT.date);
+    setText('neStatDateSub', data.dateSub || 'Scheduled Window');
+    setText('neStatDuration', data.duration || DEFAULT_EVENT.duration);
+    setText('neStatDurationSub', 'From start time');
+    setText('neLocFullText', data.location || DEFAULT_EVENT.location);
+    setText('neLocChannelNote', data.locationSub || DEFAULT_EVENT.locationSub);
+
+    const rulesList = document.getElementById('neRulesList');
+    if (rulesList) {
+      const rules = Array.isArray(data.rules) && data.rules.length ? data.rules : DEFAULT_EVENT.rules;
+      rulesList.innerHTML = rules.map(r => `<li>${String(r).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).join('');
+    }
+
+    const prizeList = document.getElementById('nePrizeList');
+    if (prizeList) {
+      const prizes = Array.isArray(data.prizes) && data.prizes.length ? data.prizes : DEFAULT_EVENT.prizes;
+      prizeList.innerHTML = prizes.map(p => `
+        <div class="ne-prize-row">
+          <div class="ne-prize-left">
+            <span class="ne-prize-place">${String(p.place || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
+            <span class="ne-prize-reward">${String(p.reward || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const prizeNote = document.getElementById('nePrizeNote');
+    if (prizeNote) prizeNote.textContent = data.prizeNote || DEFAULT_EVENT.prizeNote;
+
+    const scoringBox = document.getElementById('neScoringBox');
+    if (scoringBox) scoringBox.innerHTML = `<strong>Scoring:</strong> ${String(data.scoring || DEFAULT_EVENT.scoring).replace(/&/g, '&amp;').replace(/</g, '&lt;')}`;
+
+    const heroImg = document.getElementById('neHeroImage');
+    if (heroImg && data.heroImage) heroImg.src = data.heroImage;
+
+    const locImg = document.getElementById('neLocImage');
+    const locEmpty = document.getElementById('neLocEmptyMsg');
+    if (locImg && locEmpty) {
+      if (data.locationImage) {
+        locImg.src = data.locationImage;
+        locImg.style.display = 'block';
+        locEmpty.style.display = 'none';
+      } else {
+        locImg.style.display = 'none';
+        locEmpty.style.display = 'block';
+      }
+    }
+  }
+
+  renderNextEvent(readEventOverride() || DEFAULT_EVENT);
+  window.addEventListener('storage', e => {
+    if (e.key === 'WINTER_DATA_OVERRIDE' || e.key === 'WINTER_SYNC_PING') {
+      renderNextEvent(readEventOverride() || DEFAULT_EVENT);
+    }
+  });
+})();
+</script>
+
+<script id="team-wars-est-countdown-script">
+(() => {
+  const TARGET_MS = new Date('2026-12-23T23:59:00-05:00').getTime();
+  const dEl = document.getElementById('wwCdDays');
+  const hEl = document.getElementById('wwCdHours');
+  const mEl = document.getElementById('wwCdMins');
+  const sEl = document.getElementById('wwCdSecs');
+  if (!dEl || !hEl || !mEl || !sEl) return;
+
+  const pad = n => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+
+  function updateTeamWarsCountdown() {
+    const diff = Math.max(0, TARGET_MS - Date.now());
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    dEl.textContent = pad(days);
+    hEl.textContent = pad(hours);
+    mEl.textContent = pad(mins);
+    sEl.textContent = pad(secs);
+  }
+
+  updateTeamWarsCountdown();
+  setInterval(updateTeamWarsCountdown, 1000);
+})();
 </script>
 </body>
 </html>
