@@ -2646,7 +2646,7 @@
     </section>
 
 
-    <!-- PANE 6: ARCHIVES -->
+    <!-- PANE 6: ARCHIVES (Scrape Book) -->
     <section class="admin-pane" id="adminPaneArchives" data-admin-pane="archives">
       <header class="dex-hero-head">
         <h1 class="dex-hero-title">Archives</h1>
@@ -2655,91 +2655,41 @@
 
       <div class="arch-builder-shell">
         <form id="addArchiveForm" autocomplete="off">
-          <div class="admin-form-grid">
+          <div class="admin-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
             <div class="admin-field">
-              <label class="admin-label" for="archiveKickerInput">Kicker</label>
-              <input type="text" id="archiveKickerInput" class="admin-input" placeholder="Team Winter [IM] · Catch Event" value="Team Winter [IM] · Catch Event" />
+              <label class="admin-label" for="archiveTitleInput">Heading</label>
+              <input type="text" id="archiveTitleInput" class="admin-input" placeholder="Halloween Team Picture" required />
             </div>
+
             <div class="admin-field">
-              <label class="admin-label" for="archiveTitleInput">Event Title</label>
-              <input type="text" id="archiveTitleInput" class="admin-input" placeholder="Victory Road (3F), Kanto" required />
+              <label class="admin-label" for="archiveLinkInput">Image URL (Online Link)</label>
+              <input type="url" id="archiveLinkInput" class="admin-input" placeholder="https://example.com/photo.png" />
             </div>
+
             <div class="admin-field">
-              <label class="admin-label" for="archiveDateInput">Date</label>
-              <input type="text" id="archiveDateInput" class="admin-input" placeholder="Sunday, 27th Sep 2026" required />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveTimeInput">Time</label>
-              <input type="text" id="archiveTimeInput" class="admin-input" placeholder="17:00 UTC · 1:00 PM ET · 19:00 CEST" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveLocationInput">Location</label>
-              <input type="text" id="archiveLocationInput" class="admin-input" placeholder="Victory Road (3F), Kanto, Ch. 1" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveDurationInput">Duration</label>
-              <input type="text" id="archiveDurationInput" class="admin-input" placeholder="1 hour catching + 10 min submit" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveFormulaInput">Scoring Formula</label>
-              <input type="text" id="archiveFormulaInput" class="admin-input" placeholder="Total Score = Sum of IVs + Species Bonus + Nature Bonus" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveHostInput">Host</label>
-              <input type="text" id="archiveHostInput" class="admin-input" placeholder="Woken" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveSponsorInput">Sponsor</label>
-              <input type="text" id="archiveSponsorInput" class="admin-input" placeholder="Woken" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveCategoryInput">Category Tag</label>
-              <input type="text" id="archiveCategoryInput" class="admin-input" placeholder="Catch Event" />
-            </div>
-            <div class="admin-field">
-              <label class="admin-label" for="archiveSummaryInput">Summary / Winner</label>
-              <input type="text" id="archiveSummaryInput" class="admin-input" placeholder="Optional quick summary" />
+              <label class="admin-label" for="archiveFileInput">Or Local Image</label>
+              <input type="file" id="archiveFileInput" accept="image/*" class="admin-input" style="font-size:0.78rem;padding:4px 0;" />
             </div>
           </div>
 
-          <!-- Valid Pokémon Entries -->
-          <div class="arch-sub-section">
-            <div class="arch-sub-head">
-              <span class="arch-sub-title">Valid Pok&eacute;mon Entries</span>
-              <button type="button" class="arch-add-mini-btn" id="archAddPokeBtn">+ Add Pok&eacute;mon</button>
+          <div id="archivePreviewWrap" style="display:none;margin-top:18px;align-items:center;gap:14px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink,#ffffff) 3.5%,transparent);">
+            <img id="archivePreviewImg" src="" alt="Preview" style="width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink,#ffffff) 14%,transparent);" />
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;">
+              <span id="archivePreviewLabel" class="admin-item-sub" style="opacity:0.82;">Image ready</span>
+              <button type="button" id="archiveClearPreviewBtn" class="admin-del-btn" style="align-self:flex-start;padding:0;font-size:0.65rem;">Clear image</button>
             </div>
-            <div class="arch-dyn-rows" id="archPokeRows"></div>
-          </div>
-
-          <!-- Nature Bonus -->
-          <div class="arch-sub-section">
-            <div class="arch-sub-head">
-              <span class="arch-sub-title">Nature Bonus</span>
-              <button type="button" class="arch-add-mini-btn" id="archAddNatureBtn">+ Add Nature</button>
-            </div>
-            <div class="arch-dyn-rows" id="archNatureRows"></div>
-          </div>
-
-          <!-- Prizes -->
-          <div class="arch-sub-section">
-            <div class="arch-sub-head">
-              <span class="arch-sub-title">Prizes</span>
-              <button type="button" class="arch-add-mini-btn" id="archAddPrizeBtn">+ Add Prize</button>
-            </div>
-            <div class="arch-dyn-rows" id="archPrizeRows"></div>
           </div>
 
           <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:22px;flex-wrap:wrap;">
-            <button type="button" class="arch-add-mini-btn" id="archLoadTemplateBtn" style="padding:8px 14px;">Load Victory Road Template</button>
-            <button type="submit" class="admin-primary-btn">Generate Archive Card</button>
+            <button type="submit" class="admin-primary-btn">Add to Scrape Book</button>
           </div>
         </form>
       </div>
 
       <div class="admin-log-header-bar">
-        <span class="admin-label" id="adminArchivesTotalCount">0 Archived Records</span>
+        <span class="admin-label" id="adminArchivesTotalCount">0 Scrape Book Entries</span>
         <div style="display:inline-flex;align-items:center;gap:8px;">
-          <button type="button" class="admin-log-clear-btn" id="archCopyHtmlBtn">Copy Card HTML</button>
+          <button type="button" class="admin-log-clear-btn" id="archCopyHtmlBtn">Copy Scrape Book HTML</button>
           <button type="button" class="admin-log-clear-btn" id="clearAllArchivesBtn">Clear All</button>
         </div>
       </div>
@@ -4588,150 +4538,71 @@
       });
 
       /* ======================================================================
-         ARCHIVES MANAGER (Full Event Card Generator matching index.html)
+         ARCHIVES MANAGER (Scrape Book: Heading + Online Link / Local Image + Drag Reorder)
          ====================================================================== */
       let draggedArchiveIdx = null;
-      const archPokeRowsEl = $('archPokeRows');
-      const archNatureRowsEl = $('archNatureRows');
-      const archPrizeRowsEl = $('archPrizeRows');
+      let pendingArchiveLocalDataUrl = '';
+      let pendingArchiveSourceType = '';
 
-      function addArchPokeRow(dex = '', name = '', pts = '') {
-        if (!archPokeRowsEl) return;
-        const row = document.createElement('div');
-        row.className = 'arch-dyn-row is-poke';
-        row.innerHTML = `
-          <input type="number" min="1" max="649" class="admin-input arch-poke-dex" placeholder="Dex #" value="${escapeAttr(dex)}" />
-          <input type="text" class="admin-input arch-poke-name" placeholder="Pokémon" value="${escapeAttr(name)}" />
-          <input type="text" class="admin-input arch-poke-pts" placeholder="+7 pts" value="${escapeAttr(pts)}" />
-          <button type="button" class="admin-del-btn arch-row-del" title="Remove row">&times;</button>
-        `;
-        const dexEl = row.querySelector('.arch-poke-dex');
-        const nameEl = row.querySelector('.arch-poke-name');
-        bindDexNameAutoFill(dexEl, nameEl);
-        row.querySelector('.arch-row-del').addEventListener('click', () => row.remove());
-        archPokeRowsEl.appendChild(row);
+      const archiveLinkInputEl = $('archiveLinkInput');
+      const archiveFileInputEl = $('archiveFileInput');
+      const archivePreviewWrap = $('archivePreviewWrap');
+      const archivePreviewImg = $('archivePreviewImg');
+      const archivePreviewLabel = $('archivePreviewLabel');
+
+      function updateArchivePreview(src, label) {
+        if (!archivePreviewWrap || !archivePreviewImg || !archivePreviewLabel) return;
+        if (src) {
+          archivePreviewImg.src = src;
+          archivePreviewLabel.textContent = label || 'Image ready';
+          archivePreviewWrap.style.display = 'flex';
+        } else {
+          archivePreviewImg.src = '';
+          archivePreviewWrap.style.display = 'none';
+        }
       }
 
-      function addArchNatureRow(nature = '', pts = '') {
-        if (!archNatureRowsEl) return;
-        const row = document.createElement('div');
-        row.className = 'arch-dyn-row is-nature';
-        row.innerHTML = `
-          <input type="text" class="admin-input arch-nat-name" placeholder="Nature (e.g. Adamant)" value="${escapeAttr(nature)}" />
-          <input type="text" class="admin-input arch-nat-pts" placeholder="+4 or -5" value="${escapeAttr(pts)}" />
-          <button type="button" class="admin-del-btn arch-row-del" title="Remove row">&times;</button>
-        `;
-        row.querySelector('.arch-row-del').addEventListener('click', () => row.remove());
-        archNatureRowsEl.appendChild(row);
-      }
-
-      function addArchPrizeRow(place = '', reward = '') {
-        if (!archPrizeRowsEl) return;
-        const row = document.createElement('div');
-        row.className = 'arch-dyn-row is-prize';
-        row.innerHTML = `
-          <input type="text" class="admin-input arch-prize-place" placeholder="1st Place" value="${escapeAttr(place)}" />
-          <input type="text" class="admin-input arch-prize-reward" placeholder="1,000 RP Voucher" value="${escapeAttr(reward)}" />
-          <button type="button" class="admin-del-btn arch-row-del" title="Remove row">&times;</button>
-        `;
-        row.querySelector('.arch-row-del').addEventListener('click', () => row.remove());
-        archPrizeRowsEl.appendChild(row);
-      }
-
-      function resetArchDynamicRows() {
-        if (archPokeRowsEl) archPokeRowsEl.innerHTML = '';
-        if (archNatureRowsEl) archNatureRowsEl.innerHTML = '';
-        if (archPrizeRowsEl) archPrizeRowsEl.innerHTML = '';
-        addArchPokeRow();
-        addArchNatureRow();
-        addArchPrizeRow('1st Place', '');
-      }
-
-      $('archAddPokeBtn')?.addEventListener('click', () => addArchPokeRow());
-      $('archAddNatureBtn')?.addEventListener('click', () => addArchNatureRow());
-      $('archAddPrizeBtn')?.addEventListener('click', () => addArchPrizeRow());
-
-      $('archLoadTemplateBtn')?.addEventListener('click', () => {
-        $('archiveKickerInput').value = 'Team Winter [IM] · Catch Event';
-        $('archiveTitleInput').value = 'Victory Road (3F), Kanto';
-        $('archiveDateInput').value = 'Sunday, 27th Sep 2026';
-        $('archiveTimeInput').value = '17:00 UTC · 1:00 PM ET · 04:00 AM AEDT · 19:00 CEST';
-        $('archiveLocationInput').value = 'Victory Road (3F), Kanto, Ch. 1 (Catch on any channel)';
-        $('archiveDurationInput').value = '1 hour catching + 10 minutes to submit';
-        $('archiveFormulaInput').value = 'Total Score = Sum of IVs + Species Bonus + Nature Bonus';
-        $('archiveHostInput').value = 'Woken';
-        $('archiveSponsorInput').value = 'Woken';
-        $('archiveCategoryInput').value = 'Catch Event';
-        $('archiveSummaryInput').value = '';
-        if (archPokeRowsEl) archPokeRowsEl.innerHTML = '';
-        [
-          [237, 'Hitmontop', '+7 pts'],
-          [107, 'Hitmonchan', '+5 pts'],
-          [57, 'Primeape', '+2 pts'],
-          [217, 'Ursaring', '+2 pts'],
-          [67, 'Machoke', '+0 pts'],
-          [75, 'Graveler', '-5 pts']
-        ].forEach(([d, n, p]) => addArchPokeRow(d, n, p));
-        if (archNatureRowsEl) archNatureRowsEl.innerHTML = '';
-        [
-          ['Adamant', '+4'],
-          ['Naughty', '+2'],
-          ['Lonely', '+2'],
-          ['Modest', '-5']
-        ].forEach(([n, p]) => addArchNatureRow(n, p));
-        if (archPrizeRowsEl) archPrizeRowsEl.innerHTML = '';
-        [
-          ['1st Place', '1,000 RP Voucher'],
-          ['2nd Place', '500 RP Voucher'],
-          ['3rd Place', '2x 100 RP Vouchers'],
-          ['4th Place (Lowest)', 'Mystery Reward']
-        ].forEach(([pl, rw]) => addArchPrizeRow(pl, rw));
+      archiveLinkInputEl?.addEventListener('input', () => {
+        const url = archiveLinkInputEl.value.trim();
+        if (url) {
+          pendingArchiveLocalDataUrl = '';
+          pendingArchiveSourceType = 'link';
+          if (archiveFileInputEl) archiveFileInputEl.value = '';
+          updateArchivePreview(url, 'Online link');
+        } else if (!pendingArchiveLocalDataUrl) {
+          pendingArchiveSourceType = '';
+          updateArchivePreview('', '');
+        }
       });
 
-      resetArchDynamicRows();
+      archiveFileInputEl?.addEventListener('change', () => {
+        const file = archiveFileInputEl.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          pendingArchiveLocalDataUrl = String(ev.target?.result || '');
+          pendingArchiveSourceType = 'local';
+          if (archiveLinkInputEl) archiveLinkInputEl.value = '';
+          updateArchivePreview(pendingArchiveLocalDataUrl, `Local image · ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+      });
 
-      function buildIndexArchiveCardHtml(item) {
-        const kicker = escapeAttr(item.kicker || 'Team Winter [IM] · Catch Event');
-        const title = escapeAttr(item.title || 'Event');
-        const sub = escapeAttr([item.date, item.time].filter(Boolean).join(' · '));
-        const pokes = Array.isArray(item.pokemon) ? item.pokemon : [];
-        const natures = Array.isArray(item.natures) ? item.natures : [];
-        const prizes = Array.isArray(item.prizes) ? item.prizes : [];
-        const pokeHtml = pokes.map(p => {
-          const isNeg = String(p.pts || '').trim().startsWith('-');
-          const imgUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/${p.dex || 1}.png`;
-          return `<div class="ac-poke-item"><img src="${imgUrl}" alt="${escapeAttr(p.name)}"/><div><span class="ac-poke-name">${escapeAttr(p.name)}</span><span class="ac-poke-pts${isNeg ? ' neg' : ''}">${escapeAttr(p.pts)}</span></div></div>`;
-        }).join('');
-        const natHtml = natures.map(n => {
-          const isNeg = String(n.pts || '').trim().startsWith('-');
-          return `<span class="ac-nature-chip ${isNeg ? 'neg' : 'pos'}">${escapeAttr(n.nature)} <strong>${escapeAttr(n.pts)}</strong></span>`;
-        }).join('');
-        const prizeHtml = prizes.map(pr => `<div class="ac-prize-item"><span class="ac-prize-place">${escapeAttr(pr.place)}</span><span class="ac-prize-reward">${escapeAttr(pr.reward)}</span></div>`).join('');
-        return `<div class="archive-center-card is-visible" aria-label="${title}">
-  <header class="ac-header">
-    <span class="ac-kicker">${kicker}</span>
-    <h2 class="ac-title">${title}</h2>
-    ${sub ? `<p class="ac-sub">${sub}</p>` : ''}
-  </header>
-  <div class="ac-all-content">
-    <div class="ac-slide active" data-ac-slide="0">
-      <div class="ac-grid-2">
-        ${item.date ? `<div class="ac-block"><span class="ac-label">Date</span><span class="ac-val">${escapeAttr(item.date)}</span></div>` : ''}
-        ${item.time ? `<div class="ac-block"><span class="ac-label">Time</span><span class="ac-val">${escapeAttr(item.time)}</span></div>` : ''}
-        ${item.location ? `<div class="ac-block"><span class="ac-label">Location</span><span class="ac-val">${escapeAttr(item.location)}</span></div>` : ''}
-        ${item.duration ? `<div class="ac-block"><span class="ac-label">Duration</span><span class="ac-val">${escapeAttr(item.duration)}</span></div>` : ''}
-      </div>
-      ${item.formula ? `<div class="ac-block"><span class="ac-label">Scoring Formula</span><span class="ac-val">${escapeAttr(item.formula)}</span></div>` : ''}
-      <div class="ac-grid-2">
-        ${item.host ? `<div class="ac-block"><span class="ac-label">Host</span><span class="ac-val">${escapeAttr(item.host)}</span></div>` : ''}
-        ${item.sponsor ? `<div class="ac-block"><span class="ac-label">Sponsor</span><span class="ac-val">${escapeAttr(item.sponsor)}</span></div>` : ''}
-      </div>
-    </div>
-    ${(pokes.length || natures.length) ? `<div class="ac-slide" data-ac-slide="1">
-      ${pokes.length ? `<span class="ac-label">Valid Pok&eacute;mon Entries</span><div class="ac-poke-grid">${pokeHtml}</div>` : ''}
-      ${natures.length ? `<div class="ac-block"><span class="ac-label">Nature Bonus</span><div class="ac-nature-row">${natHtml}</div></div>` : ''}
-    </div>` : ''}
-    ${prizes.length ? `<div class="ac-slide" data-ac-slide="2"><span class="ac-label">Prizes</span><div class="ac-prize-grid">${prizeHtml}</div></div>` : ''}
+      $('archiveClearPreviewBtn')?.addEventListener('click', () => {
+        pendingArchiveLocalDataUrl = '';
+        pendingArchiveSourceType = '';
+        if (archiveLinkInputEl) archiveLinkInputEl.value = '';
+        if (archiveFileInputEl) archiveFileInputEl.value = '';
+        updateArchivePreview('', '');
+      });
+
+      function buildScrapeEntryHtml(item) {
+        const heading = escapeAttr(item.title || item.heading || 'Untitled');
+        const imgSrc = escapeAttr(item.image || item.src || '');
+        return `<div class="scrape-entry-centered">
+  <h2 class="scrape-entry-heading">${heading}</h2>
+  <div class="scrape-entry-photo-wrap">
+    <img src="${imgSrc}" alt="${heading}" class="scrape-entry-photo" loading="lazy" decoding="async" />
   </div>
 </div>`;
       }
@@ -4742,61 +4613,31 @@
         if (!grid) return;
         const list = Array.isArray(DATA.archives) ? DATA.archives : [];
         if (totalEl) {
-          totalEl.textContent = `${list.length} ${list.length === 1 ? 'Archived Record' : 'Archived Records'}`;
+          totalEl.textContent = `${list.length} ${list.length === 1 ? 'Scrape Book Entry' : 'Scrape Book Entries'}`;
         }
         if (!list.length) {
-          grid.innerHTML = `<div class="ww-shiny-log-empty" style="text-align:center;">No archived records yet</div>`;
+          grid.innerHTML = `<div class="ww-shiny-log-empty" style="text-align:center;">No scrape book entries yet</div>`;
           return;
         }
         grid.innerHTML = list.map((item, idx) => {
-          const pokes = Array.isArray(item.pokemon) ? item.pokemon : [];
-          const natures = Array.isArray(item.natures) ? item.natures : [];
-          const prizes = Array.isArray(item.prizes) ? item.prizes : [];
+          const title = item.title || item.heading || 'Untitled';
+          const imgSrc = item.image || item.src || '';
+          const srcTag = item.source === 'local' ? 'Local Image' : (imgSrc ? 'Online Link' : 'No Image');
           return `
-          <div class="event-glass-card is-archive" draggable="true" data-archive-idx="${idx}" style="align-items:flex-start;">
-            <div style="display:flex;align-items:flex-start;gap:14px;min-width:0;flex:1 1 auto;">
-              <span class="roaster-drag-grip" aria-hidden="true" style="margin-top:4px;">&#8942;&#8942;</span>
-              <div class="arch-card-preview">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span class="event-date-chip">${escapeAttr(item.date || 'Archived')}</span>
-                  ${item.category ? `<span class="event-cat-pill">${escapeAttr(item.category)}</span>` : ''}
-                  ${item.kicker ? `<span class="admin-item-sub">${escapeAttr(item.kicker)}</span>` : ''}
+          <div class="event-glass-card is-archive" draggable="true" data-archive-idx="${idx}" style="align-items:center;">
+            <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 auto;">
+              <span class="roaster-drag-grip" aria-hidden="true">&#8942;&#8942;</span>
+              ${imgSrc ? `<img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(title)}" style="width:58px;height:58px;object-fit:cover;border-radius:10px;flex-shrink:0;border:1px solid color-mix(in srgb,var(--ink,#ffffff) 12%,transparent);" />` : ''}
+              <div style="min-width:0;">
+                <h3 class="admin-item-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeAttr(title)}</h3>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <span class="event-cat-pill">${escapeAttr(srcTag)}</span>
                 </div>
-                <h3 class="admin-item-title" style="margin-top:2px;">${escapeAttr(item.title)}</h3>
-                ${item.summary ? `<div class="admin-item-sub">${escapeAttr(item.summary)}</div>` : ''}
-                ${(item.time || item.location || item.duration || item.host || item.sponsor) ? `
-                  <div class="arch-preview-meta">
-                    ${item.time ? `<span>Time: ${escapeAttr(item.time)}</span>` : ''}
-                    ${item.location ? `<span>Loc: ${escapeAttr(item.location)}</span>` : ''}
-                    ${item.duration ? `<span>Dur: ${escapeAttr(item.duration)}</span>` : ''}
-                    ${item.host ? `<span>Host: ${escapeAttr(item.host)}</span>` : ''}
-                    ${item.sponsor ? `<span>Sponsor: ${escapeAttr(item.sponsor)}</span>` : ''}
-                  </div>
-                ` : ''}
-                ${item.formula ? `<div class="admin-item-sub" style="opacity:0.78;">Formula: ${escapeAttr(item.formula)}</div>` : ''}
-                ${pokes.length ? `
-                  <div class="arch-preview-pokes">
-                    ${pokes.map(p => {
-                      const isNeg = String(p.pts || '').trim().startsWith('-');
-                      return `<span class="arch-preview-poke-chip"><img src="${getPrimarySpriteUrl(p.dex || 1)}" alt="${escapeAttr(p.name)}" /><span>${escapeAttr(p.name)}</span><span class="pts${isNeg ? ' neg' : ''}">${escapeAttr(p.pts)}</span></span>`;
-                    }).join('')}
-                  </div>
-                ` : ''}
-                ${natures.length ? `
-                  <div class="arch-preview-meta">
-                    <span>Natures: ${natures.map(n => `${escapeAttr(n.nature)} ${escapeAttr(n.pts)}`).join(' · ')}</span>
-                  </div>
-                ` : ''}
-                ${prizes.length ? `
-                  <div class="arch-preview-prizes">
-                    ${prizes.map(pr => `<span>${escapeAttr(pr.place)}: ${escapeAttr(pr.reward)}</span>`).join(' · ')}
-                  </div>
-                ` : ''}
               </div>
             </div>
             <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
-              <button type="button" class="event-action-btn" data-copy-archive="${idx}" title="Copy index.html card markup">Copy HTML</button>
-              <button type="button" class="admin-del-btn" data-del-archive="${idx}" title="Remove Archive">&times;</button>
+              <button type="button" class="event-action-btn" data-copy-archive="${idx}" title="Copy Scrape Book HTML">Copy HTML</button>
+              <button type="button" class="admin-del-btn" data-del-archive="${idx}" title="Remove Entry">&times;</button>
             </div>
           </div>
         `;
@@ -4807,63 +4648,30 @@
         e.preventDefault();
         if (!Array.isArray(DATA.archives)) DATA.archives = [];
         const title = $('archiveTitleInput').value.trim();
-        const date = $('archiveDateInput').value.trim();
-        if (!title || !date) return;
+        const linkVal = (archiveLinkInputEl?.value || '').trim();
+        const image = pendingArchiveLocalDataUrl || linkVal;
+        const source = pendingArchiveLocalDataUrl ? 'local' : (linkVal ? 'link' : '');
+        if (!title || !image) {
+          setSyncStatus('Add heading & image', true);
+          return;
+        }
 
-        const pokemon = Array.from(archPokeRowsEl?.querySelectorAll('.arch-dyn-row') || [])
-          .map(r => {
-            let dex = Number(r.querySelector('.arch-poke-dex')?.value || 0);
-            let name = (r.querySelector('.arch-poke-name')?.value || '').trim();
-            const pts = (r.querySelector('.arch-poke-pts')?.value || '').trim() || '+0 pts';
-            if (!name && dex > 0 && DEX_TO_NAME.has(dex)) name = DEX_TO_NAME.get(dex);
-            if (!dex && name && NAME_TO_DEX.has(normalizeSpeciesKey(name))) dex = NAME_TO_DEX.get(normalizeSpeciesKey(name));
-            return name ? { dex: dex || 1, name, pts } : null;
-          }).filter(Boolean);
-
-        const natures = Array.from(archNatureRowsEl?.querySelectorAll('.arch-dyn-row') || [])
-          .map(r => {
-            const nature = (r.querySelector('.arch-nat-name')?.value || '').trim();
-            const pts = (r.querySelector('.arch-nat-pts')?.value || '').trim();
-            return nature ? { nature, pts } : null;
-          }).filter(Boolean);
-
-        const prizes = Array.from(archPrizeRowsEl?.querySelectorAll('.arch-dyn-row') || [])
-          .map(r => {
-            const place = (r.querySelector('.arch-prize-place')?.value || '').trim();
-            const reward = (r.querySelector('.arch-prize-reward')?.value || '').trim();
-            return (place || reward) ? { place, reward } : null;
-          }).filter(Boolean);
-
-        DATA.archives.unshift({
+        DATA.archives.push({
           id: `arch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          kicker: $('archiveKickerInput').value.trim(),
           title,
-          date,
-          time: $('archiveTimeInput').value.trim(),
-          location: $('archiveLocationInput').value.trim(),
-          duration: $('archiveDurationInput').value.trim(),
-          formula: $('archiveFormulaInput').value.trim(),
-          host: $('archiveHostInput').value.trim(),
-          sponsor: $('archiveSponsorInput').value.trim(),
-          category: $('archiveCategoryInput').value.trim(),
-          summary: $('archiveSummaryInput').value.trim(),
-          pokemon,
-          natures,
-          prizes,
+          heading: title,
+          image,
+          src: image,
+          source,
           createdAt: Date.now()
         });
 
         $('archiveTitleInput').value = '';
-        $('archiveDateInput').value = '';
-        $('archiveTimeInput').value = '';
-        $('archiveLocationInput').value = '';
-        $('archiveDurationInput').value = '';
-        $('archiveFormulaInput').value = '';
-        $('archiveHostInput').value = '';
-        $('archiveSponsorInput').value = '';
-        $('archiveCategoryInput').value = '';
-        $('archiveSummaryInput').value = '';
-        resetArchDynamicRows();
+        pendingArchiveLocalDataUrl = '';
+        pendingArchiveSourceType = '';
+        if (archiveLinkInputEl) archiveLinkInputEl.value = '';
+        if (archiveFileInputEl) archiveFileInputEl.value = '';
+        updateArchivePreview('', '');
         renderAdminArchives();
         persistAllChanges({ archives: DATA.archives });
       });
@@ -4871,10 +4679,10 @@
       $('archCopyHtmlBtn')?.addEventListener('click', async () => {
         const list = Array.isArray(DATA.archives) ? DATA.archives : [];
         if (!list.length) return;
-        const markup = list.map(buildIndexArchiveCardHtml).join('\n\n');
+        const markup = list.map(buildScrapeEntryHtml).join('\n\n');
         try {
           await navigator.clipboard.writeText(markup);
-          setSyncStatus('Copied All Card HTML', true);
+          setSyncStatus('Copied Scrape Book HTML', true);
         } catch (_) {}
       });
 
@@ -4884,8 +4692,8 @@
           const item = DATA.archives[Number(copyBtn.dataset.copyArchive)];
           if (item) {
             try {
-              await navigator.clipboard.writeText(buildIndexArchiveCardHtml(item));
-              setSyncStatus('Copied Card HTML', true);
+              await navigator.clipboard.writeText(buildScrapeEntryHtml(item));
+              setSyncStatus('Copied Entry HTML', true);
             } catch (_) {}
           }
           return;
