@@ -440,6 +440,73 @@ body[data-theme="lavender-milk"] .ww-col-ice .ww-col-count{
   box-shadow:0 0 24px rgba(255,255,255,0.55);
 }
 
+
+/* === v11 Updates: Player Card & Team Events Ending === */
+/* Remove divider line between TEAM WINTER · PROFILE header and stats band */
+.modal-card.trainer-card-shell .tc-header,
+.modal-card.trainer-card-shell .tc-stats-band {
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+.modal-card.trainer-card-shell .tc-header::after,
+.modal-card.trainer-card-shell .tc-stats-band::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+/* Center the remaining 3 stat cells evenly */
+.modal-card.trainer-card-shell .tc-stats-band {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+@media (max-width: 600px) {
+  .modal-card.trainer-card-shell .tc-stats-band {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Team Events section page ending once content ends */
+body.events-mode .events-stage {
+  padding-bottom: 64px !important;
+}
+.events-page-end {
+  width: min(100%, 720px);
+  margin: 72px auto 12px;
+  padding-top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  border-top: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent);
+}
+.events-page-end-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink, #f4f9ff);
+  opacity: 0.56;
+}
+.events-page-end-line {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink, #f4f9ff) 42%, transparent), transparent);
+}
+.events-page-end-flake {
+  width: 14px;
+  height: 14px;
+  color: var(--ink, #f4f9ff);
+  opacity: 0.72;
+}
+body.events-mode.archive-active .events-page-end {
+  display: none !important;
+}
+
 </style>
 </head> 
 <body data-theme="dark" class="antialiased selection:bg-white/10 grid-mode">
@@ -473,8 +540,8 @@ body[data-theme="lavender-milk"] .ww-col-ice .ww-col-count{
 (() => {
 const SNOW_GLOW_BLUR = 20;
 const SNOW_GLOW_COLOR = 'rgba(210, 240, 255, 0.9)';
-const SNOW_FALL_MIN = 0.3;
-const SNOW_FALL_RANGE = 0.4;
+const SNOW_FALL_MIN = 0.4;
+const SNOW_FALL_RANGE = 0.7;
 const SNOW_DRIFT_SPEED = 0.01;
 const canvas = document.getElementById('snow');
 const ctx = canvas.getContext('2d');
@@ -487,7 +554,7 @@ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function init() {
 resize();
-flakes = Array.from({ length: 200 }, () => ({
+flakes = Array.from({ length: 150 }, () => ({
 x: Math.random() * innerWidth,
 y: Math.random() * innerHeight,
 r: 1 + Math.random() * 3.5,
@@ -874,6 +941,16 @@ tick();
 <div class="ww-drop-list" id="wwIceList" data-team="ice"></div>
 </section>
 </div>
+</div>
+
+<div class="events-page-end" aria-label="End of Team Events">
+  <div class="events-page-end-mark">
+    <span class="events-page-end-line" aria-hidden="true"></span>
+    <svg class="events-page-end-flake" aria-hidden="true"><use href="#snowflake-icon"/></svg>
+    <span>Team Winter &middot; [IM]</span>
+    <svg class="events-page-end-flake" aria-hidden="true"><use href="#snowflake-icon"/></svg>
+    <span class="events-page-end-line" aria-hidden="true"></span>
+  </div>
 </div>
 </section>
 <div class="wars-follower-wrap">
@@ -2970,9 +3047,7 @@ openModal(`
 <div class="tc-stat-cell"><span class="tc-stat-label">JOINING DATE</span><strong class="tc-stat-val is-upper">${escapeAttr(profile.joined || '—')}</strong></div>
 <div class="tc-stat-cell"><span class="tc-stat-label">TEAM RANK</span><strong class="tc-stat-val">${escapeAttr(profile.rank || 'Member')}</strong></div>
 <div class="tc-stat-cell"><span class="tc-stat-label">TOTAL SHINIES</span><strong class="tc-stat-val">${shinies.length}</strong></div>
-<div class="tc-stat-cell"><span class="tc-stat-label">FAV SHINY</span><strong class="tc-stat-val">${escapeAttr(favShiny)}</strong></div>
-<div class="tc-stat-cell"><span class="tc-stat-label">OUTFIT</span><strong class="tc-stat-val">${escapeAttr(profile.outfit || '—')}</strong></div>
-<div class="tc-stat-cell"><span class="tc-stat-label">DISCORD USER</span><strong class="tc-stat-val">${escapeAttr(profile.discord || profile.discordUser || '—')}</strong></div>
+
 </section>
 <section class="tc-showcase-section" aria-label="Trainer Shiny Showcase">
 <div class="tc-showcase-kicker">SHINY SHOWCASE</div>
