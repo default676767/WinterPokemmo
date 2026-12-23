@@ -5805,5 +5805,230 @@ syncViewOptions();
 })();
 </script>
 
+
+<script id="winter-state-persistence-script">
+(() => {
+  'use strict';
+
+  const STORAGE_KEYS = {
+    theme: 'winter_pref_theme_v1',
+    viewMode: 'winter_pref_view_mode_v1', // 'vertical' | 'horizontal'
+    lastState: 'winter_pref_last_page_v1' // JSON { section, mainCat, winterTab, eventsTab, rcTab, dexType }
+  };
+
+  const readLS = (key, fallback = null) => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  const writeLS = (key, val) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {}
+  };
+
+  const getCurrentPageState = () => {
+    const activeDrawer = document.querySelector('.im-drawer-item.active');
+    const section = activeDrawer?.dataset?.extraId || (
+      document.body.classList.contains('winter-mode') ? 'winter' :
+      document.body.classList.contains('events-mode') ? 'team-events' :
+      document.body.classList.contains('extra-mode') ? 'rules-changelogs' :
+      'shinies'
+    );
+
+    const activeMainWheel = document.querySelector('#wheel .wheel-item.active');
+    const activeWinterWheel = document.querySelector('#winterWheel .wheel-item.active');
+    const activeEventsWheel = document.querySelector('#eventsWheel .wheel-item.active');
+    const activeRcTab = document.querySelector('.rc-tab-btn.active');
+    const activeDexOpt = document.querySelector('.dex-opt.active');
+
+    return {
+      section,
+      mainCat: activeMainWheel?.dataset?.cat || 'all',
+      winterTab: activeWinterWheel?.dataset?.cat || 'winter',
+      eventsTab: activeEventsWheel?.dataset?.cat || 'winter-wars',
+      rcTab: activeRcTab?.dataset?.rcTab || 'policies',
+      dexType: activeDexOpt?.dataset?.d || 'species',
+      ts: Date.now()
+    };
+  };
+
+  const savePageState = () => {
+    const state = getCurrentPageState();
+    writeLS(STORAGE_KEYS.lastState, state);
+  };
+
+  const saveTheme = (themeId) => {
+    if (!themeId) return;
+    writeLS(STORAGE_KEYS.theme, String(themeId));
+  };
+
+  const saveViewMode = (mode) => {
+    if (mode !== 'vertical' && mode !== 'horizontal') return;
+    writeLS(STORAGE_KEYS.viewMode, mode);
+  };
+
+  let isRestoring = false;
+
+  const restoreTheme = () => {
+    const savedTheme = readLS(STORAGE_KEYS.theme, null);
+    if (!savedTheme || document.body.dataset.theme === savedTheme) return;
+    const targetOpt = document.querySelector(`#themeMenu .theme-opt[data-t="${savedTheme}"]`);
+    if (targetOpt) {
+      targetOpt.click();
+    } else {
+      document.body.dataset.theme = savedTheme;
+    }
+  };
+
+  const restoreViewMode = () => {
+    const savedView = readLS(STORAGE_KEYS.viewMode, null);
+    if (!savedView) return;
+    const isVertNow = document.body.classList.contains('grid-mode');
+    if (savedView === 'horizontal' && isVertNow) {
+      document.getElementById('viewReel')?.click();
+    } else if (savedView === 'vertical' && !isVertNow) {
+      document.getElementById('viewGrid')?.click();
+    }
+  };
+
+  const restoreDexType = (dexType) => {
+    if (!dexType) return;
+    const opt = document.querySelector(`.dex-opt[data-d="${dexType}"]`);
+    if (opt && !opt.classList.contains('active')) opt.click();
+  };
+
+  const restoreLastPage = () => {
+    const saved = readLS(STORAGE_KEYS.lastState, null);
+    if (!saved || typeof saved !== 'object') return;
+
+    isRestoring = true;
+    try {
+      // 1. Restore section from drawer
+      if (saved.section && saved.section !== 'shinies') {
+        const drawerItem = document.querySelector(`.im-drawer-item[data-extra-id="${saved.section}"]`);
+        if (drawerItem) {
+          drawerItem.click();
+        }
+        // 2. After secondary mode transition settles, restore its sub-tab
+        setTimeout(() => {
+          if (saved.section === 'winter' && saved.winterTab) {
+            const wBtn = document.querySelector(`#winterWheel .wheel-item[data-cat="${saved.winterTab}"]`);
+            if (wBtn) wBtn.click();
+          } else if (saved.section === 'team-events' && saved.eventsTab) {
+            const eBtn = document.querySelector(`#eventsWheel .wheel-item[data-cat="${saved.eventsTab}"]`);
+            if (eBtn) eBtn.click();
+          } else if (saved.section === 'rules-changelogs' && saved.rcTab) {
+            const rcBtn = document.querySelector(`.rc-tab-btn[data-rc-tab="${saved.rcTab}"]`);
+            if (rcBtn) rcBtn.click();
+          }
+          setTimeout(() => { isRestoring = false; }, 250);
+        }, 220);
+      } else {
+        // Main Shinies section: restore wheel category (Showcase, Shiny Dex, Bounties, etc.)
+        if (saved.mainCat && saved.mainCat !== 'all') {
+          const mBtn = document.querySelector(`#wheel .wheel-item[data-cat="${saved.mainCat}"]`);
+          if (mBtn) mBtn.click();
+        }
+        if (saved.dexType) {
+          setTimeout(() => restoreDexType(saved.dexType), 220);
+        }
+        // Ensure view mode (vertical/horizontal) is applied when on showcase
+        setTimeout(() => {
+          restoreViewMode();
+          isRestoring = false;
+        }, 260);
+      }
+    } catch {
+      isRestoring = false;
+    }
+  };
+
+  // --- Attach listeners to save changes automatically ---
+  const bindSaveListeners = () => {
+    // Theme changes (both drawer settings and hidden footer theme menu)
+    document.addEventListener('click', (e) => {
+      const themeOpt = e.target.closest('#themeMenu .theme-opt');
+      if (themeOpt?.dataset?.t) {
+        saveTheme(themeOpt.dataset.t);
+        return;
+      }
+      const settingsThemeOpt = e.target.closest('#imSettingsThemeOptions .im-settings-sub-item[data-theme-id]');
+      if (settingsThemeOpt?.dataset?.themeId) {
+        saveTheme(settingsThemeOpt.dataset.themeId);
+        return;
+      }
+      if (e.target.closest('#themeBtn')) {
+        setTimeout(() => saveTheme(document.body.dataset.theme), 30);
+        return;
+      }
+
+      // View mode (Vertical / Horizontal)
+      if (e.target.closest('#viewReel, #imSettingsViewHoriz')) {
+        saveViewMode('horizontal');
+        return;
+      }
+      if (e.target.closest('#viewGrid, #imSettingsViewVert')) {
+        saveViewMode('vertical');
+        return;
+      }
+
+      // Page / Section / Tab navigation
+      if (
+        !isRestoring &&
+        e.target.closest(
+          '.im-drawer-item, #wheel .wheel-item, #winterWheel .wheel-item, #eventsWheel .wheel-item, .rc-tab-btn, .dex-opt, .brand'
+        )
+      ) {
+        setTimeout(savePageState, 60);
+      }
+    }, true);
+
+    // Also save on wheel-scroll dial changes
+    ['#radialNav', '#winterRadialNav', '#eventsRadialNav'].forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.addEventListener('wheel', () => {
+          if (!isRestoring) setTimeout(savePageState, 120);
+        }, { passive: true });
+      }
+    });
+
+    // Save right before reload / tab close / hide
+    window.addEventListener('beforeunload', () => {
+      if (!isRestoring) savePageState();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !isRestoring) savePageState();
+    });
+
+    // Also observe body data-theme & class changes as a safety net
+    const themeObs = new MutationObserver(() => {
+      if (document.body.dataset.theme) saveTheme(document.body.dataset.theme);
+    });
+    themeObs.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  };
+
+  const init = () => {
+    bindSaveListeners();
+    // Apply saved theme & view mode immediately
+    restoreTheme();
+    restoreViewMode();
+    // Restore last visited page after DOM & main app are ready
+    setTimeout(restoreLastPage, 80);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+</script>
+
 </body>
 </html>
