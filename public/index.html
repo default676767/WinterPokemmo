@@ -5751,22 +5751,7 @@ syncViewOptions();
     }
   }, { passive: false });
 
-  // Wait for preloader to finish before firing the burst & reveal
-  const preloader = document.getElementById('winterPreloader');
-  if (preloader && !preloader.classList.contains('is-done')) {
-    const obs = new MutationObserver(() => {
-      if (preloader.classList.contains('is-done')) {
-        obs.disconnect();
-        setTimeout(triggerInitialReveal, 160);
-      }
-    });
-    obs.observe(preloader, { attributes: true, attributeFilter: ['class'] });
-    setTimeout(() => {
-      if (!revealed) triggerInitialReveal();
-    }, 4500);
-  } else {
-    setTimeout(triggerInitialReveal, 200);
-  }
+  // Hero reveal & burst are strictly controlled by #tw-preloader-snow-sync so the burst is mandatory
 })();
 </script>
 
@@ -5781,24 +5766,28 @@ syncViewOptions();
   function runBallBurstAndReveal() {
     if (triggered) return;
     triggered = true;
-    const ctrl = window.__winterSnowController;
     const revealHero = () => {
       document.body.classList.remove('is-preloading');
       if (hero && !hero.classList.contains('is-revealed')) {
         hero.classList.add('is-revealed');
       }
     };
-    if (ctrl && typeof ctrl.startGatherAndBurst === 'function') {
-      // Keep snow above hero/preloader during gather and burst
-      document.body.classList.add('is-preloading');
-      ctrl.startGatherAndBurst(() => {
+    const attemptBurst = (retriesLeft) => {
+      const ctrl = window.__winterSnowController;
+      if (ctrl && typeof ctrl.startGatherAndBurst === 'function') {
+        document.body.classList.add('is-preloading');
+        ctrl.startGatherAndBurst(() => {
+          revealHero();
+        });
+        setTimeout(revealHero, 2600);
+      } else if (retriesLeft > 0) {
+        setTimeout(() => attemptBurst(retriesLeft - 1), 80);
+      } else {
         revealHero();
-      });
-      // Safety fallback in case tab was backgrounded
-      setTimeout(revealHero, 2200);
-    } else {
-      revealHero();
-    }
+      }
+    };
+    // Small delay so the preloader fade-out starts and the snow gather/burst is clearly visible
+    setTimeout(() => attemptBurst(20), 120);
   }
 
   if (!preloader.classList.contains('is-done')) {
@@ -5810,7 +5799,6 @@ syncViewOptions();
       }
     });
     obs.observe(preloader, { attributes: true, attributeFilter: ['class'] });
-    setTimeout(runBallBurstAndReveal, 4500);
   } else {
     runBallBurstAndReveal();
   }
