@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Michroma&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Michroma&family=Monsieur+La+Doulaise&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = {
@@ -776,6 +776,276 @@ body[data-winter-reflection="planar"] #track .trophy-grid .trophy-cell > img {
 }
 </style>
 
+
+<style id="winter-ref-typography-styles">
+/* Editorial Reference Typography for Winter Menu -> Winter Section (top block only; What We Offer and below untouched) */
+#winterPaneWinter .winter-ref-hero {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  margin: -110px auto 24px; /* Move card vertically/horizontally or use transform: translate(Xpx, Ypx); */
+  padding: clamp(54px, 9vh, 108px) clamp(20px, 4vw, 48px) clamp(36px, 5vh, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: visible;
+  isolation: isolate;
+}
+#winterPaneWinter .winter-ref-bg-im {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -25%);
+  font-family: "Monsieur La Doulaise", cursive;
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(15rem, 36vw, 33rem); /* Change this to resize the background IM */
+  line-height: 0.8;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: color-mix(in srgb, var(--ink, #f4f9ff) 5.5%, transparent);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  white-space: nowrap;
+}
+#winterPaneWinter .winter-ref-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#winterPaneWinter .winter-ref-kicker {
+  margin: 0 0 clamp(22px, 3vh, 34px);
+  font-family: "JetBrains Mono", "Plus Jakarta Sans", monospace;
+  font-weight: 400;
+  font-size: clamp(0.62rem, 0.88vw, 0.76rem);
+  line-height: 1.65;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink, #f4f9ff) 64%, transparent);
+  max-width: 68ch;
+  text-wrap: balance;
+}
+#winterPaneWinter .winter-ref-display {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: clamp(3.2rem, 7.9vw, 5.7rem); /* Top line "Welcome to Team" font size */
+  line-height: 0.96;
+  letter-spacing: 0.015em;
+  color: var(--ink, #f4f9ff);
+  text-shadow: 0 0 18px rgba(175, 228, 255, 0.35), 0 0 38px rgba(139, 224, 255, 0.18), 0 4px 20px rgba(139, 224, 255, 0.12);
+  animation: dexHeadingSemiGlow 6.4s ease-in-out infinite;
+  text-transform: capitalize;
+}
+#winterPaneWinter .winter-ref-line-top,
+#winterPaneWinter .winter-ref-line-bot {
+  display: block;
+}
+#winterPaneWinter .winter-ref-line-bot {
+  font-size: clamp(5.3rem, 14vw, 10.9rem); /* Change this to resize "Winter" */
+  line-height: 0.9;
+  text-transform: uppercase;
+  word-spacing: -0.1em;
+
+}
+#winterPaneWinter .winter-ref-italic {
+  font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+#winterPaneWinter .winter-ref-body {
+  margin: clamp(20px, 1.5vh, 25px) 0 0 auto; /* auto left margin pushes block to the right side of the card */
+  width: 100%;
+  max-width: 560px; /* Controls how wide the right-side paragraph column is */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  text-align: left;
+}
+#winterPaneWinter .winter-ref-body p {
+  margin: 0;
+  font-family: "Cormorant Garamond", "IM Fell Double Pica", Georgia, serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.1rem, 1.42vw, 1.28rem);
+  line-height: 1.78;
+  letter-spacing: 0.012em;
+  color: color-mix(in srgb, var(--ink, #f4f9ff) 74%, transparent);
+  text-align: left;
+  text-wrap: pretty;
+}
+#winterPaneWinter .winter-ref-body p + p {
+  position: relative;
+  padding-top: 20px;
+}
+#winterPaneWinter .winter-ref-body p + p::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: none;
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink, #f4f9ff) 30%, transparent), transparent);
+}
+/* Pastel Light Theme Compatibility */
+body[data-theme="peach-lofi"] #winterPaneWinter .winter-ref-bg-im,
+body[data-theme="matcha-cream"] #winterPaneWinter .winter-ref-bg-im,
+body[data-theme="lavender-milk"] #winterPaneWinter .winter-ref-bg-im {
+  color: color-mix(in srgb, var(--ink) 5.5%, transparent);
+}
+body[data-theme="peach-lofi"] #winterPaneWinter .winter-ref-display,
+body[data-theme="matcha-cream"] #winterPaneWinter .winter-ref-display,
+body[data-theme="lavender-milk"] #winterPaneWinter .winter-ref-display {
+  text-shadow: none;
+}
+@media (max-width: 640px) {
+  #winterPaneWinter .winter-ref-hero {
+    padding: 44px 14px 32px;
+  }
+  #winterPaneWinter .winter-ref-bg-im {
+    font-size: clamp(14rem, 62vw, 26rem); /* Mobile size for background IM */
+  }
+  #winterPaneWinter .winter-ref-kicker {
+    letter-spacing: 0.18em;
+  }
+}
+</style>
+
+<style id="winter-v6-transitions-and-stagger">
+/* === Ensure "Welcome to Team Winter" glows nicely on dark & pastel themes === */
+@keyframes winterDisplayGlow {
+  0%, 100% {
+    text-shadow: 0 0 18px rgba(175, 228, 255, 0.32), 0 0 38px rgba(139, 224, 255, 0.16), 0 4px 20px rgba(139, 224, 255, 0.10);
+  }
+  50% {
+    text-shadow: 0 0 28px rgba(210, 242, 255, 0.68), 0 0 64px rgba(139, 224, 255, 0.34), 0 4px 28px rgba(139, 224, 255, 0.22);
+  }
+}
+#winterPaneWinter .winter-ref-display {
+  animation: winterDisplayGlow 5.6s ease-in-out infinite !important;
+}
+body[data-theme="peach-lofi"] #winterPaneWinter .winter-ref-display,
+body[data-theme="matcha-cream"] #winterPaneWinter .winter-ref-display,
+body[data-theme="lavender-milk"] #winterPaneWinter .winter-ref-display {
+  animation: none !important;
+  text-shadow: 0 0 16px rgba(var(--glow-rgb, 107, 71, 56), 0.32), 0 0 32px rgba(var(--glow-rgb, 107, 71, 56), 0.16) !important;
+}
+
+/* === GPU-composited word-by-word staggered fade-in (60fps, no blur) === */
+#winterPaneWinter .winter-word-fade {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+#winterPaneWinter.active .winter-word-fade.is-visible {
+  animation: winterWordFadeIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--wi, 0) * 26ms);
+}
+@keyframes winterWordFadeIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #winterPaneWinter .winter-word-fade,
+  #winterPaneWinter.active .winter-word-fade.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* === Global smooth 60fps GPU-composited page transitions === */
+@keyframes twPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.tw-page-entering {
+  animation: twPageEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+/* Do NOT apply transform transition/animation to .stage when fixed, or .events-stage in archive-active */
+body.events-mode.archive-active .events-stage,
+body.events-mode.archive-active #eventsPaneArchive {
+  animation: none !important;
+  transform: none !important;
+}
+.dex-stage,
+.bounties-stage,
+.monthly-stage,
+.hunt-stage,
+.winter-stage,
+.events-stage,
+.extra-stage,
+.winter-pane.active,
+.events-pane.active,
+.rc-pane.active {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-page-entering {
+    animation: none !important;
+  }
+}
+</style>
+
+
+<style id="winter-offer-5-cards-styles">
+@property --wof-angle{syntax:"<angle>";initial-value:0deg;inherits:true}
+.wof-wrap{margin:64px auto 28px;width:100%;padding:0 16px;box-sizing:border-box}
+.wof-cards{--img-w:200px;--dur:300ms;--ease:cubic-bezier(.34,1.56,.64,1);width:min(100% - 4rem,800px);margin-inline:auto;display:grid;position:relative;text-align:left}
+.wof-cards input[type="radio"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wof-card{--cols:auto;--rows:var(--img-w) auto;--gap:2rem;--fj:center;grid-area:1/1;display:grid;place-items:center;grid-template-columns:var(--cols);grid-template-rows:var(--rows);gap:var(--gap);z-index:-1}
+@media(min-width:801px){.wof-card{--cols:var(--img-w) auto;--rows:auto;--gap:4rem;--fj:start}}
+.wof-img{width:200px;height:200px;aspect-ratio:1/1;rotate:var(--wof-angle,0deg);border-radius:10px;border:3px solid #fff;overflow:hidden;transform-origin:center;object-fit:cover;box-shadow:0 0 5px 3px rgba(0,0,0,.05)}
+.wof-cards input:nth-of-type(1):checked+.wof-card~.wof-card>.wof-img{animation:wof-s1 calc(var(--dur)*2) var(--ease) forwards}
+.wof-card:has(~input:nth-of-type(2):checked)>.wof-img,.wof-cards input:nth-of-type(2):checked+.wof-card~.wof-card>.wof-img{animation:wof-s2 calc(var(--dur)*2) var(--ease) forwards}
+.wof-card:has(~input:nth-of-type(3):checked)>.wof-img,.wof-cards input:nth-of-type(3):checked+.wof-card~.wof-card>.wof-img{animation:wof-s3 calc(var(--dur)*2) var(--ease) forwards}
+.wof-card:has(~input:nth-of-type(4):checked)>.wof-img,.wof-cards input:nth-of-type(4):checked+.wof-card~.wof-card>.wof-img{animation:wof-s4 calc(var(--dur)*2) var(--ease) forwards}
+.wof-card:has(~input:nth-of-type(5):checked)>.wof-img{animation:wof-s5 calc(var(--dur)*2) var(--ease) forwards}
+@keyframes wof-s1{50%{--wof-angle:0deg}}@keyframes wof-s2{50%{--wof-angle:0deg}}@keyframes wof-s3{50%{--wof-angle:0deg}}@keyframes wof-s4{50%{--wof-angle:0deg}}@keyframes wof-s5{50%{--wof-angle:0deg}}
+.wof-cards input:checked+.wof-card{z-index:10!important;--do:1;--dy:0;--dd:var(--dur);--pe:auto;transition:z-index;transition-delay:300ms}
+.wof-card:has(+input:checked){z-index:9}
+.wof-card:has(+input+.wof-card+input:checked){z-index:8}
+.wof-card:has(+input+.wof-card+input+.wof-card+input:checked){z-index:7}
+.wof-card:has(+input+.wof-card+input+.wof-card+input+.wof-card+input:checked){z-index:6}
+.wof-data{display:grid;gap:1rem;color:var(--ink,#f4f9ff)}
+.wof-num{opacity:var(--do,0);font-size:.8rem;color:var(--muted,#8ea3b5)}
+.wof-data>h2{margin:0;font-size:1.35rem;font-weight:700;color:var(--ink,#f4f9ff)}
+.wof-data>p{margin:0;font-size:.92rem;line-height:1.6;color:color-mix(in srgb,var(--ink,#f4f9ff) 82%,transparent)}
+.wof-data>h2,.wof-data>p{transition:var(--dur) ease-in-out;transition-delay:var(--dd,0ms);opacity:var(--do,0);translate:0 var(--dy,20px)}
+.wof-data>footer{display:flex;justify-content:var(--fj);gap:2rem}
+.wof-data>footer label{margin-block-start:auto;cursor:pointer;pointer-events:var(--pe,none);opacity:var(--do,0);color:var(--ltxt,#000);background:var(--lbg,#eee);border-radius:50%;width:32px;height:32px;aspect-ratio:1/1;display:grid;place-content:center;transition:background-color .3s ease-in-out,color .3s ease-in-out}
+.wof-cards input:checked:focus-visible+.wof-card>.wof-data>footer label,.wof-data>footer label:hover{--ltxt:#fff;--lbg:steelblue}
+.wof-cards input:checked+.wof-card>.wof-img{animation:wof-rev calc(var(--dur)*2) forwards}
+@keyframes wof-rev{50%{translate:-150% 0;--wof-angle:0deg}}
+</style>
+
 </head> 
 <body data-theme="dark" class="antialiased selection:bg-white/10 grid-mode">
 <div id="winterPreloader" aria-live="polite" aria-label="Loading Team Winter">
@@ -1249,30 +1519,29 @@ rafId = requestAnimationFrame(tick);
 <section class="winter-stage" id="winterStage" aria-label="Team Winter Overview">
 <div class="winter-pane active" id="winterPaneWinter" data-winter-pane="winter">
 <article class="winter-editorial">
-<header class="winter-title-block">
-<h1 class="winter-main-heading">Welcome to Team Winter&nbsp;&nbsp;[IM]</h1>
-<div class="winter-hero-line"></div>
-<p class="winter-lead-sub">A Friendly, Active, and Endgame-Focused PokeMMO Community</p>
-</header>
-<div class="winter-intro-italic">
-<p>Looking for a welcoming, chill, and driven community to call home? Team Winter is a recently formed PokeMMO team built by a dedicated group of friends who share a deep passion for shiny hunting, PvE, endgame content, and simply enjoying the game together.</p>
-<p>While we take pride in our competitive achievements and endgame progression, we believe the best part of PokeMMO is the people you share the journey with. Whether you are a seasoned shiny hunter grinding out rare encounters or a dedicated player looking for a relaxed, supportive guild to settle into, Team Winter offers the perfect balance of ambition and camaraderie.</p>
-</div>
+<section class="winter-ref-hero" aria-label="Welcome to Team Winter">
+  <div class="winter-ref-bg-im" aria-hidden="true">IM</div>
+  <div class="winter-ref-inner">
+    <h1 class="winter-ref-display">
+      <span class="winter-ref-line-top">Welcome to Team</span>
+      <span class="winter-ref-line-bot">W i n t e r</span>
+    </h1>
+    <div class="winter-ref-body">
+      <p>Looking for a chill, welcoming, and driven community? Team Winter is a new PokeMMO team built by friends passionate about shiny hunting, PvE, endgame content, and enjoying the game together. While we value endgame progression, we believe the best part of PokeMMO is the people. Whether you're a seasoned shiny hunter or just looking for a supportive guild, Team Winter offers the perfect balance of ambition and camaraderie.</p>
+        </div>
+  </div>
+</section>
 <figure class="winter-art-figure" id="winterArtFigure">
 <img src="CouncilArt_4KTeamWinter.png" alt="Team Winter Council Art" class="winter-council-art" loading="lazy" decoding="async" />
 </figure>
-<div class="winter-offer-row">
-<section class="winter-offer-section" aria-label="What We Offer">
-<h2 class="winter-sub-heading">What We Offer</h2>
-<div class="winter-offer-body">
-<p>Team Winter brings a proven competitive track record to the table, proudly ranking in previous Officaly Shinywars. Beyond our placements, we focus on maintaining a chill, and drama-free atmosphere where everyone can enjoy both endgame progression and having a great time together.</p>
-<p>We host regular team events, organized shiny hunts, and PvE activities, alongside an active Discord server and voice chat for hanging out.</p>
-<p>You can also show off your shinys and track our collective progress towards Shiny Dex on our dedicated Team ShinyShowcase.</p>
-</div>
+<div class="wof-wrap">
+<section class="wof-cards" aria-label="What We Offer">
+<input type="radio" id="wof-1" name="wof-card" checked><article class="wof-card" style="--wof-angle:4deg"><img class="wof-img" src="WOF_1.png" alt="Competitive Track Record"><div class="wof-data"><span class="wof-num">1/5</span><h2>01 &middot; Competitive Track Record</h2><p>Proudly ranking in previous Official Shinywars with a proven, driven endgame roster.</p><footer><label for="wof-5" aria-label="Previous">&#10094;</label><label for="wof-2" aria-label="Next">&#10095;</label></footer></div></article>
+<input type="radio" id="wof-2" name="wof-card"><article class="wof-card" style="--wof-angle:-8deg"><img class="wof-img" src="WOF_2.png" alt="Chill &amp; Drama-Free"><div class="wof-data"><span class="wof-num">2/5</span><h2>02 &middot; Chill &amp; Drama-Free</h2><p>A relaxed, welcoming atmosphere focused on endgame progression and enjoying the game together.</p><footer><label for="wof-1" aria-label="Previous">&#10094;</label><label for="wof-3" aria-label="Next">&#10095;</label></footer></div></article>
+<input type="radio" id="wof-3" name="wof-card"><article class="wof-card" style="--wof-angle:-7deg"><img class="wof-img" src="WOF_3.png" alt="Regular Events &amp; Hunts"><div class="wof-data"><span class="wof-num">3/5</span><h2>03 &middot; Regular Events &amp; Hunts</h2><p>We host regular team events, organized shiny hunts, and engaging PvE activities.</p><footer><label for="wof-2" aria-label="Previous">&#10094;</label><label for="wof-4" aria-label="Next">&#10095;</label></footer></div></article>
+<input type="radio" id="wof-4" name="wof-card"><article class="wof-card" style="--wof-angle:11deg"><img class="wof-img" src="WOF_4.png" alt="Active Discord &amp; VC"><div class="wof-data"><span class="wof-num">4/5</span><h2>04 &middot; Active Discord &amp; VC</h2><p>An active Discord server and voice chat for hanging out, coordinating hunts, and teaming up.</p><footer><label for="wof-3" aria-label="Previous">&#10094;</label><label for="wof-5" aria-label="Next">&#10095;</label></footer></div></article>
+<input type="radio" id="wof-5" name="wof-card"><article class="wof-card" style="--wof-angle:13deg"><img class="wof-img" src="WOF_5.png" alt="Team ShinyShowcase"><div class="wof-data"><span class="wof-num">5/5</span><h2>05 &middot; Team ShinyShowcase</h2><p>Show off your shinies and track our collective progress toward the Shiny Dex in one place.</p><footer><label for="wof-4" aria-label="Previous">&#10094;</label><label for="wof-1" aria-label="Next">&#10095;</label></footer></div></article>
 </section>
-<figure class="winter-team-pic-figure" id="winterTeamPicFigure">
-<img src="teampic.png" alt="Team Winter" class="winter-council-art" loading="lazy" decoding="async" />
-</figure>
 </div>
 </article>
 </div>
@@ -6101,6 +6370,153 @@ syncViewOptions();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
   else init();
+})();
+</script>
+
+
+<script id="winter-v6-runtime-enhancements">
+(() => {
+  'use strict';
+
+  // --- Word-by-word stagger fade-in for Winter section body text ---
+  function prepareWinterWordFade() {
+    const paragraphs = document.querySelectorAll('#winterPaneWinter .winter-ref-body p');
+    let wordIndex = 0;
+    paragraphs.forEach(p => {
+      if (p.dataset.wordFadeReady === '1') return;
+      p.dataset.wordFadeReady = '1';
+      const rawText = p.textContent.replace(/\s+/g, ' ').trim();
+      if (!rawText) return;
+      const words = rawText.split(' ');
+      const frag = document.createDocumentFragment();
+      words.forEach((word, i) => {
+        const span = document.createElement('span');
+        span.className = 'winter-word-fade is-visible';
+        span.style.setProperty('--wi', String(wordIndex++));
+        span.textContent = word;
+        frag.appendChild(span);
+        if (i < words.length - 1) {
+          frag.appendChild(document.createTextNode(' '));
+        }
+      });
+      p.textContent = '';
+      p.appendChild(frag);
+    });
+  }
+
+  function replayWinterWordFade() {
+    const words = document.querySelectorAll('#winterPaneWinter .winter-word-fade');
+    if (!words.length) return;
+    for (let i = 0; i < words.length; i++) {
+      words[i].classList.remove('is-visible');
+    }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        for (let i = 0; i < words.length; i++) {
+          words[i].classList.add('is-visible');
+        }
+      });
+    });
+  }
+
+  // --- Global smooth 60fps page transition helper (no forced reflow, no double-anim, clears transform) ---
+  const twEnterTimers = new WeakMap();
+  const twEnterRafs = new WeakMap();
+  function animateStageEnter(el) {
+    if (!el) return;
+    // Skip elements that contain position:fixed children (archive 3D staircase, upcoming ne-page-heading-wrap)
+    if (el.id === 'eventsPaneArchive' || (el.id === 'eventsStage' && document.body.classList.contains('archive-active'))) {
+      el.classList.remove('tw-page-entering');
+      return;
+    }
+    // Cancel any pending timer/rAF on this element
+    const prevTimer = twEnterTimers.get(el);
+    if (prevTimer) { clearTimeout(prevTimer); twEnterTimers.delete(el); }
+    const prevRaf = twEnterRafs.get(el);
+    if (prevRaf) { cancelAnimationFrame(prevRaf); twEnterRafs.delete(el); }
+
+    el.classList.remove('tw-page-entering');
+    const rafId = requestAnimationFrame(() => {
+      const rafId2 = requestAnimationFrame(() => {
+        twEnterRafs.delete(el);
+        el.classList.add('tw-page-entering');
+        const onEnd = () => {
+          el.classList.remove('tw-page-entering');
+          const t = twEnterTimers.get(el);
+          if (t) { clearTimeout(t); twEnterTimers.delete(el); }
+        };
+        el.addEventListener('animationend', onEnd, { once: true });
+        twEnterTimers.set(el, setTimeout(onEnd, 450));
+      });
+      twEnterRafs.set(el, rafId2);
+    });
+    twEnterRafs.set(el, rafId);
+  }
+
+  function getActiveStageFromBody() {
+    const cl = document.body.classList;
+    if (cl.contains('dex-mode')) return document.getElementById('dexStage');
+    if (cl.contains('hunt-mode')) return document.getElementById('huntStage');
+    if (cl.contains('bounties-mode')) return document.getElementById('bountiesStage');
+    if (cl.contains('monthly-mode')) return document.getElementById('monthlyStage');
+    if (cl.contains('winter-mode')) return document.getElementById('winterStage');
+    if (cl.contains('events-mode')) return document.getElementById('eventsStage');
+    if (cl.contains('extra-mode')) return document.getElementById('extraStage');
+    return document.querySelector('.stage');
+  }
+
+  function setupPageTransitionObservers() {
+    let lastStage = getActiveStageFromBody();
+    const lastActivePane = new WeakMap();
+
+    // Watch body class changes (main navigation modes)
+    const bodyObs = new MutationObserver(() => {
+      const nextStage = getActiveStageFromBody();
+      if (nextStage && nextStage !== lastStage) {
+        if (lastStage) lastStage.classList.remove('tw-page-entering');
+        lastStage = nextStage;
+        animateStageEnter(nextStage);
+        if (nextStage.id === 'winterStage') {
+          const winterPane = document.getElementById('winterPaneWinter');
+          if (winterPane && winterPane.classList.contains('active')) {
+            replayWinterWordFade();
+          }
+        }
+      }
+    });
+    bodyObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    // Watch sub-pane active class changes (Winter tabs, Events tabs, Rules/Changelogs tabs)
+    const panes = document.querySelectorAll('.winter-pane, .events-pane, .rc-pane');
+    panes.forEach(p => lastActivePane.set(p, p.classList.contains('active')));
+    const paneObs = new MutationObserver(mutations => {
+      for (let i = 0; i < mutations.length; i++) {
+        const el = mutations[i].target;
+        const isNowActive = el.classList && el.classList.contains('active');
+        const wasActive = Boolean(lastActivePane.get(el));
+        lastActivePane.set(el, isNowActive);
+        if (isNowActive && !wasActive) {
+          if (el.id === 'eventsPaneArchive') continue; // preserve 3D staircase positioning
+          animateStageEnter(el);
+          if (el.id === 'winterPaneWinter') {
+            replayWinterWordFade();
+          }
+        }
+      }
+    });
+    panes.forEach(p => paneObs.observe(p, { attributes: true, attributeFilter: ['class'] }));
+  }
+
+  function initV6() {
+    prepareWinterWordFade();
+    setupPageTransitionObservers();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initV6, { once: true });
+  } else {
+    initV6();
+  }
 })();
 </script>
 
