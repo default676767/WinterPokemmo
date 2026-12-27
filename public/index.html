@@ -758,24 +758,21 @@ body.is-preloading #snow {
 
 
 <style id="winter-shiny-showcase-reflection">
-/* Team Winter — subtle planar reflections on the main Shiny Showcase only.
-   Kept outside trainer/player profile cards and their modal showcase. */
-#track .trophy-grid {
-  row-gap: 22px !important;
-  overflow: visible !important;
+/* Reflection modes are controlled by Settings; default is OFF. */
+body[data-winter-reflection="off"] #track .trophy-grid .trophy-cell > img,
+body:not([data-winter-reflection]) #track .trophy-grid .trophy-cell > img {
+  -webkit-box-reflect: unset !important;
 }
-#track .trophy-grid .trophy-cell {
-  overflow: visible !important;
-  isolation: isolate;
-  padding-bottom: 15px;
+body[data-winter-reflection="planar"] #track .trophy-grid {
+  row-gap: 22px !important; overflow: visible !important;
 }
-#track .trophy-grid .trophy-cell > img {
-  -webkit-box-reflect: below 2px
-    linear-gradient(to bottom,
-      rgba(255,255,255,0.24) 0%,
-      rgba(255,255,255,0.10) 28%,
-      rgba(255,255,255,0.025) 62%,
-      transparent 100%);
+body[data-winter-reflection="planar"] #track .trophy-grid .trophy-cell {
+  overflow: visible !important; isolation: isolate; padding-bottom: 15px;
+}
+body[data-winter-reflection="planar"] #track .trophy-grid .trophy-cell > img {
+  -webkit-box-reflect: below 2px linear-gradient(to bottom,
+    rgba(255,255,255,.24) 0%, rgba(255,255,255,.10) 28%,
+    rgba(255,255,255,.025) 62%, transparent 100%);
 }
 </style>
 
@@ -1220,6 +1217,23 @@ rafId = requestAnimationFrame(tick);
             </svg>
             <span>Vertical</span>
           </button>
+        </div>
+      </div>
+    </div>
+    <div class="im-settings-group" id="imSettingsReflectionGroup">
+      <button type="button" class="im-settings-float-item" id="imSettingsReflectionBtn" aria-expanded="false" aria-controls="imSettingsReflectionList">
+        <span class="im-settings-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7h18M3 12h18M3 17h18"/><path d="M7 4l-2 3 2 3M17 14l2 3-2 3"/>
+          </svg>
+          <span>Graphics</span>
+        </span>
+        <svg class="im-settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <div class="im-settings-submenu" id="imSettingsReflectionList">
+        <div class="im-settings-submenu-inner">
+          <button type="button" class="im-settings-sub-item" data-reflection-mode="off"><span>Low</span></button>
+          <button type="button" class="im-settings-sub-item" data-reflection-mode="planar"><span>High</span></button>
         </div>
       </div>
     </div>
@@ -6050,6 +6064,43 @@ syncViewOptions();
   } else {
     init();
   }
+})();
+</script>
+
+
+
+<script id="winter-reflection-settings">
+(() => {
+  const KEY = 'winter_pokemon_reflection_mode_v1';
+  const valid = ['off', 'planar'];
+  const apply = mode => {
+    const chosen = valid.includes(mode) ? mode : 'off';
+    document.body.dataset.winterReflection = chosen;
+    document.querySelectorAll('[data-reflection-mode]').forEach(button => {
+      const active = button.dataset.reflectionMode === chosen;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    try { localStorage.setItem(KEY, chosen); } catch (_) {}
+  };
+  const init = () => {
+    let saved = 'off';
+    try { saved = localStorage.getItem(KEY) || 'off'; } catch (_) {}
+    apply(saved);
+    const group = document.getElementById('imSettingsReflectionGroup');
+    const toggle = document.getElementById('imSettingsReflectionBtn');
+    if (group && toggle) {
+      toggle.addEventListener('click', () => {
+        const expanded = group.classList.toggle('expanded');
+        toggle.setAttribute('aria-expanded', String(expanded));
+      });
+    }
+    document.querySelectorAll('[data-reflection-mode]').forEach(button => {
+      button.addEventListener('click', () => apply(button.dataset.reflectionMode));
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
 })();
 </script>
 
