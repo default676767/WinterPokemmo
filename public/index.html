@@ -756,6 +756,29 @@ body.is-preloading #snow {
   }
 </style>
 
+
+<style id="winter-shiny-showcase-reflection">
+/* Team Winter — subtle planar reflections on the main Shiny Showcase only.
+   Kept outside trainer/player profile cards and their modal showcase. */
+#track .trophy-grid {
+  row-gap: 22px !important;
+  overflow: visible !important;
+}
+#track .trophy-grid .trophy-cell {
+  overflow: visible !important;
+  isolation: isolate;
+  padding-bottom: 15px;
+}
+#track .trophy-grid .trophy-cell > img {
+  -webkit-box-reflect: below 2px
+    linear-gradient(to bottom,
+      rgba(255,255,255,0.24) 0%,
+      rgba(255,255,255,0.10) 28%,
+      rgba(255,255,255,0.025) 62%,
+      transparent 100%);
+}
+</style>
+
 </head> 
 <body data-theme="dark" class="antialiased selection:bg-white/10 grid-mode">
 <div id="winterPreloader" aria-live="polite" aria-label="Loading Team Winter">
