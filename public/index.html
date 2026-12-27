@@ -1018,10 +1018,16 @@ body.events-mode.archive-active #eventsPaneArchive {
 <style id="winter-offer-5-cards-styles">
 @property --wof-angle{syntax:"<angle>";initial-value:0deg;inherits:true}
 .wof-wrap{margin:64px auto 28px;width:100%;padding:0 16px;box-sizing:border-box}
-.wof-cards{--img-w:200px;--dur:300ms;--ease:cubic-bezier(.34,1.56,.64,1);width:min(100% - 4rem,800px);margin-inline:auto;display:grid;position:relative;text-align:left}
+.wof-cards{--img-w:200px;--dur:300ms;--ease:cubic-bezier(.34,1.56,.64,1);width:min(100% - 2rem,940px);margin-inline:auto;display:grid;position:relative;text-align:left}
 .wof-cards input[type="radio"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.wof-card{--cols:auto;--rows:var(--img-w) auto;--gap:2rem;--fj:center;grid-area:1/1;display:grid;place-items:center;grid-template-columns:var(--cols);grid-template-rows:var(--rows);gap:var(--gap);z-index:-1}
-@media(min-width:801px){.wof-card{--cols:var(--img-w) auto;--rows:auto;--gap:4rem;--fj:start}}
+.wof-card{--cols:auto;--rows:auto var(--img-w) auto auto;--gap:1.25rem;grid-area:1/1;display:grid;place-items:center;grid-template-columns:var(--cols);grid-template-rows:var(--rows);gap:var(--gap);z-index:-1}
+@media(min-width:801px){
+  .wof-card{
+    --cols:auto var(--img-w) minmax(0,1fr) auto;
+    --rows:auto;
+    --gap:1.75rem 2.25rem;
+  }
+}
 .wof-img{width:200px;height:200px;aspect-ratio:1/1;rotate:var(--wof-angle,0deg);border-radius:10px;border:3px solid #fff;overflow:hidden;transform-origin:center;object-fit:cover;box-shadow:0 0 5px 3px rgba(0,0,0,.05)}
 .wof-cards input:nth-of-type(1):checked+.wof-card~.wof-card>.wof-img{animation:wof-s1 calc(var(--dur)*2) var(--ease) forwards}
 .wof-card:has(~input:nth-of-type(2):checked)>.wof-img,.wof-cards input:nth-of-type(2):checked+.wof-card~.wof-card>.wof-img{animation:wof-s2 calc(var(--dur)*2) var(--ease) forwards}
@@ -1034,14 +1040,80 @@ body.events-mode.archive-active #eventsPaneArchive {
 .wof-card:has(+input+.wof-card+input:checked){z-index:8}
 .wof-card:has(+input+.wof-card+input+.wof-card+input:checked){z-index:7}
 .wof-card:has(+input+.wof-card+input+.wof-card+input+.wof-card+input:checked){z-index:6}
-.wof-data{display:grid;gap:1rem;color:var(--ink,#f4f9ff)}
-.wof-num{opacity:var(--do,0);font-size:.8rem;color:var(--muted,#8ea3b5)}
+.wof-data{display:grid;gap:.85rem;color:var(--ink,#f4f9ff);width:100%;align-self:center;text-align:center}
+@media(min-width:801px){
+  .wof-data{text-align:left;padding-inline:.25rem}
+}
 .wof-data>h2{margin:0;font-size:1.35rem;font-weight:700;color:var(--ink,#f4f9ff)}
 .wof-data>p{margin:0;font-size:.92rem;line-height:1.6;color:color-mix(in srgb,var(--ink,#f4f9ff) 82%,transparent)}
 .wof-data>h2,.wof-data>p{transition:var(--dur) ease-in-out;transition-delay:var(--dd,0ms);opacity:var(--do,0);translate:0 var(--dy,20px)}
-.wof-data>footer{display:flex;justify-content:var(--fj);gap:2rem}
-.wof-data>footer label{margin-block-start:auto;cursor:pointer;pointer-events:var(--pe,none);opacity:var(--do,0);color:var(--ltxt,#000);background:var(--lbg,#eee);border-radius:50%;width:32px;height:32px;aspect-ratio:1/1;display:grid;place-content:center;transition:background-color .3s ease-in-out,color .3s ease-in-out}
-.wof-cards input:checked:focus-visible+.wof-card>.wof-data>footer label,.wof-data>footer label:hover{--ltxt:#fff;--lbg:steelblue}
+/* Left & Right chevron navigation buttons matching main menu hover gradient */
+.wof-nav-btn{
+  position:relative;
+  overflow:hidden;
+  cursor:pointer;
+  pointer-events:var(--pe,none);
+  opacity:var(--do,0);
+  width:42px;
+  height:42px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  color:var(--ink,#f4f9ff);
+  background:color-mix(in srgb,var(--ink,#f4f9ff) 5%,transparent);
+  border:1px solid color-mix(in srgb,var(--ink,#f4f9ff) 14%,transparent);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  transition:opacity var(--dur) ease-in-out,transform 0.24s cubic-bezier(0.22,1,0.36,1),border-color 0.24s ease,box-shadow 0.24s ease;
+  transition-delay:var(--dd,0ms),0ms,0ms,0ms;
+  user-select:none;
+}
+.wof-nav-btn::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(
+    90deg,
+    color-mix(in srgb,var(--ink,#f4f9ff) 14%,transparent) 0%,
+    color-mix(in srgb,var(--ink,#f4f9ff) 6.5%,transparent) 55%,
+    transparent 100%
+  );
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.28s ease;
+}
+.wof-nav-btn.wof-next::before{
+  background:linear-gradient(
+    270deg,
+    color-mix(in srgb,var(--ink,#f4f9ff) 14%,transparent) 0%,
+    color-mix(in srgb,var(--ink,#f4f9ff) 6.5%,transparent) 55%,
+    transparent 100%
+  );
+}
+.wof-nav-btn svg{
+  position:relative;
+  z-index:1;
+  width:18px;
+  height:18px;
+  display:block;
+  transition:transform 0.24s cubic-bezier(0.22,1,0.36,1);
+}
+.wof-nav-btn:hover,
+.wof-nav-btn:focus-visible,
+.wof-cards input:checked:focus-visible+.wof-card>.wof-nav-btn{
+  border-color:color-mix(in srgb,var(--ink,#f4f9ff) 32%,transparent);
+  box-shadow:0 0 16px color-mix(in srgb,var(--ink,#f4f9ff) 18%,transparent);
+  transform:scale(1.06);
+  outline:none;
+}
+.wof-nav-btn:hover::before,
+.wof-nav-btn:focus-visible::before,
+.wof-cards input:checked:focus-visible+.wof-card>.wof-nav-btn::before{
+  opacity:1;
+}
+.wof-nav-btn.wof-prev:hover svg{transform:translateX(-2px)}
+.wof-nav-btn.wof-next:hover svg{transform:translateX(2px)}
 .wof-cards input:checked+.wof-card>.wof-img{animation:wof-rev calc(var(--dur)*2) forwards}
 @keyframes wof-rev{50%{translate:-150% 0;--wof-angle:0deg}}
 </style>
@@ -1536,11 +1608,11 @@ rafId = requestAnimationFrame(tick);
 </figure>
 <div class="wof-wrap">
 <section class="wof-cards" aria-label="What We Offer">
-<input type="radio" id="wof-1" name="wof-card" checked><article class="wof-card" style="--wof-angle:4deg"><img class="wof-img" src="WOF_1.png" alt="Competitive Track Record"><div class="wof-data"><span class="wof-num">1/5</span><h2>01 &middot; Competitive Track Record</h2><p>Proudly ranking in previous Official Shinywars with a proven, driven endgame roster.</p><footer><label for="wof-5" aria-label="Previous">&#10094;</label><label for="wof-2" aria-label="Next">&#10095;</label></footer></div></article>
-<input type="radio" id="wof-2" name="wof-card"><article class="wof-card" style="--wof-angle:-8deg"><img class="wof-img" src="WOF_2.png" alt="Chill &amp; Drama-Free"><div class="wof-data"><span class="wof-num">2/5</span><h2>02 &middot; Chill &amp; Drama-Free</h2><p>A relaxed, welcoming atmosphere focused on endgame progression and enjoying the game together.</p><footer><label for="wof-1" aria-label="Previous">&#10094;</label><label for="wof-3" aria-label="Next">&#10095;</label></footer></div></article>
-<input type="radio" id="wof-3" name="wof-card"><article class="wof-card" style="--wof-angle:-7deg"><img class="wof-img" src="WOF_3.png" alt="Regular Events &amp; Hunts"><div class="wof-data"><span class="wof-num">3/5</span><h2>03 &middot; Regular Events &amp; Hunts</h2><p>We host regular team events, organized shiny hunts, and engaging PvE activities.</p><footer><label for="wof-2" aria-label="Previous">&#10094;</label><label for="wof-4" aria-label="Next">&#10095;</label></footer></div></article>
-<input type="radio" id="wof-4" name="wof-card"><article class="wof-card" style="--wof-angle:11deg"><img class="wof-img" src="WOF_4.png" alt="Active Discord &amp; VC"><div class="wof-data"><span class="wof-num">4/5</span><h2>04 &middot; Active Discord &amp; VC</h2><p>An active Discord server and voice chat for hanging out, coordinating hunts, and teaming up.</p><footer><label for="wof-3" aria-label="Previous">&#10094;</label><label for="wof-5" aria-label="Next">&#10095;</label></footer></div></article>
-<input type="radio" id="wof-5" name="wof-card"><article class="wof-card" style="--wof-angle:13deg"><img class="wof-img" src="WOF_5.png" alt="Team ShinyShowcase"><div class="wof-data"><span class="wof-num">5/5</span><h2>05 &middot; Team ShinyShowcase</h2><p>Show off your shinies and track our collective progress toward the Shiny Dex in one place.</p><footer><label for="wof-4" aria-label="Previous">&#10094;</label><label for="wof-1" aria-label="Next">&#10095;</label></footer></div></article>
+<input type="radio" id="wof-1" name="wof-card" checked><article class="wof-card" style="--wof-angle:4deg"><label class="wof-nav-btn wof-prev" for="wof-5" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></label><img class="wof-img" src="WOF_1.png" alt="Competitive Track Record"><div class="wof-data"><h2>Competitive Track Record</h2><p>Proudly ranking in previous Official Shinywars with a proven, driven endgame roster.</p></div><label class="wof-nav-btn wof-next" for="wof-2" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></label></article>
+<input type="radio" id="wof-2" name="wof-card"><article class="wof-card" style="--wof-angle:-8deg"><label class="wof-nav-btn wof-prev" for="wof-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></label><img class="wof-img" src="WOF_2.png" alt="Chill &amp; Drama-Free"><div class="wof-data"><h2>Chill &amp; Drama-Free</h2><p>A relaxed, welcoming atmosphere focused on endgame progression and enjoying the game together.</p></div><label class="wof-nav-btn wof-next" for="wof-3" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></label></article>
+<input type="radio" id="wof-3" name="wof-card"><article class="wof-card" style="--wof-angle:-7deg"><label class="wof-nav-btn wof-prev" for="wof-2" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></label><img class="wof-img" src="WOF_3.png" alt="Regular Events &amp; Hunts"><div class="wof-data"><h2>Regular Events &amp; Hunts</h2><p>We host regular team events, organized shiny hunts, and engaging PvE activities.</p></div><label class="wof-nav-btn wof-next" for="wof-4" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></label></article>
+<input type="radio" id="wof-4" name="wof-card"><article class="wof-card" style="--wof-angle:11deg"><label class="wof-nav-btn wof-prev" for="wof-3" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></label><img class="wof-img" src="WOF_4.png" alt="Active Discord &amp; VC"><div class="wof-data"><h2>Active Discord &amp; VC</h2><p>An active Discord server and voice chat for hanging out and interact with other team members.</p></div><label class="wof-nav-btn wof-next" for="wof-5" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></label></article>
+<input type="radio" id="wof-5" name="wof-card"><article class="wof-card" style="--wof-angle:13deg"><label class="wof-nav-btn wof-prev" for="wof-4" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></label><img class="wof-img" src="WOF_5.png" alt="Shiny Showcase"><div class="wof-data"><h2>Shiny Showcase</h2><p>Show off your shinies and track our collective progress toward the Shiny Dex in one place.</p></div><label class="wof-nav-btn wof-next" for="wof-1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></label></article>
 </section>
 </div>
 </article>
