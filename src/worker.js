@@ -10,13 +10,11 @@ export default {
         : '';
       const legacyKey = (req.headers.get('X-Admin-Key') || '').trim();
       const provided = bearerToken || legacyKey;
-
-      let hasConfiguredAuth = false;
+      if (!provided) return false;
 
       // Preferred: JSON map in Worker Secret ADMIN_TOKENS
       // Example: {"Anuj":"tw_anuj_xxx","Woken":"tw_woken_yyy","Jayden":"tw_jayden_zzz"}
       if (env.ADMIN_TOKENS) {
-        hasConfiguredAuth = true;
         try {
           const validTokens = JSON.parse(env.ADMIN_TOKENS);
           if (validTokens && typeof validTokens === 'object') {
@@ -33,14 +31,13 @@ export default {
 
       // Optional backwards compatibility with single ADMIN_SECRET
       if (env.ADMIN_SECRET) {
-        hasConfiguredAuth = true;
         if (provided && provided === String(env.ADMIN_SECRET).trim()) {
           return true;
         }
       }
 
-      // If no secret is configured at all, deny admin access by default for safety
-      return hasConfiguredAuth ? false : false;
+      // If no secret is configured or token didn't match, deny admin access by default
+      return false;
     }
 
     // 1. Protect /admin.html (and any /admin* path) at the edge
