@@ -3231,28 +3231,37 @@
       }
 
       async function pushFullDataToServer(fullPayload) {
-        try {
-          const res = await fetch('/api/data', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(fullPayload),
-            keepalive: true
-          });
-          if (res.ok) {
-            clearTimeout(syncBadgeTimer);
-            adminSyncPill?.classList.remove('saving');
-            if (adminSyncText) adminSyncText.textContent = 'Saved & Synced';
-          } else {
-            clearTimeout(syncBadgeTimer);
-            adminSyncPill?.classList.remove('saving');
-            if (adminSyncText) adminSyncText.textContent = 'Local Only (API Error)';
-          }
-        } catch (_) {
-          clearTimeout(syncBadgeTimer);
-          adminSyncPill?.classList.remove('saving');
-          if (adminSyncText) adminSyncText.textContent = 'Local Only (Offline)';
-        }
-      }
+        async function pushFullDataToServer(fullPayload) {
+  try {
+    const adminToken = sessionStorage.getItem('WINTER_ADMIN_TOKEN') || '';
+    const res = await fetch('/api/data', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${adminToken}`
+      },
+      body: JSON.stringify(fullPayload),
+      keepalive: true
+    });
+    if (res.ok) {
+      clearTimeout(syncBadgeTimer);
+      adminSyncPill?.classList.remove('saving');
+      if (adminSyncText) adminSyncText.textContent = 'Saved & Synced';
+    } else if (res.status === 401) {
+      clearTimeout(syncBadgeTimer);
+      adminSyncPill?.classList.remove('saving');
+      if (adminSyncText) adminSyncText.textContent = 'Unauthorized (Re-login)';
+    } else {
+      clearTimeout(syncBadgeTimer);
+      adminSyncPill?.classList.remove('saving');
+      if (adminSyncText) adminSyncText.textContent = 'Local Only (API Error)';
+    }
+  } catch (_) {
+    clearTimeout(syncBadgeTimer);
+    adminSyncPill?.classList.remove('saving');
+    if (adminSyncText) adminSyncText.textContent = 'Local Only (Offline)';
+  }
+}
 
       function buildWinterWarsSnapshot() {
         const logs = Array.isArray(DATA.winterWarsShinyLog) ? DATA.winterWarsShinyLog : [];
