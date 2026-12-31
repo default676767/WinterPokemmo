@@ -224,21 +224,66 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Winter — Admin Gate</title>
+  <title>Team Winter — Admin Gate</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IM+Fell+Double+Pica:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Michroma&family=Monsieur+La+Doulaise&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <style>
+    @font-face {
+      font-family: "NewYorkLocal";
+      src: url("./font/NewYork.woff2") format("woff2"), url("./font/NewYork.otf") format("opentype"), url("newyork.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "SackersGothicLocal";
+      src: url("./font/SackersGothicLocal.otf") format("opentype"), url("font/SackersGothicLocal.otf") format("opentype"), url("./font/SackersGothic.woff2") format("woff2"), url("./font/SackersGothic.otf") format("opentype"), url("./font/SackersGothic.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
-      --bg: #0b1118;
+      --bg: #070d14;
+      --ink: #f4f9ff;
+      --muted: rgba(214, 238, 255, 0.56);
       --surface: rgba(34, 54, 78, 0.78);
       --surface-hi: rgba(48, 76, 108, 0.88);
-      --ink: #eef6ff;
-      --muted: #6b859e;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --font-small: 'Lower_case', 'JetBrains Mono', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body[data-theme="peach-lofi"] {
+      --bg: #fdf3ec;
+      --ink: #3c261c;
+      --muted: #6f4e40;
+      --line: rgba(60, 38, 28, 0.16);
+      --surface: rgba(255, 250, 245, 0.72);
+      --glow-soft: #6b4738;
+      --glow-mid: #8c6250;
+      --glow-rgb: 107, 71, 56;
+    }
+    body[data-theme="matcha-cream"] {
+      --bg: #f2f7ef;
+      --ink: #1e2f1d;
+      --muted: #4b6148;
+      --line: rgba(30, 47, 29, 0.16);
+      --surface: rgba(246, 251, 244, 0.72);
+      --glow-soft: #3d573a;
+      --glow-mid: #597855;
+      --glow-rgb: 61, 87, 58;
+    }
+    body[data-theme="lavender-milk"] {
+      --bg: #f5f0fb;
+      --ink: #2a1e3c;
+      --muted: #5a4876;
+      --line: rgba(42, 30, 60, 0.16);
+      --surface: rgba(250, 246, 255, 0.72);
+      --glow-soft: #4d3a68;
+      --glow-mid: #6c558c;
+      --glow-rgb: 77, 58, 104;
     }
 
     *, *::before, *::after {
@@ -251,9 +296,9 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
       min-height: 100vh;
       width: 100%;
       overflow: hidden;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg, #070d14);
+      color: var(--ink, #f4f9ff);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
@@ -262,8 +307,7 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
       justify-content: center;
       padding: 24px;
       position: relative;
-      background:
-        radial-gradient(ellipse 72% 54% at 50% 42%, rgba(30, 56, 86, 0.42) 0%, rgba(11, 20, 31, 0.88) 62%, #070d14 100%);
+      user-select: none;
     }
 
     #snow {
@@ -281,49 +325,51 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
     .gate-wrap {
       position: relative;
       z-index: 10;
-      width: min(92vw, 410px);
+      width: min(92vw, 430px);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      animation: gateEnter 0.55s var(--ease) both;
+      animation: twPageEnter 0.55s var(--ease) both;
     }
 
-    @keyframes gateEnter {
-      0% { opacity: 0; transform: translateY(14px) scale(0.98); filter: blur(4px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    @keyframes twPageEnter {
+      0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     .gate-flake {
-      width: 34px;
-      height: 34px;
-      color: var(--ink);
-      filter: drop-shadow(0 0 14px rgba(175, 228, 255, 0.72));
-      margin-bottom: 14px;
-      animation: flakeSpin 18s linear infinite;
+      width: clamp(28px, 3.2vw, 40px);
+      height: clamp(28px, 3.2vw, 40px);
+      color: var(--ink, #f4f9ff);
+      filter: drop-shadow(0 0 14px rgba(175, 228, 255, 0.7));
+      margin-bottom: 18px;
+      opacity: 0.92;
+      animation: twHeroFlakeSpin 18s linear infinite;
     }
 
-    @keyframes flakeSpin {
+    @keyframes twHeroFlakeSpin {
       to { transform: rotate(360deg); }
     }
 
     .gate-kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.28em;
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(0.68rem, 1vw, 0.82rem);
+      letter-spacing: 0.32em;
       text-transform: uppercase;
-      color: color-mix(in srgb, var(--ink) 62%, transparent);
-      margin-bottom: 10px;
+      color: var(--ink, #f4f9ff);
+      opacity: 0.62;
+      margin: 0 0 14px;
     }
 
     .gate-card {
       position: relative;
       width: 100%;
       padding: 36px 32px 30px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 44%, transparent) 0%, color-mix(in srgb, var(--bg) 56%, transparent) 100%);
-      border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44), inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 4.5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 11%, transparent);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44), inset 0 1px 0 color-mix(in srgb, var(--ink, #f4f9ff) 12%, transparent);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       text-align: center;
@@ -333,7 +379,7 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
       position: absolute;
       width: 13px;
       height: 13px;
-      border-color: color-mix(in srgb, var(--ink) 28%, rgba(139, 224, 255, 0.48));
+      border-color: color-mix(in srgb, var(--ink, #f4f9ff) 28%, rgba(139, 224, 255, 0.48));
       pointer-events: none;
     }
     .bounty-corner.tl { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; }
@@ -342,29 +388,41 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
     .bounty-corner.br { bottom: 10px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; }
 
     h1 {
-      font-family: 'ShinyShowcaseTitle', 'Fraunces', 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(2rem, 4.5vw, 2.55rem);
-      font-weight: 400;
-      letter-spacing: 0.03em;
-      line-height: 1.06;
-      color: var(--ink);
-      text-shadow: 0 0 18px rgba(184, 242, 255, 0.36), 0 4px 20px rgba(139, 224, 255, 0.14);
       margin: 0;
+      font-family: 'ShinyShowcaseTitle', "NewYorkLocal", 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-style: normal;
+      font-size: clamp(2.05rem, 4.4vw, 2.75rem);
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink, #f4f9ff);
+      text-shadow: 0 0 22px rgba(175, 228, 255, 0.38), 0 0 56px rgba(139, 224, 255, 0.18), 0 8px 32px rgba(0, 0, 0, 0.45);
+      animation: twHeroGlowPulse 5.2s ease-in-out infinite;
+    }
+
+    @keyframes twHeroGlowPulse {
+      0%, 100% {
+        text-shadow: 0 0 22px rgba(175, 228, 255, 0.38), 0 0 56px rgba(139, 224, 255, 0.18), 0 8px 32px rgba(0, 0, 0, 0.45);
+      }
+      50% {
+        text-shadow: 0 0 34px rgba(210, 242, 255, 0.72), 0 0 84px rgba(139, 224, 255, 0.38), 0 8px 36px rgba(0, 0, 0, 0.45);
+      }
     }
 
     .gate-line {
+      width: min(260px, 68%);
       height: 1px;
-      width: 68%;
-      margin: 12px auto 14px;
-      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 38%, rgba(139, 224, 255, 0.45)) 50%, transparent);
+      margin: 16px auto 14px;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink, #f4f9ff) 65%, transparent), transparent);
     }
 
     .gate-sub {
-      font-family: 'IM Fell Double Pica', Georgia, serif;
+      font-family: "IM Fell Double Pica", Georgia, serif;
       font-style: italic;
-      font-size: 0.96rem;
+      font-size: 1.02rem;
       letter-spacing: 0.02em;
-      color: var(--muted);
+      color: color-mix(in srgb, var(--ink, #f4f9ff) 72%, transparent);
       margin-bottom: 22px;
     }
 
@@ -372,11 +430,11 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
       width: 100%;
       box-sizing: border-box;
       padding: 11px 14px;
-      border-radius: 4px;
-      border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-      background: color-mix(in srgb, var(--bg) 72%, rgba(0, 0, 0, 0.35));
-      color: var(--ink);
-      font-family: 'JetBrains Mono', monospace;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 16%, transparent);
+      background: color-mix(in srgb, var(--bg, #070d14) 72%, rgba(0, 0, 0, 0.35));
+      color: var(--ink, #f4f9ff);
+      font-family: "JetBrains Mono", monospace;
       font-size: 0.84rem;
       letter-spacing: 0.06em;
       text-align: center;
@@ -386,26 +444,28 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
     }
 
     input::placeholder {
-      color: var(--muted);
+      color: color-mix(in srgb, var(--ink, #f4f9ff) 48%, transparent);
       letter-spacing: 0.04em;
     }
 
     input:focus {
       border-color: rgba(184, 242, 255, 0.58);
       box-shadow: 0 0 18px rgba(139, 224, 255, 0.16);
-      background: color-mix(in srgb, var(--bg) 88%, rgba(0, 0, 0, 0.45));
+      background: color-mix(in srgb, var(--bg, #070d14) 88%, rgba(0, 0, 0, 0.45));
     }
 
     button {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       padding: 11px 18px;
-      border-radius: 4px;
-      border: 1px solid color-mix(in srgb, var(--ink) 18%, rgba(139, 224, 255, 0.36));
-      background: color-mix(in srgb, var(--surface) 78%, transparent);
-      color: var(--ink);
-      font-family: var(--font-small);
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--ink, #f4f9ff) 18%, rgba(139, 224, 255, 0.36));
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 6%, transparent);
+      color: var(--ink, #f4f9ff);
+      font-family: "SackersGothicLocal", "Sackers Gothic", "Plus Jakarta Sans", sans-serif;
       font-size: 0.72rem;
-      font-weight: 500;
+      font-weight: 400;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       cursor: pointer;
@@ -413,7 +473,7 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
     }
 
     button:hover {
-      background: var(--surface-hi);
+      background: color-mix(in srgb, var(--ink, #f4f9ff) 14%, transparent);
       border-color: rgba(184, 242, 255, 0.65);
       box-shadow: 0 0 18px rgba(139, 224, 255, 0.24);
       transform: translateY(-1px);
@@ -424,7 +484,7 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
     }
 
     .err {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "JetBrains Mono", monospace;
       color: #fca5a5;
       font-size: 0.74rem;
       letter-spacing: 0.04em;
@@ -435,28 +495,85 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
 
     .gate-back {
       margin-top: 18px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: "JetBrains Mono", monospace;
       font-size: 0.65rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--ink, #f4f9ff);
+      opacity: 0.56;
       text-decoration: none;
-      opacity: 0.72;
       transition: opacity 0.25s ease, color 0.25s ease;
     }
 
     .gate-back:hover {
       opacity: 1;
+      color: var(--ink, #f4f9ff);
+    }
+
+    /* Pastel Lofi Theme Overrides (matching index.html 1:1) */
+    body[data-theme="peach-lofi"] .gate-flake,
+    body[data-theme="matcha-cream"] .gate-flake,
+    body[data-theme="lavender-milk"] .gate-flake {
+      filter: none;
       color: var(--ink);
+    }
+    body[data-theme="peach-lofi"] h1,
+    body[data-theme="matcha-cream"] h1,
+    body[data-theme="lavender-milk"] h1 {
+      text-shadow: 0 4px 24px color-mix(in srgb, var(--ink) 16%, transparent);
+      animation: none !important;
+    }
+    body[data-theme="peach-lofi"] .gate-card,
+    body[data-theme="matcha-cream"] .gate-card,
+    body[data-theme="lavender-milk"] .gate-card {
+      background: var(--surface);
+      border-color: var(--line);
+      box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 12%, transparent);
+    }
+    body[data-theme="peach-lofi"] .bounty-corner,
+    body[data-theme="matcha-cream"] .bounty-corner,
+    body[data-theme="lavender-milk"] .bounty-corner {
+      border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+    }
+    body[data-theme="peach-lofi"] input,
+    body[data-theme="matcha-cream"] input,
+    body[data-theme="lavender-milk"] input {
+      background: color-mix(in srgb, var(--bg) 90%, #ffffff);
+      border-color: var(--line);
+    }
+    body[data-theme="peach-lofi"] input:focus,
+    body[data-theme="matcha-cream"] input:focus,
+    body[data-theme="lavender-milk"] input:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    body[data-theme="peach-lofi"] button,
+    body[data-theme="matcha-cream"] button,
+    body[data-theme="lavender-milk"] button {
+      border-color: var(--line);
+      background: color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+    body[data-theme="peach-lofi"] button:hover,
+    body[data-theme="matcha-cream"] button:hover,
+    body[data-theme="lavender-milk"] button:hover {
+      background: color-mix(in srgb, var(--ink) 16%, transparent);
+      border-color: var(--ink);
+      box-shadow: none;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .gate-flake, .gate-wrap { animation: none !important; }
+      .gate-flake, .gate-wrap, h1 { animation: none !important; }
       #snow { display: none; }
     }
   </style>
 </head>
-<body data-theme="frost">
+<body data-theme="dark" class="antialiased selection:bg-white/10">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('winter_theme') || localStorage.getItem('theme') || 'dark';
+      if (savedTheme) document.body.setAttribute('data-theme', savedTheme);
+    } catch (_) {}
+  </script>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="snowflake-icon" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
@@ -476,7 +593,7 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
 
   <main class="gate-wrap">
     <svg class="gate-flake" aria-hidden="true"><use href="#snowflake-icon"/></svg>
-    <p class="gate-kicker">[IM] &middot; Team Winter</p>
+    <p class="gate-kicker">[IM] &middot; PokeMMO</p>
     <div class="gate-card">
       <span class="bounty-corner tl" aria-hidden="true"></span>
       <span class="bounty-corner tr" aria-hidden="true"></span>
@@ -499,7 +616,7 @@ const ADMIN_LOGIN_HTML = `<!DOCTYPE html>
       const SNOW_FALL_MIN = 0.4;
       const SNOW_FALL_RANGE = 0.7;
       const SNOW_DRIFT_SPEED = 0.01;
-      const SNOW_COUNT = 130;
+      const SNOW_COUNT = 150;
       const canvas = document.getElementById('snow');
       const ctx = canvas.getContext('2d', { alpha: true });
       let viewW = 0, viewH = 0, flakes = [], running = true, rafId = 0;
