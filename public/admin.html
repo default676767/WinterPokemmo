@@ -3282,13 +3282,14 @@
 
       async function pushFullDataToServer(fullPayload) {
         try {
-          const adminToken = sessionStorage.getItem('WINTER_ADMIN_TOKEN') || '';
+          const adminToken = (sessionStorage.getItem('WINTER_ADMIN_TOKEN') || '').trim();
+          const headers = { 'Content-Type': 'application/json' };
+          if (adminToken) {
+            headers['Authorization'] = `Bearer ${adminToken}`;
+          }
           const res = await fetch('/api/data', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${adminToken}`
-            },
+            headers,
             body: JSON.stringify(fullPayload),
             keepalive: true
           });
@@ -3296,10 +3297,6 @@
             clearTimeout(syncBadgeTimer);
             adminSyncPill?.classList.remove('saving');
             if (adminSyncText) adminSyncText.textContent = 'Saved & Synced';
-          } else if (res.status === 401) {
-            clearTimeout(syncBadgeTimer);
-            adminSyncPill?.classList.remove('saving');
-            if (adminSyncText) adminSyncText.textContent = 'Unauthorized (Re-login)';
           } else {
             clearTimeout(syncBadgeTimer);
             adminSyncPill?.classList.remove('saving');
